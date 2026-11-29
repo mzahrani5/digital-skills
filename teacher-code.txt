@@ -120,7 +120,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-11-28c';
+const CODE_VER = '2026-11-29a';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -1654,7 +1654,8 @@ function surveySheet_(ss) {
     sh.getRange(1, 1, 1, 6).setFontWeight('bold').setFontColor('#ffffff').setBackground(NAVY);
     sh.setColumnWidth(4, 260); sh.setColumnWidth(5, 300); sh.setColumnWidth(6, 340);
   }
-  if (sh.getMaxColumns() < 7) sh.insertColumnsAfter(sh.getMaxColumns(), 7 - sh.getMaxColumns());
+  if (sh.getMaxColumns() < 8) sh.insertColumnsAfter(sh.getMaxColumns(), 8 - sh.getMaxColumns());
+  if (!String(sh.getRange(1, 8).getValue())) { sh.getRange(1, 8).setValue('للتواصل (استفسار)').setFontWeight('bold').setFontColor('#ffffff').setBackground(NAVY); sh.setColumnWidth(8, 220); }
   if (!String(sh.getRange(1, 7).getValue())) { sh.getRange(1, 7).setValue('معرّف الجهاز').setFontWeight('bold').setFontColor('#ffffff').setBackground(NAVY); sh.hideColumns(7); }
   return sh;
 }
@@ -1670,17 +1671,20 @@ function survey_(ss, d) {
   const useful = (Array.isArray(d.useful) ? d.useful : []).filter(x => SURVEY_USEFUL.indexOf(x) >= 0).slice(0, 7).join('، ');
   const safe = v => { v = String(v || '').replace(/\s+/g, ' ').trim(); return /^[=+\-@]/.test(v) ? "'" + v : v; };
   const dev = String(d.dev || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
-  const row = [new Date(), role, ease, useful, safe(d.problem).slice(0, 300), safe(d.suggest).slice(0, 400), dev];
+  const inquiry = String(d.inquiry || '') === 'yes';
+  const contact = inquiry ? safe(d.contact).slice(0, 80) : '';
+  if (inquiry && !contact) return { ok: false, message: 'اكتب اسمك وفصلك أو رقم ولي الأمر حتى نتمكن من الرد على استفسارك.' };
+  const row = [new Date(), role, ease, useful, safe(d.problem).slice(0, 300), safe(d.suggest).slice(0, 400), dev, contact];
   const lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) {}
   let updated = false, dup = false, total = 0;
   try {
     const sh = surveySheet_(ss);
     const last = sh.getLastRow();
-    const v = last > 1 ? sh.getRange(2, 1, last - 1, 7).getValues() : [];
+    const v = last > 1 ? sh.getRange(2, 1, last - 1, 8).getValues() : [];
     const now = Date.now();
     for (let i = v.length - 1; i >= 0; i--) {
       const r = v[i];
-      if (dev && String(r[6]) === dev) { sh.getRange(i + 2, 1, 1, 7).setValues([row]); updated = true; break; }
+      if (dev && String(r[6]) === dev) { sh.getRange(i + 2, 1, 1, 8).setValues([row]); updated = true; break; }
       // نفس الرد تمامًا خلال ١٠ دقائق (ضغطتان أو إعادة إرسال بعد انقطاع) لا يُحسب مرتين
       if (r[0] instanceof Date && now - r[0].getTime() < 600000 && String(r[1]) === role && Number(r[2]) === ease && String(r[3]) === useful && String(r[4]) === row[4] && String(r[5]) === row[5]) { dup = true; break; }
     }
@@ -1694,6 +1698,7 @@ function survey_(ss, d) {
         (useful ? '\n👍 الأكثر فائدة: ' + useful : '') +
         (row[4] ? '\n⚠️ مشكلة: ' + String(row[4]).replace(/^'/, '') : '') +
         (row[5] ? '\n💡 اقتراح: ' + String(row[5]).replace(/^'/, '') : '') +
+        (contact ? '\n📨 للرد على الاستفسار: ' + String(contact).replace(/^'/, '') : '') +
         '\n📊 عدد الردود الآن: ' + total);
     } catch (e) { console.error(e); }
   }
