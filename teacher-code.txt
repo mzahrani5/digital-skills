@@ -120,7 +120,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-11-29a';
+const CODE_VER = '2026-11-29c';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -1672,8 +1672,8 @@ function survey_(ss, d) {
   const safe = v => { v = String(v || '').replace(/\s+/g, ' ').trim(); return /^[=+\-@]/.test(v) ? "'" + v : v; };
   const dev = String(d.dev || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
   const inquiry = String(d.inquiry || '') === 'yes';
-  const contact = inquiry ? safe(d.contact).slice(0, 80) : '';
-  if (inquiry && !contact) return { ok: false, message: 'اكتب اسمك وفصلك أو رقم ولي الأمر حتى نتمكن من الرد على استفسارك.' };
+  const contact = inquiry ? safe(d.contact).slice(0, 20) : '';
+  if (inquiry && !/^\+?\d{9,15}$/.test(String(d.contact || '').replace(/[\s-]/g, ''))) return { ok: false, message: 'اكتب رقم جوالك للرد على استفسارك، ويكون من أرقام فقط.' };
   const row = [new Date(), role, ease, useful, safe(d.problem).slice(0, 300), safe(d.suggest).slice(0, 400), dev, contact];
   const lock = LockService.getScriptLock(); try { lock.waitLock(10000); } catch (e) {}
   let updated = false, dup = false, total = 0;
