@@ -40,6 +40,8 @@ function doPost(e) {
     if (q.retryReq) return out_(retryReq_(ss_(), q));
     if (q.checkSent) return out_(checkSent_(ss_(), q));
     if (q.myReqs) return out_(myReqs_(ss_(), q));
+    if (q.testGet) return out_(testGet_(ss_(), q));
+    if (q.testSubmit) return out_(testSubmit_(ss_(), q));
     if (q.presAuth) return out_(presAuth_(q));
   } catch (err) {}
   // أي استعلام لم يُعالَج أعلاه لا يصل أبدًا إلى حفظ الإنجاز
@@ -120,7 +122,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-11-29d';
+const CODE_VER = '2026-12-01a';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -952,6 +954,9 @@ function admin_(ss, d) {
   if (op === 'auth') return { ok: true };
   if (op === 'updInfo') return updInfo_();
   if (op === 'kashfGet') return kashfGet_(d);
+  if (op === 'testsList') return testsAdmin_(ss_());
+  if (op === 'testSave') return testSave_(ss_(), d);
+  if (op === 'testDel') return testDel_(ss_(), d);
   if (op === 'kashfSet') return kashfSet_(d);
   if (['list', 'messages', 'stats', 'stuRep', 'termReport', 'reqs', 'tg', 'closed', 'phInfo', 'waData', 'updInfo'].indexOf(op) < 0) audit_(ss, 'إدارة: ' + op, [d.cls, d.name, d.newName, d.row].filter(x => x != null && x !== '').join(' — '));
   let msg = '';
@@ -2777,4 +2782,86 @@ function stats_(ss) {
   return { today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), days: days.filter(x => x.d >= Utilities.formatDate(new Date(Date.now() - 89 * 864e5), tz, 'yyyy-MM-dd')).sort((a, b) => a.d < b.d ? -1 : 1),
     total: days.reduce((a, x) => ({ s: a.s + x.s, v: a.v + x.v, f: a.f + x.f }), { s: 0, v: 0, f: 0 }),
     top: Object.keys(top).map(k => [k, top[k]]).sort((a, b) => b[1] - a[1]).slice(0, 12) };
+}
+
+/* ===================== الاختبارات (المرحلة الأولى) ===================== */
+const SHEET_TESTS = 'الاختبارات';
+const SHEET_TEST_RESP = 'نتائج الاختبارات';
+function testSheets_(ss) {
+  let t = ss.getSheetByName(SHEET_TESTS);
+  if (!t) { t = ss.insertSheet(SHEET_TESTS); t.getRange(1, 1, 1, 6).setValues([['المعرّف', 'العنوان', 'الفترة', 'تاريخ الإنشاء', 'الأسئلة (JSON)', 'الحالة']]); t.setRightToLeft(true); t.setFrozenRows(1); }
+  let r = ss.getSheetByName(SHEET_TEST_RESP);
+  if (!r) { r = ss.insertSheet(SHEET_TEST_RESP); r.getRange(1, 1, 1, 8).setValues([['الوقت', 'معرّف الاختبار', 'الفصل', 'اسم الطالب', 'الدرجة', 'من', 'الفترة', 'الجهاز']]); r.setRightToLeft(true); r.setFrozenRows(1); }
+  return { t: t, r: r };
+}
+function testsRows_(ss) {
+  const sh = testSheets_(ss).t, n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 6).getValues().filter(r => String(r[0]).trim() !== '').map(r => {
+    let qs = []; try { qs = JSON.parse(String(r[4] || '[]')); } catch (e) {}
+    return { id: String(r[0]), title: String(r[1]), period: String(r[2]), created: r[3], questions: qs, status: String(r[5] || 'open') };
+  });
+}
+function testSave_(ss, d) {
+  const t = d.test || {};
+  const title = String(t.title || '').trim().slice(0, 120);
+  const period = String(t.period || '').trim();
+  if (!title) return { ok: false, message: 'اكتب عنوان الاختبار.' };
+  const qs = (Array.isArray(t.questions) ? t.questions : []).map(x => ({ q: String(x.q || '').trim(), opts: (x.opts || []).map(o => String(o).trim()), correct: Number(x.correct) })).filter(x => x.q && x.opts.length >= 2 && x.correct >= 0 && x.correct < x.opts.length);
+  if (!qs.length) return { ok: false, message: 'اختر سؤالًا واحدًا على الأقل.' };
+  const sh = testSheets_(ss).t;
+  const id = String(t.id || ('T' + new Date().getTime()));
+  const row = [id, title, period, new Date(), JSON.stringify(qs), 'open'];
+  const last = sh.getLastRow(); let at = -1;
+  if (last > 1) { const ids = sh.getRange(2, 1, last - 1, 1).getValues(); for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) { at = i + 2; break; } }
+  if (at > 0) sh.getRange(at, 1, 1, 6).setValues([row]); else sh.appendRow(row);
+  return { ok: true, id: id };
+}
+function testDel_(ss, d) {
+  const sh = testSheets_(ss).t, last = sh.getLastRow();
+  if (last < 2) return { ok: true };
+  const ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(d.id)) sh.deleteRow(i + 2);
+  return { ok: true };
+}
+/* كشف الاختبارات للمعلم: لكل فصل كل طالب ودرجته أو «لم يسلّم» */
+function testsAdmin_(ss) {
+  const tests = testsRows_(ss);
+  const rs = testSheets_(ss).r, rn = rs.getLastRow();
+  const resp = rn > 1 ? rs.getRange(2, 1, rn - 1, 8).getValues() : [];
+  const ro = rosterSheet_(ss), rln = ro.getLastRow();
+  const roster = rln > 1 ? ro.getRange(2, 1, rln - 1, 2).getValues().filter(r => String(r[1]).trim()) : [];
+  const out = tests.map(t => {
+    const total = t.questions.length;
+    const rows = roster.map(r => {
+      const cls = String(r[0]), name = String(r[1]);
+      const hit = resp.filter(x => String(x[1]) === t.id && clsKey_(x[2]) === clsKey_(cls) && sameStudent_(x[3], name));
+      return { cls: cls, name: name, submitted: hit.length > 0, score: hit.length ? Number(hit[0][4]) : null, total: total };
+    });
+    return { id: t.id, title: t.title, period: t.period, status: t.status, total: total, students: rows };
+  });
+  return { ok: true, tests: out };
+}
+/* الطالب يطلب الاختبار: تُعاد الأسئلة بدون الإجابة الصحيحة */
+function testGet_(ss, q) {
+  const t = testsRows_(ss).find(x => x.id === String(q.testId));
+  if (!t) return { ok: false, message: 'هذا الاختبار غير موجود.' };
+  if (t.status !== 'open') return { ok: false, message: 'هذا الاختبار مغلق حاليًا.' };
+  return { ok: true, test: { id: t.id, title: t.title, period: t.period, questions: t.questions.map(x => ({ q: x.q, opts: x.opts })) } };
+}
+/* الطالب يرسل إجاباته: يُحسب ويُحفظ مرة واحدة فقط */
+function testSubmit_(ss, q) {
+  const cls = String(q.cls || '').trim(), name = String(q.name || '').trim();
+  if (!cls || !name) return { ok: false, message: 'اكتب اسمك وفصلك.' };
+  const t = testsRows_(ss).find(x => x.id === String(q.testId));
+  if (!t || t.status !== 'open') return { ok: false, message: 'هذا الاختبار غير متاح.' };
+  const ro = rosterSheet_(ss), rln = ro.getLastRow();
+  const roster = rln > 1 ? ro.getRange(2, 1, rln - 1, 2).getValues() : [];
+  if (!roster.some(r => clsKey_(r[0]) === clsKey_(cls) && sameStudent_(r[1], name))) return { ok: false, message: 'الاسم غير موجود في هذا الفصل، تأكد من كتابته كما في الكشف.' };
+  const rs = testSheets_(ss).r, rn = rs.getLastRow();
+  if (rn > 1 && rs.getRange(2, 1, rn - 1, 4).getValues().some(x => String(x[1]) === t.id && clsKey_(x[2]) === clsKey_(cls) && sameStudent_(x[3], name))) return { ok: false, message: 'سبق أن حللت هذا الاختبار.' };
+  const ans = Array.isArray(q.answers) ? q.answers : [];
+  let score = 0; t.questions.forEach((x, i) => { if (Number(ans[i]) === x.correct) score++; });
+  rs.appendRow([new Date(), t.id, cls, name, score, t.questions.length, t.period, String(q.device || '').slice(0, 40)]);
+  return { ok: true, score: score, total: t.questions.length };
 }

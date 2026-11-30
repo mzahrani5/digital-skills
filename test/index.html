@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار المهارات الرقمية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Tajawal,Arial,sans-serif;background:#f4f7fb;margin:0;color:#1d2a3a}
+header{background:#1e5fa8;color:#fff;padding:14px 18px;font-weight:700}
+main{max-width:720px;margin:20px auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 4px #0001}
+input[type=text]{width:100%;padding:10px;font:inherit;border:1px solid #ccd6e3;border-radius:8px;margin:6px 0 12px;box-sizing:border-box}
+.q{padding:12px 0;border-bottom:1px solid #eef2f7}
+.opt{display:block;padding:5px 0;cursor:pointer}
+button{background:#1e5fa8;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-size:18px;cursor:pointer;width:100%;margin-top:12px}
+.msg{padding:12px;border-radius:10px;margin:10px 0}
+.bad{background:#fdecea;color:#a12b20}.ok{background:#e8f7ee;color:#0a7a3d}
+.res{font-size:26px;text-align:center;padding:24px}
+.hide{display:none}
+</style></head><body>
+<header id="hd">اختبار المهارات الرقمية</header>
+<main>
+<div id="msg" class="msg bad hide"></div>
+<section id="intro">
+<label>اسم الطالب كما في كشف الفصل</label><input type="text" id="nm">
+<label>الفصل (مثال: الرابع 1)</label><input type="text" id="cl">
+<button id="start">بدء الاختبار</button>
+</section>
+<section id="quiz" class="hide">
+<div id="qs"></div>
+<button id="send">إرسال الإجابات</button>
+</section>
+<section id="done" class="hide"></section>
+</main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbwYD8X8v-Y0SwcVPAi4j_paxV9BNukDY_JsdzI0AoU_zqdz5Hn-idz-1wHiHayqb8jZJA/exec';
+const TID=new URLSearchParams(location.search).get('t')||'';
+let TEST=null;
+const $=id=>document.getElementById(id);
+function say(t,ok){const m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad');}
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  return r.json();
+}
+if(!TID){say('الرابط غير مكتمل، افتحه من الرابط الذي أرسله المعلم.',false);$('start').disabled=true;}
+else{
+  call({testGet:1,testId:TID}).then(j=>{
+    if(!j.ok){say(j.message||'تعذّر تحميل الاختبار.',false);$('start').disabled=true;return;}
+    TEST=j.test;$('hd').textContent=TEST.title+(TEST.period?' · '+TEST.period:'');
+  }).catch(()=>{say('تعذّر الاتصال بالخادم، حاول لاحقًا.',false);$('start').disabled=true;});
+}
+$('start').onclick=()=>{
+  const nm=$('nm').value.trim(),cl=$('cl').value.trim();
+  if(!nm||!cl){say('اكتب اسمك وفصلك أولًا.',false);return;}
+  if(!TEST){say('الاختبار لم يُحمَّل بعد.',false);return;}
+  $('msg').className='msg hide';
+  $('intro').classList.add('hide');$('quiz').classList.remove('hide');
+  $('qs').innerHTML=TEST.questions.map((x,i)=>'<div class="q"><b>'+(i+1)+'. '+x.q+'</b>'+x.opts.map((o,j)=>'<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'"> '+o+'</label>').join('')+'</div>').join('');
+};
+$('send').onclick=async()=>{
+  const answers=TEST.questions.map((x,i)=>{const v=document.querySelector('input[name="q'+i+'"]:checked');return v?+v.value:-1;});
+  if(answers.some(a=>a<0)&&!confirm('بعض الأسئلة بدون إجابة، هل تريد الإرسال؟'))return;
+  $('send').disabled=true;
+  try{
+    const j=await call({testSubmit:1,testId:TID,cls:$('cl').value.trim(),name:$('nm').value.trim(),answers:answers,device:localStorage.getItem('mz-dev')||''});
+    if(!j.ok){say(j.message||'تعذّر الإرسال.',false);$('send').disabled=false;return;}
+    $('quiz').classList.add('hide');$('done').classList.remove('hide');
+    $('done').innerHTML='<div class="res">النتيجة: <b>'+j.score+' من '+j.total+'</b><br><small>'+$('nm').value+' · '+$('cl').value+'</small></div>';
+  }catch(e){say('تعذّر الاتصال بالخادم، حاول لاحقًا.',false);$('send').disabled=false;}
+};
+</script></body></html>
