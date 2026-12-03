@@ -335,6 +335,7 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
 
     <div class="tools">
       <button class="btn primary" id="uploadBtn" type="button">⬆ رفع ملف أسماء الطلاب (Excel)</button>
+      <button class="btn" id="gradeBtn" type="button">📥 استيراد درجات من ملف (Excel)</button>
       <button class="btn" id="addBtn" type="button">＋ إضافة طالب</button>
       <span class="spacer"></span>
       <label class="scope" id="scopeWrap" hidden>المعاينة والتنزيل:
@@ -465,6 +466,8 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
     <span>• كل تعديل يُحفظ تلقائيًا في جدولك على Google ويظهر على الجوال والكمبيوتر بعد الدخول برمز المعلم.</span>
   </div>
   <input type="file" id="fileIn" accept=".xlsx,.xls,.csv,.ods">
+  <input type="file" id="gradeIn" accept=".xlsx,.xls,.csv,.ods">
+  <div id="gradeBox" class="note" hidden style="margin:8px 0"><div id="gradeInfo"></div><label>رصد الدرجات في عمود: <select id="gradeCol"></select></label> <label style="margin-inline-start:8px"><input type="checkbox" id="gradeRound" checked> جبر نصف الدرجة للأعلى</label> <button class="btn primary" id="gradeYes" type="button" style="margin-inline-start:8px">رصد الدرجات</button> <button class="btn" id="gradeNo" type="button">إلغاء</button></div>
   <input type="file" id="logoIn" accept="image/*">
   <input type="file" id="restoreIn" accept=".json,application/json">
 </div>
@@ -1103,6 +1106,41 @@ $("fileIn").addEventListener("change",async e=>{
     state.sample=false; save(); render();
     showMsg("تم إدراج "+names.length+" طالبًا من الملف «"+f.name+"»"+(used>1?" (من "+used+" صفحات)":"")+(kept?" مع الإبقاء على درجات ومتابعة "+kept+" طالبًا سبق رصدها.":"."));
   }catch(err){showMsg("تعذّر فتح الملف. تأكد أنه ملف Excel صالح (xlsx أو xls أو csv).",true);}
+});
+
+
+/* grades import: match names across all classes, fill one chosen column. Nothing leaves the browser. */
+const normN=v=>String(v==null?"":v).replace(/[‎‏‪-‮ً-ٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
+let gradePending=null;
+$("gradeBtn").addEventListener("click",()=>$("gradeIn").click());
+$("gradeIn").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    const buf=await f.arrayBuffer(); let sheets;
+    if(window.XLSX){const wb=XLSX.read(buf,{type:"array"});sheets=wb.SheetNames.map(sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:true}));}
+    else{if(/\.(xls|ods)$/i.test(f.name)){showMsg("هذه النسخة تقرأ ملفات xlsx و csv. احفظ الملف بصيغة xlsx ثم ارفعه.",true);return;}sheets=await LiteXlsx.read(buf,f.name);}
+    const map=new Map(); let rowsN=0;
+    for(const rows of sheets){
+      let hr=-1,nc=-1,gc=-1;
+      rows.forEach((r,i)=>{if(hr>=0)return;const row=r||[];const n=row.findIndex(v=>/^(الاسم|اسم الطالب|اسم الطالبة)$/.test(clean(v)));const g=row.findIndex(v=>/^(الدرجة|الدرجه)$/.test(clean(v)));if(n>=0&&g>=0){hr=i;nc=n;gc=g;}});
+      if(hr<0) continue;
+      for(let i=hr+1;i<rows.length;i++){const r=rows[i]||[];const nm=normN(r[nc]);const raw=r[gc];if(!nm||!isName(nm)||raw===""||raw==null)continue;const v=parseFloat(String(raw).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace("٫","."));if(isNaN(v))continue;map.set(nm,v);rowsN++;}
+    }
+    if(!map.size){showMsg("لم أجد في الملف عمودي «الاسم» و«الدرجة». تأكد من العناوين.",true);return;}
+    gradePending={map,name:f.name};
+    const sel=$("gradeCol"); sel.innerHTML=""; COLNAME.forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n+" (من "+MAX[i]+")";sel.appendChild(o);}); sel.value="5";
+    $("gradeInfo").textContent="الملف «"+f.name+"»: وجدتُ درجات "+map.size+" طالبًا. سيُطابَق كل اسم مع طلاب جميع فصولك، ولا يتغير أي عمود آخر.";
+    $("gradeBox").hidden=false;
+  }catch(err){showMsg("تعذّر فتح الملف. تأكد أنه ملف Excel صالح.",true);}
+});
+$("gradeNo").addEventListener("click",()=>{gradePending=null;$("gradeBox").hidden=true;});
+$("gradeYes").addEventListener("click",()=>{
+  if(!gradePending) return;
+  const col=+$("gradeCol").value, rnd=$("gradeRound").checked, used=new Set(); let hit=0,over=0;
+  store.classes.forEach(k=>{if(k.sample)return;k.students.forEach(st=>{const nm=normN(st.name);if(!gradePending.map.has(nm))return;let v=gradePending.map.get(nm);if(rnd)v=Math.floor(v+0.5);if(!(v>=0&&v<=MAX[col])){over++;return;}st.g[col]=v;used.add(nm);hit++;});});
+  const miss=[...gradePending.map.keys()].filter(n=>!used.has(n));
+  gradePending=null;$("gradeBox").hidden=true; save(); render();
+  showMsg("تم رصد "+hit+" درجة في «"+COLNAME[col]+"»."+(over?" تجاوزت الحد الأعلى "+over+" ولم تُرصد.":"")+(miss.length?" لم يُطابَق "+miss.length+" اسم: "+miss.slice(0,4).join("، ")+(miss.length>4?"…":""):""),!!(over||miss.length));
 });
 
 $("addBtn").addEventListener("click",()=>{
