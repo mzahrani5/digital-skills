@@ -337,6 +337,7 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
       <button class="btn primary" id="uploadBtn" type="button">⬆ رفع ملف أسماء الطلاب (Excel)</button>
       <button class="btn" id="gradeBtn" type="button">📥 استيراد درجات من ملف (Excel)</button>
       <button class="btn" id="addBtn" type="button">＋ إضافة طالب</button>
+      <button class="btn" id="delBtn" type="button" aria-pressed="false">🗑 حذف أسماء</button>
       <span class="spacer"></span>
       <label class="scope" id="scopeWrap" hidden>المعاينة والتنزيل:
         <select id="scope"><option value="one">هذا الفصل</option><option value="all">كل الفصول</option></select>
@@ -349,6 +350,7 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
       <button class="btn" id="exportBtn" type="button" hidden>⬇ تنزيل الكشف Excel</button>
       <button class="btn" id="clearBtn" type="button">مسح الكشف</button>
     </div>
+    <div id="delBox" class="note" hidden><b>حذف أسماء:</b> حدّد الطلاب بالمربعات أمام أسمائهم ثم اضغط «حذف المحدد». يمكنك التراجع بعد الحذف. <button class="btn" id="delGo" type="button" disabled>حذف المحدد (<span id="delCount">0</span>)</button> <button class="btn" id="delCancel" type="button">إلغاء</button></div>
     <div id="confirmBox" class="note" hidden>
       <span id="confirmText">سيُحذف جميع الطلاب والدرجات من هذا الجهاز.</span>
       <button class="btn" id="confirmYes" type="button" style="margin-inline-start:8px">نعم، امسح</button>
@@ -979,6 +981,8 @@ function sums(g){
 }
 const fmt=n=>n==null?"—":(Math.round(n*100)/100).toString();
 
+let delMode=false; const delSel=new Set();
+function updDel(){const c=$("delCount");if(c)c.textContent=delSel.size;const g=$("delGo");if(g)g.disabled=!delSel.size;}
 function render(){
   const tb=$("rows"); tb.innerHTML="";
   if(!state.students.length){
@@ -989,7 +993,8 @@ function render(){
   state.students.forEach((s,r)=>{
     const tr=document.createElement("tr");
     const c=(cls,html)=>{const td=document.createElement("td");td.className=cls;if(html!=null)td.innerHTML=html;tr.appendChild(td);return td;};
-    c("c-num",String(r+1));
+    const numTd=c("c-num",delMode?"":String(r+1));
+    if(delMode){const cb=document.createElement("input");cb.type="checkbox";cb.className="delchk";cb.checked=delSel.has(r);cb.setAttribute("aria-label","تحديد "+(s.name||("الطالب "+(r+1)))+" للحذف");cb.style.cssText="width:18px;height:18px;vertical-align:middle;margin-inline-end:4px";cb.addEventListener("change",()=>{cb.checked?delSel.add(r):delSel.delete(r);tr.style.background=cb.checked?"var(--bad-soft)":"";updDel();});numTd.appendChild(cb);numTd.appendChild(document.createTextNode(String(r+1)));if(delSel.has(r))tr.style.background="var(--bad-soft)";}
     const nm=c("c-name"); const ni=document.createElement("input"); ni.id="n_"+r; ni.value=s.name; ni.setAttribute("aria-label","اسم الطالب "+(r+1));
     ni.addEventListener("input",()=>{s.name=ni.value;state.sample=false;save();});
     nm.appendChild(ni);
@@ -1115,6 +1120,20 @@ $("fileIn").addEventListener("change",async e=>{
   }catch(err){showMsg("تعذّر فتح الملف. تأكد أنه ملف Excel صالح (xlsx أو xls أو csv).",true);}
 });
 
+
+$("delBtn").addEventListener("click",()=>{delMode=!delMode;delSel.clear();$("delBox").hidden=!delMode;$("delBtn").setAttribute("aria-pressed",String(delMode));render();updDel();});
+$("delCancel").addEventListener("click",()=>$("delBtn").click());
+$("delGo").addEventListener("click",()=>{
+  if(!delSel.size) return;
+  const idx=[...delSel].sort((a,b)=>b-a), before=JSON.parse(JSON.stringify(state.students)), cls=store.cur, wasSample=state.sample;
+  idx.forEach(i=>state.students.splice(i,1));
+  delSel.clear(); delMode=false; $("delBox").hidden=true; $("delBtn").setAttribute("aria-pressed","false");
+  save(); render();
+  const m=$("msg"); m.className="msg"; m.textContent="تم حذف "+idx.length+" طالبًا من هذا الفصل.";
+  const u=document.createElement("button"); u.type="button"; u.className="undo"; u.textContent="تراجع";
+  u.addEventListener("click",()=>{if(store.cur!==cls){store.cur=cls;switchClass();}state.students=before;state.sample=wasSample;save();render();m.textContent="تم التراجع واستعادة الأسماء المحذوفة.";clearTimeout(showMsg.t);showMsg.t=setTimeout(()=>m.hidden=true,5000);});
+  m.appendChild(u); m.hidden=false; clearTimeout(showMsg.t); showMsg.t=setTimeout(()=>m.hidden=true,60000);
+});
 
 /* grades import: match names across all classes, fill one chosen column. Nothing leaves the browser. */
 const normN=v=>String(v==null?"":v).replace(/[‎‏‪-‮ً-ٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
