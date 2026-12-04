@@ -1100,11 +1100,18 @@ $("fileIn").addEventListener("change",async e=>{
     let names=[], used=0;
     for(const rows of sheets){const n=extractNames(rows);if(n.length){names=names.concat(n);used++;}}
     if(!names.length){showMsg("لم أجد أسماء في الملف. تأكد أن الأسماء في عمود واحد، ويُفضّل أن يكون عنوانه «اسم الطالب».",true);return;}
+    const wasSample=state.sample, prevStudents=JSON.parse(JSON.stringify(state.students)), prevCls=store.cur;
     const old=new Map(state.sample?[]:state.students.map(s=>[s.name,s]));
     let kept=0;
     state.students=names.map(n=>{const o=old.get(n);if(o)kept++;return o?{...o,name:n}:{name:n,g:Array(NG).fill(null)};});
+    const keptNames=new Set(names);
+    const lost=wasSample?0:prevStudents.filter(s=>!keptNames.has(s.name)&&(s.g||[]).some(v=>v!=null&&v!=="")).length;
     state.sample=false; save(); render();
-    showMsg("تم إدراج "+names.length+" طالبًا من الملف «"+f.name+"»"+(used>1?" (من "+used+" صفحات)":"")+(kept?" مع الإبقاء على درجات ومتابعة "+kept+" طالبًا سبق رصدها.":"."));
+    const m=$("msg"); m.className="msg"+(lost?" err":"");
+    m.textContent="تم إدراج "+names.length+" طالبًا من الملف «"+f.name+"»"+(used>1?" (من "+used+" صفحات)":"")+(kept?" مع الإبقاء على درجات ومتابعة "+kept+" طالبًا سبق رصدها.":".")+(lost?" تنبيه: "+lost+" طالبًا لهم درجات لم يطابق اسمهم الملف فأُزيلت درجاتهم، ويمكنك «تراجع».":"");
+    const u=document.createElement("button"); u.type="button"; u.className="undo"; u.textContent="تراجع";
+    u.addEventListener("click",()=>{if(store.cur!==prevCls){store.cur=prevCls;switchClass();}state.students=prevStudents;state.sample=wasSample;save();render();m.className="msg";m.textContent="تم التراجع واستعادة القائمة السابقة بدرجاتها.";clearTimeout(showMsg.t);showMsg.t=setTimeout(()=>m.hidden=true,6000);});
+    m.appendChild(u); m.hidden=false; clearTimeout(showMsg.t); showMsg.t=setTimeout(()=>m.hidden=true,lost?120000:30000);
   }catch(err){showMsg("تعذّر فتح الملف. تأكد أنه ملف Excel صالح (xlsx أو xls أو csv).",true);}
 });
 
