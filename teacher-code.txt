@@ -41,6 +41,8 @@ function doPost(e) {
     if (q.checkSent) return out_(checkSent_(ss_(), q));
     if (q.myReqs) return out_(myReqs_(ss_(), q));
     if (q.presAuth) return out_(presAuth_(q));
+    if (q.wallPost) return out_(wallPost_(ss_(), q));
+    if (q.wallList) return out_(wallList_(ss_()));
   } catch (err) {}
   // أي استعلام لم يُعالَج أعلاه لا يصل أبدًا إلى حفظ الإنجاز
   try { const q0 = JSON.parse(e.postData.contents); if (q0 && (q0.checkName || q0.presAuth || q0.visit || q0.retryCheck || q0.checkSent || q0.myReqs || q0.sentCheck || q0.retryReq)) return out_({ ok: false, status: 'error', message: 'تعذّر تنفيذ الطلب.' }); } catch (err) { return out_({ ok: false, status: 'error', message: 'طلب غير صالح' }); }
@@ -120,7 +122,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-11-29d';
+const CODE_VER = '2026-12-05a';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -953,6 +955,8 @@ function admin_(ss, d) {
   if (op === 'updInfo') return updInfo_();
   if (op === 'kashfGet') return kashfGet_(d);
   if (op === 'kashfSet') return kashfSet_(d);
+  if (op === 'wallAll') return wallAll_(ss);
+  if (op === 'wallSet') return wallSet_(ss, d);
   if (['list', 'messages', 'stats', 'stuRep', 'termReport', 'reqs', 'tg', 'closed', 'phInfo', 'waData', 'updInfo'].indexOf(op) < 0) audit_(ss, 'إدارة: ' + op, [d.cls, d.name, d.newName, d.row].filter(x => x != null && x !== '').join(' — '));
   let msg = '';
   if (op === 'list') { ensureParentCodes_(ss); formatRoster_(rosterSheet_(ss)); try { updSetup_(); } catch (e) { console.error(e); } }
@@ -1577,6 +1581,85 @@ function messagesList_(ss) {
   const v = sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues();
   return v.map((r, i) => ({ row: i + 2, at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), name: String(r[1]).replace(/^'/, ''), phone: String(r[2]).replace(/^'/, ''), msg: String(r[3]).replace(/^'/, ''), page: String(r[4]), done: String(r[5]) === 'تم الرد' }))
     .filter(m => m.name || m.msg).reverse().slice(0, 200);
+}
+
+
+/* ===================== جدار «كلمتي لك» (حفل ختام الفصل) ===================== */
+const SHEET_WALL = 'جدار كلمتي لك';
+const WALL_COLORS = ['y', 'g', 'p', 'b', 'v'];
+const WALL_ROLES = ['ولي أمر', 'أم', 'أب', 'طالب', 'زائر'];
+function wallSheet_(ss) {
+  let sh = ss.getSheetByName(SHEET_WALL);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_WALL);
+    sh.getRange(1, 1, 1, 7).setValues([['الوقت', 'الاسم', 'الصفة', 'الكلمة', 'اللون', 'الحالة', 'المعرّف']]);
+    sh.setRightToLeft(true); sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, 7).setFontWeight('bold').setFontColor('#ffffff').setBackground(NAVY).setHorizontalAlignment('center');
+    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 150); sh.setColumnWidth(3, 80); sh.setColumnWidth(4, 420); sh.setColumnWidth(5, 60); sh.setColumnWidth(6, 90); sh.setColumnWidth(7, 90);
+  }
+  return sh;
+}
+function wallOpen_() { return PropertiesService.getScriptProperties().getProperty('WALL_OPEN') !== '0'; }
+function wallAuto_() { return PropertiesService.getScriptProperties().getProperty('WALL_AUTO') === '1'; }
+function wallPost_(ss, q) {
+  if (q.website) return { ok: true, message: 'وصلت كلمتك، شكرًا لك 💌' };   // حقل فخّ للبرامج الآلية
+  if (!wallOpen_()) return { ok: false, message: 'أُغلق الجدار الآن، شكرًا لمشاركتك.' };
+  const name = String(q.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const role = WALL_ROLES.indexOf(String(q.role || '')) >= 0 ? String(q.role) : 'ولي أمر';
+  const color = WALL_COLORS.indexOf(String(q.color || '')) >= 0 ? String(q.color) : 'y';
+  const msg = String(q.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (msg.length < 3) return { ok: false, message: 'اكتب كلمة قصيرة (٣ أحرف على الأقل).' };
+  if (/https?:|www\.|\.com|\.net|@|t\.me|wa\.me|\d{9,}/i.test(msg + ' ' + name)) return { ok: false, message: 'لا يمكن إضافة روابط أو أرقام جوال في الكلمة.' };
+  const cache = CacheService.getScriptCache();
+  const dev = String(q.dev || '').replace(/[^\w-]/g, '').slice(0, 40) || 'x';
+  const dk = 'wd_' + dev, dn = Number(cache.get(dk) || 0);
+  if (dn >= 3) return { ok: false, message: 'وصلتنا كلماتك، شكرًا! يمكنك إضافة المزيد لاحقًا.' };
+  const gn = Number(cache.get('wall_n') || 0);
+  if (gn > 80) return { ok: false, message: 'الكلمات كثيرة الآن، حاول بعد قليل.' };
+  cache.put(dk, String(dn + 1), 21600); cache.put('wall_n', String(gn + 1), 600);
+  const safe = s => /^[=+\-@]/.test(s) ? "'" + s : s;
+  const auto = wallAuto_(), id = Utilities.getUuid().slice(0, 8);
+  const sh = wallSheet_(ss);
+  sh.appendRow([new Date(), safe(name), role, safe(msg), color, auto ? 'معتمدة' : 'جديدة', id]);
+  sh.getRange(sh.getLastRow(), 4).setWrap(true);
+  try {
+    const pr = PropertiesService.getScriptProperties(), chat = pr.getProperty('TG_ADMIN');
+    if (chat && pr.getProperty('TG_TOKEN') && !auto) tgApi_('sendMessage', { chat_id: chat, disable_web_page_preview: true, text: ('💌 كلمة جديدة في جدار «كلمتي لك» بانتظار اعتمادك\n👤 ' + (name || 'بدون اسم') + ' (' + role + ')\n\n' + msg).slice(0, 1000) });
+  } catch (e) { console.error(e); }
+  return { ok: true, message: auto ? 'وصلت كلمتك وظهرت على الجدار 💌' : 'وصلت كلمتك، وستظهر على الجدار بعد مراجعة المعلم 💌' };
+}
+function wallRows_(ss) {
+  const sh = ss.getSheetByName(SHEET_WALL);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues().map((r, i) => ({
+    row: i + 2, at: r[0] instanceof Date ? r[0].getTime() : 0, name: String(r[1]).replace(/^'/, ''), role: String(r[2]), msg: String(r[3]).replace(/^'/, ''),
+    color: String(r[4]), status: String(r[5]), id: String(r[6])
+  })).filter(x => x.msg);
+}
+function wallList_(ss) {
+  const rows = wallRows_(ss).filter(x => x.status === 'معتمدة').slice(-120);
+  return { ok: true, open: wallOpen_(), notes: rows.map(x => ({ id: x.id, name: x.name, role: x.role, msg: x.msg, color: x.color, at: x.at })) };
+}
+function wallAll_(ss) {
+  return { ok: true, open: wallOpen_(), auto: wallAuto_(), notes: wallRows_(ss).reverse().slice(0, 300) };
+}
+function wallSet_(ss, d) {
+  const P = PropertiesService.getScriptProperties();
+  if (d.open != null) P.setProperty('WALL_OPEN', d.open ? '1' : '0');
+  if (d.auto != null) P.setProperty('WALL_AUTO', d.auto ? '1' : '0');
+  const sh = wallSheet_(ss);
+  if (d.approveAll) {
+    const n = sh.getLastRow(); if (n > 1) { const rg = sh.getRange(2, 6, n - 1, 1), v = rg.getValues(); rg.setValues(v.map(r => [r[0] === 'جديدة' ? 'معتمدة' : r[0]])); }
+  }
+  if (d.id) {
+    const ids = sh.getLastRow() > 1 ? sh.getRange(2, 7, sh.getLastRow() - 1, 1).getValues() : [];
+    for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(d.id)) {
+      if (d.status === 'حذف') sh.deleteRow(i + 2);
+      else if (['معتمدة', 'مخفية', 'جديدة'].indexOf(d.status) >= 0) sh.getRange(i + 2, 6).setValue(d.status);
+      break;
+    }
+  }
+  return wallAll_(ss);
 }
 
 

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>💌 كلمتي لك — ختام الفصل الأول</title>
+<meta name="description" content="اترك كلمة تشجيع لأبنائنا ومعلميهم بمناسبة ختام الفصل الدراسي الأول — مدرسة سلمة بن الأكوع الابتدائية">
+<meta property="og:type" content="website">
+<meta property="og:title" content="💌 كلمتي لك — ختام الفصل الأول">
+<meta property="og:description" content="اترك كلمة تشجيع قصيرة لأبنائنا ومعلميهم، وتظهر على جدار الحفل.">
+<meta property="og:image" content="https://m-zahrani.com/wall/og.jpg">
+<meta property="og:url" content="https://m-zahrani.com/wall/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3b1d8f">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<style>
+@font-face{font-family:HN;src:url(hn.ttf) format("truetype");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+:root{--gold:#ffd54a;--ink:#2a1a5c}
+body{font-family:HN,"DejaVu Sans",system-ui,sans-serif;line-height:1.4;min-height:100vh;color:#fff;background:linear-gradient(160deg,#1b0f5c,#5a2bb8 55%,#ff6fa5) fixed;padding:16px;direction:rtl}
+[hidden]{display:none!important}
+.box{max-width:520px;margin:0 auto}
+.card{background:rgba(255,255,255,.15);border-radius:26px;padding:20px;margin-bottom:14px}
+h1{font-size:clamp(28px,6vw,44px)}h1 em{color:var(--gold);font-style:normal}
+.cen{text-align:center}.big{font-size:56px}
+.sub{opacity:.88;font-size:17px;margin-top:4px}
+input,textarea{width:100%;font:inherit;font-size:18px;border:0;border-radius:16px;padding:12px 14px;background:#fff;color:var(--ink);margin-top:8px}
+textarea{height:130px;resize:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:0;font:inherit;font-size:17px;padding:8px 16px;border-radius:18px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer}
+.chip.on{background:var(--gold);color:#3a2a00}
+.cols{display:flex;gap:12px;margin-top:10px;font-size:15px;align-items:center}
+.dot{width:38px;height:38px;border-radius:50%;border:4px solid transparent;cursor:pointer}
+.dot.on{border-color:#fff;box-shadow:0 0 0 3px #0004}
+.btn{border:0;font:inherit;cursor:pointer;background:var(--gold);color:#3a2a00;font-size:22px;padding:12px 30px;border-radius:28px;width:100%;margin-top:14px}
+.btn.sec{background:rgba(255,255,255,.2);color:#fff;font-size:17px;padding:9px 16px;width:auto;margin:6px 4px 0}
+.btn:disabled{opacity:.55}
+.cnt{font-size:14px;opacity:.75;text-align:left}
+.err{background:#fff;color:#b42318;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:16px}
+.hp{position:absolute;left:-9999px;opacity:0}
+a.btn.sec{text-decoration:none;display:inline-block}
+/* جدار */
+.wallhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;max-width:1400px;margin:0 auto 14px}
+.wall{display:flex;flex-wrap:wrap;gap:16px;max-width:1400px;margin:0 auto;align-content:flex-start}
+.n{width:calc(33.3% - 11px);min-width:240px;padding:18px 20px;border-radius:18px;color:var(--ink);font-size:clamp(18px,2vw,28px);transform:rotate(var(--r));box-shadow:0 8px 16px #0004;animation:pop .6s both}
+.n small{display:block;margin-top:8px;font-size:.62em;opacity:.7}
+@keyframes pop{from{transform:scale(.3) rotate(0);opacity:0}}
+.c-y{background:#ffe08a}.c-g{background:#b8f0d0}.c-p{background:#ffd0e0}.c-b{background:#c9e4ff}.c-v{background:#e5d4ff}
+.qrbox{background:#fff;color:var(--ink);border-radius:18px;padding:10px;text-align:center;font-size:14px}
+.qrbox canvas,.qrbox img{width:130px;height:130px;display:block;margin:0 auto 4px}
+.empty{text-align:center;opacity:.8;font-size:22px;padding:40px}
+/* مراجعة */
+.row{background:rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.row p{font-size:18px;margin:4px 0}.row small{opacity:.75}
+.st{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;background:#fff;color:var(--ink)}
+.st.new{background:var(--gold)}.st.hid{background:#ddd;color:#555}
+.sw{display:flex;gap:12px;align-items:center;margin:6px 0}
+@media(max-width:700px){.n{width:100%}}
+</style>
+</head>
+<body>
+<canvas id="conf" style="position:fixed;inset:0;pointer-events:none;z-index:50"></canvas>
+
+<!-- ===== نموذج ولي الأمر ===== -->
+<div id="vForm" class="box" hidden>
+ <div class="cen" style="margin:6px 0 14px"><div class="big">💌</div><h1>اترك <em>كلمتك</em> لنا</h1>
+  <div class="sub">بمناسبة ختام الفصل الدراسي الأول<br>مدرسة سلمة بن الأكوع الابتدائية</div></div>
+ <div class="card">
+  <label>الاسم (اختياري)<input id="fName" maxlength="40" placeholder="مثال: أم سلمان" autocomplete="off"></label>
+  <div class="chips" id="roles"></div>
+  <label style="display:block;margin-top:12px">كلمتك<textarea id="fMsg" maxlength="200" placeholder="اكتب كلمة تشجيع قصيرة لأبنائنا أو معلميهم…"></textarea></label>
+  <div class="cnt"><span id="cnt">٠</span> / ٢٠٠</div>
+  <div class="cols">لون البطاقة: <span id="cols" style="display:flex;gap:10px"></span></div>
+  <input class="hp" id="fSite" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="err" id="fErr" hidden></div>
+  <button class="btn" id="fSend" type="button">أرسل كلمتي 💌</button>
+  <div class="sub cen" style="font-size:14px;margin-top:10px">لا تكتب أرقام جوال أو روابط. تظهر الكلمة على الجدار بعد مراجعة المعلم.</div>
+ </div>
+</div>
+
+<!-- ===== شكرًا ===== -->
+<div id="vThanks" class="box cen" hidden>
+ <div class="card"><div class="big">🎉</div><h1>شكرًا <em>لك</em></h1><div class="sub" id="tMsg"></div>
+  <div style="margin-top:14px"><a class="btn sec" id="tShow">شاهد الجدار</a><button class="btn sec" id="tAgain" type="button">اكتب كلمة أخرى</button></div></div>
+ <div class="card"><b>ادعُ غيرك للمشاركة</b><div id="tShare" style="margin-top:8px"></div></div>
+</div>
+
+<!-- ===== شاشة العرض ===== -->
+<div id="vShow" hidden>
+ <div class="wallhead"><div><h1>💌 جدار <em>كلمتي لك</em></h1><div class="sub">كلمات أسرنا الكريمة بمناسبة ختام الفصل الأول · مدرسة سلمة بن الأكوع</div></div>
+  <div class="qrbox" id="qrShow">امسح للمشاركة<br></div></div>
+ <div class="wall" id="wall"></div><div class="empty" id="wEmpty" hidden>بانتظار أول كلمة… امسحوا الرمز واكتبوا كلماتكم 💌</div>
+</div>
+
+<!-- ===== مراجعة المعلم ===== -->
+<div id="vMod" class="box" hidden>
+ <h1 style="margin-bottom:10px">🛠️ إدارة <em>الجدار</em></h1>
+ <div class="card">
+  <div class="sw"><label><input type="checkbox" id="mOpen" style="width:auto;margin:0 6px 0 0"> الجدار مفتوح لاستقبال الكلمات</label></div>
+  <div class="sw"><label><input type="checkbox" id="mAuto" style="width:auto;margin:0 6px 0 0"> اعتماد تلقائي (بدون مراجعة)</label></div>
+  <button class="btn sec" id="mAll" type="button">✔ اعتماد كل الجديد</button> <button class="btn sec" id="mRef" type="button">🔄 تحديث</button>
+ </div>
+ <div class="card"><b>📣 مشاركة الرابط</b>
+  <div class="sub" style="font-size:15px;margin:4px 0">الرابط: <span id="lnk" style="direction:ltr;display:inline-block"></span></div>
+  <div id="mShare"></div>
+  <button class="btn sec" id="mPoster" type="button">🖼️ صورة دعوة (QR) للإرسال</button>
+  <a class="btn sec" id="mShowL" target="_blank">🖥️ فتح شاشة العرض</a>
+  <canvas id="poster" width="1080" height="1350" style="width:100%;border-radius:14px;margin-top:10px" hidden></canvas>
+  <a class="btn sec" id="pDl" hidden download="كلمتي-لك.png">⬇ تنزيل الصورة</a>
+ </div>
+ <div id="mList"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbwYD8X8v-Y0SwcVPAi4j_paxV9BNukDY_JsdzI0AoU_zqdz5Hn-idz-1wHiHayqb8jZJA/exec';
+const BASE='https://m-zahrani.com/wall/';
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const call=async o=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json()};
+const ROLES=['ولي أمر','أم','أب','طالب','زائر'];
+const COLS={y:'#ffe08a',g:'#b8f0d0',p:'#ffd0e0',b:'#c9e4ff',v:'#e5d4ff'};
+const MSG='يسعدنا مشاركتكم بكلمة تشجيع لأبنائنا ومعلميهم بمناسبة ختام الفصل الدراسي الأول 💌\nاكتبوا كلمتكم من هنا (تظهر على جدار الحفل):\n'+BASE+'\n\nمدرسة سلمة بن الأكوع الابتدائية';
+const q=new URLSearchParams(location.search);
+const mode=q.has('show')?'show':q.has('mod')?'mod':'form';
+let QRL=null;
+function loadQR(){return QRL||(QRL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='qr.js';s.onload=()=>res(window.QRCodeLib);s.onerror=rej;document.head.append(s)}))}
+async function qrImg(url,size=130){const Q=await loadQR(),qr=new Q(5,0);qr.addData(url);qr.make();const n=qr.getModuleCount(),cs=document.createElement('canvas');cs.width=cs.height=size;const x=cs.getContext('2d'),m=size/(n+4);x.fillStyle='#fff';x.fillRect(0,0,size,size);x.fillStyle='#1b0f5c';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))x.fillRect((c+2)*m,(r+2)*m,Math.ceil(m),Math.ceil(m));return cs}
+function shareBtns(el){
+ const t=encodeURIComponent(MSG);
+ el.innerHTML=`<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/?text=${t}">🟢 واتساب</a><a class="btn sec" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(BASE)}&text=${encodeURIComponent(MSG.replace(BASE,'').trim())}">🔵 تلجرام</a><button class="btn sec" type="button" id="cpy">📋 نسخ النص</button>`;
+ el.querySelector('#cpy').onclick=async e=>{try{await navigator.clipboard.writeText(MSG);e.target.textContent='✔ تم النسخ'}catch(x){prompt('انسخ النص:',MSG)}};
+}
+/* قصاصات */
+const cv=$('#conf'),cx=cv.getContext('2d');let ps=[],run=false;const CC=['#ff6b6b','#ffb400','#2fa66a','#2b8cff','#9b5de5','#ff8fab'];
+function confetti(n=90){cv.width=innerWidth;cv.height=innerHeight;for(let i=0;i<n;i++)ps.push({x:Math.random()*cv.width,y:-20-Math.random()*200,vx:(Math.random()-.5)*4,vy:2+Math.random()*5,r:Math.random()*6,c:CC[i%6],w:8+Math.random()*8});if(!run){run=true;requestAnimationFrame(st)}}
+function st(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-4,p.w,8);cx.restore()});ps=ps.filter(p=>p.y<cv.height+30);if(ps.length)requestAnimationFrame(st);else{run=false;cx.clearRect(0,0,cv.width,cv.height)}}
+
+/* ===== النموذج ===== */
+if(mode==='form'){
+ $('#vForm').hidden=false;let role='ولي أمر',color='y';
+ const rb=$('#roles');ROLES.slice(0,3).concat(['طالب']).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='chip'+(r===role?' on':'');b.textContent=r;b.onclick=()=>{role=r;[...rb.children].forEach(x=>x.classList.toggle('on',x===b))};rb.append(b)});
+ const cb=$('#cols');Object.entries(COLS).forEach(([k,v])=>{const d=document.createElement('span');d.className='dot'+(k===color?' on':'');d.style.background=v;d.onclick=()=>{color=k;[...cb.children].forEach(x=>x.classList.toggle('on',x===d))};cb.append(d)});
+ $('#fMsg').oninput=e=>$('#cnt').textContent=AR(e.target.value.length);
+ let dev='';try{dev=localStorage.getItem('wall-dev')||('d'+Math.random().toString(36).slice(2,10));localStorage.setItem('wall-dev',dev)}catch(e){dev='d'+Math.random().toString(36).slice(2,10)}
+ $('#fSend').onclick=async()=>{
+  const msg=$('#fMsg').value.trim(),er=$('#fErr');er.hidden=true;
+  if(msg.length<3){er.textContent='اكتب كلمة قصيرة أولًا.';er.hidden=false;return}
+  const b=$('#fSend');b.disabled=true;b.textContent='… جارٍ الإرسال';
+  try{const j=await call({wallPost:1,name:$('#fName').value,role,msg,color,dev,website:$('#fSite').value});
+   if(!j.ok)throw new Error(j.message||'تعذّر الإرسال');
+   $('#vForm').hidden=true;$('#vThanks').hidden=false;$('#tMsg').textContent=j.message;$('#tShow').href='?show';shareBtns($('#tShare'));confetti();
+  }catch(e){er.textContent=e.message||'تعذّر الإرسال، تأكد من الإنترنت وحاول مرة أخرى.';er.hidden=false}
+  b.disabled=false;b.textContent='أرسل كلمتي 💌'};
+ $('#tAgain').onclick=()=>{$('#fMsg').value='';$('#cnt').textContent='٠';$('#vThanks').hidden=true;$('#vForm').hidden=false};
+}
+/* ===== شاشة العرض ===== */
+if(mode==='show'){
+ $('#vShow').hidden=false;document.title='جدار كلمتي لك';
+ qrImg(BASE,150).then(c=>{c.style.cssText='width:130px;height:130px;display:block;margin:0 auto 4px;border-radius:8px';$('#qrShow').prepend(c)}).catch(()=>{});
+ const seen=new Set();let first=true;
+ const draw=notes=>{
+  $('#wEmpty').hidden=notes.length>0;const w=$('#wall');let fresh=0;
+  notes.slice().reverse().forEach((n,i)=>{if(seen.has(n.id))return;seen.add(n.id);fresh++;
+   const d=document.createElement('div');d.className='n c-'+n.color;d.style.setProperty('--r',((seen.size%5)-2)*1.4+'deg');
+   d.innerHTML=esc(n.msg)+'<small>— '+esc(n.name||n.role)+(n.name&&n.role?' ('+esc(n.role)+')':'')+'</small>';w.prepend(d)});
+  if(fresh&&!first)confetti(50);first=false};
+ const poll=async()=>{try{const j=await call({wallList:1});if(j.ok)draw(j.notes)}catch(e){}};
+ poll();setInterval(poll,8000);
+}
+/* ===== المراجعة ===== */
+if(mode==='mod'){
+ $('#vMod').hidden=false;document.title='إدارة جدار كلمتي لك';$('#lnk').textContent=BASE;$('#mShowL').href='?show';shareBtns($('#mShare'));
+ let pin='';try{pin=sessionStorage.getItem('rqm4:tp')||''}catch(e){}
+ const adm=async o=>{if(!pin){pin=prompt('رمز المعلم:')||'';if(!pin)throw new Error('الرمز مطلوب')}
+  const j=await call(Object.assign({admin:1,pin},o));if(j.ok===false){if(j.status==='pin')pin='';throw new Error(j.message||'تعذّر')}try{sessionStorage.setItem('rqm4:tp',pin)}catch(e){}return j};
+ const draw=j=>{$('#mOpen').checked=j.open;$('#mAuto').checked=j.auto;
+  $('#mList').innerHTML=j.notes.length?j.notes.map(n=>`<div class="row"><span class="st ${n.status==='جديدة'?'new':n.status==='مخفية'?'hid':''}">${esc(n.status)}</span> <small>${esc(n.name||'بدون اسم')} · ${esc(n.role)}</small><p>${esc(n.msg)}</p>
+   <button class="btn sec" data-id="${n.id}" data-s="معتمدة">✔ اعتماد</button><button class="btn sec" data-id="${n.id}" data-s="مخفية">🙈 إخفاء</button><button class="btn sec" data-id="${n.id}" data-s="حذف">🗑 حذف</button></div>`).join(''):'<div class="empty">لا توجد كلمات بعد.</div>';
+  $('#mList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>act({id:b.dataset.id,status:b.dataset.s}))};
+ const act=async o=>{try{draw(await adm(Object.assign({op:'wallSet'},o)))}catch(e){alert(e.message)}};
+ const load=async()=>{try{draw(await adm({op:'wallAll'}))}catch(e){$('#mList').innerHTML='<div class="err">'+esc(e.message)+'</div>'}};
+ $('#mOpen').onchange=e=>act({open:e.target.checked});$('#mAuto').onchange=e=>act({auto:e.target.checked});
+ $('#mAll').onclick=()=>act({approveAll:1});$('#mRef').onclick=load;load();
+ $('#mPoster').onclick=async()=>{
+  const c=$('#poster'),x=c.getContext('2d');c.hidden=false;
+  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#1b0f5c');g.addColorStop(.55,'#5a2bb8');g.addColorStop(1,'#ff6fa5');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.textAlign='center';x.fillStyle='#fff';x.direction='rtl';
+  x.font='140px sans-serif';x.fillText('💌',540,190);
+  x.font='bold 96px HN,sans-serif';x.fillText('كلمتي لك',540,320);
+  x.font='40px HN,sans-serif';x.fillText('بمناسبة ختام الفصل الدراسي الأول',540,400);
+  x.fillStyle='#ffd54a';x.font='44px HN,sans-serif';x.fillText('اترك كلمة تشجيع لأبنائنا ومعلميهم',540,480);
+  const qc=await qrImg(BASE,520);x.fillStyle='#fff';x.beginPath();x.roundRect(250,540,580,580,36);x.fill();x.drawImage(qc,280,570,520,520);
+  x.fillStyle='#fff';x.font='40px HN,sans-serif';x.fillText('امسح الرمز بكاميرا الجوال',540,1190);
+  x.font='30px HN,sans-serif';x.fillText('m-zahrani.com/wall',540,1245);x.font='28px HN,sans-serif';x.fillStyle='#ffe9a8';x.fillText('مدرسة سلمة بن الأكوع الابتدائية',540,1300);
+  const a=$('#pDl');a.href=c.toDataURL('image/png');a.hidden=false;
+ };
+}
+</script>
+</body>
+</html>

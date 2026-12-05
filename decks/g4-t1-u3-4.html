@@ -2,9 +2,9 @@
 <script>(function(){var ok=false;try{ok=Date.now()-(+localStorage.getItem('mz:tp')||0)<432e5;if(!ok){var a=JSON.parse(localStorage.getItem('mz:pa')||'null');ok=!!(a&&a.exp>Date.now()&&(!a.grades||!a.grades.length||a.grades.indexOf(4)>=0||a.grades.indexOf('4')>=0))}}catch(e){}if(!ok)location.replace('/#present')})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>السلامة على الإنترنت</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
+@font-face{font-family:"HNLT";src:url("/fonts/hn-reg.ttf") format("truetype");font-weight:100 600;font-display:swap}@font-face{font-family:"HNLT";src:url("/fonts/hn-bold.ttf") format("truetype");font-weight:700 900;font-display:swap}
+
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 :root{
@@ -13,8 +13,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
   --leaf:#2e9c5f; --leaf-soft:#d6f1e1; --grape:#7a5bd1; --grape-soft:#e9e2fb;
   --chrome:#d9e5ea; --chrome-2:#f2f7f9; --sand:#f1d18c; --sand-2:#e6b866; --cloud:#ffffff; --wood:#c68a52; --wood-2:#9c6638; --oryx:#fbf8f1;
   --screen:#12343f; --glow:#7ff0c0;
-  --display:"Baloo Bhaijaan 2","Tajawal","Segoe UI",Tahoma,sans-serif;
-  --body:"Tajawal","Segoe UI",Tahoma,sans-serif;
+  --display:"HNLT","Segoe UI",Tahoma,sans-serif;
+  --body:"HNLT","Segoe UI",Tahoma,sans-serif;
   --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
