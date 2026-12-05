@@ -338,6 +338,7 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
       <button class="btn" id="gradeBtn" type="button">📥 استيراد درجات من ملف (Excel)</button>
       <button class="btn" id="addBtn" type="button">＋ إضافة طالب</button>
       <button class="btn" id="delBtn" type="button" aria-pressed="false">🗑 حذف أسماء</button>
+      <button class="btn" id="fixBtn" type="button">✏️ تصحيح الأسماء (لصق)</button>
       <span class="spacer"></span>
       <label class="scope" id="scopeWrap" hidden>المعاينة والتنزيل:
         <select id="scope"><option value="one">هذا الفصل</option><option value="all">كل الفصول</option></select>
@@ -1135,6 +1136,49 @@ $("delGo").addEventListener("click",()=>{
   m.appendChild(u); m.hidden=false; clearTimeout(showMsg.t); showMsg.t=setTimeout(()=>m.hidden=true,60000);
 });
 
+
+/* names fix: paste the correct list; match to current students by similarity, keep their grades, preview before applying */
+(function(){
+  const nz=v=>normN(v).replace(/\b(ابن|بن)\b/g,"").replace(/\s+/g,"");
+  const bg=t=>{const m=new Map();for(let i=0;i<t.length-1;i++){const k=t.slice(i,i+2);m.set(k,(m.get(k)||0)+1);}return m;};
+  const sim=(a,b)=>{const x=bg(nz(a)),y=bg(nz(b));let i=0,n1=0,n2=0;x.forEach((c,k)=>{n1+=c;if(y.has(k))i+=Math.min(c,y.get(k));});y.forEach(c=>n2+=c);return n1+n2?2*i/(n1+n2):0;};
+  const hasG=s=>(s.g||[]).some(v=>v!=null&&v!=="")||(s.f||[]).some(v=>v!=null&&v!=="");
+  $("fixBtn").addEventListener("click",()=>{
+    const bk=document.createElement("div");bk.style.cssText="position:fixed;inset:0;background:#0007;z-index:99;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto";
+    const bx=document.createElement("div");bx.style.cssText="background:var(--paper,#fff);color:var(--ink,#111);border-radius:14px;padding:16px;max-width:640px;width:100%;font:14px/1.6 inherit";
+    bx.innerHTML='<b style="font-size:17px">✏️ تصحيح أسماء هذا الفصل</b><p style="margin:6px 0">الصق الأسماء الصحيحة (اسم في كل سطر). سأطابق كل اسم بالطالب الأقرب في الكشف وأُبقي درجاته، وتراجع الأسماء قبل التطبيق.</p><textarea id="fxTa" style="width:100%;height:150px;font:inherit;padding:8px;border:1px solid var(--line-strong,#999);border-radius:8px" placeholder="الصق الأسماء هنا"></textarea><div id="fxOut"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" id="fxPrev" type="button">معاينة</button><button class="btn primary" id="fxGo" type="button" hidden>تطبيق</button><button class="btn" id="fxX" type="button">إغلاق</button></div>';
+    bk.appendChild(bx);document.body.appendChild(bk);
+    const q=i=>bx.querySelector(i);let plan=null;
+    q("#fxX").onclick=()=>bk.remove();
+    q("#fxPrev").onclick=()=>{
+      const names=q("#fxTa").value.split(/\n/).map(x=>x.replace(/[‎‏]/g,"").replace(/\s+/g," ").trim()).filter(Boolean);
+      if(!names.length){q("#fxOut").textContent="الصق الأسماء أولًا.";return;}
+      const cur=state.sample?[]:state.students,pairs=[];
+      names.forEach((n,i)=>cur.forEach((o,j)=>{const sc=sim(n,o.name);if(sc>=.6)pairs.push([sc,i,j]);}));
+      const fw=v=>normN(v).split(" ")[0];
+      names.forEach((n,i)=>cur.forEach((o,j)=>{const sc=sim(n,o.name);if(sc>=.35&&sc<.6&&fw(n)===fw(o.name))pairs.push([sc-.001,i,j]);}));
+      pairs.sort((a,b)=>b[0]-a[0]);const mi=new Map(),mj=new Set();
+      pairs.forEach(([sc,i,j])=>{if(!mi.has(i)&&!mj.has(j)){mi.set(i,j);mj.add(j);}});
+      plan={names,mi,gone:cur.map((o,j)=>j).filter(j=>!mj.has(j))};
+      const rows=names.map((n,i)=>{const j=mi.get(i);return j==null?'<tr><td>'+esc(n)+'</td><td style="color:#1e8449">جديد</td></tr>':(cur[j].name===n?'':'<tr><td>'+esc(n)+'</td><td style="color:#666">كان: '+esc(cur[j].name)+'</td></tr>');}).join("");
+      const gone=plan.gone.map(j=>'<li>'+esc(cur[j].name)+(hasG(cur[j])?' <b style="color:#b42318">(له درجات!)</b>':'')+'</li>').join("");
+      q("#fxOut").innerHTML='<p style="margin-top:8px"><b>'+names.length+'</b> اسمًا · مطابَق: <b>'+mi.size+'</b> · جديد: <b>'+(names.length-mi.size)+'</b> · سيُحذف: <b>'+plan.gone.length+'</b></p>'
+        +(rows?'<table style="width:100%;border-collapse:collapse;font-size:13px">'+rows+'</table>':'<p>الأسماء المطابقة لم يتغير فيها شيء.</p>')
+        +(gone?'<p style="margin-top:6px"><b>أسماء في الكشف ليست في قائمتك (ستُحذف):</b></p><ul style="margin:0 18px">'+gone+'</ul>':'');
+      q("#fxGo").hidden=false;
+    };
+    q("#fxGo").onclick=()=>{
+      if(!plan)return;
+      const before=JSON.parse(JSON.stringify(state.students)),cls=store.cur,was=state.sample,cur=state.sample?[]:state.students;
+      state.students=plan.names.map((n,i)=>{const j=plan.mi.get(i);return j==null?{name:n,g:Array(NG).fill(null)}:{...cur[j],name:n};});
+      state.sample=false;save();render();bk.remove();
+      const m=$("msg");m.className="msg";m.textContent="تم تصحيح الأسماء: "+plan.names.length+" طالبًا، ودرجاتهم بقيت مع أصحابها.";
+      const u=document.createElement("button");u.type="button";u.className="undo";u.textContent="تراجع";
+      u.addEventListener("click",()=>{if(store.cur!==cls){store.cur=cls;switchClass();}state.students=before;state.sample=was;save();render();m.textContent="تم التراجع واستعادة الأسماء السابقة.";});
+      m.appendChild(u);m.hidden=false;clearTimeout(showMsg.t);showMsg.t=setTimeout(()=>m.hidden=true,120000);
+    };
+  });
+})();
 /* grades import: match names across all classes, fill one chosen column. Nothing leaves the browser. */
 const normN=v=>String(v==null?"":v).replace(/[‎‏‪-‮ً-ٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
 let gradePending=null;
