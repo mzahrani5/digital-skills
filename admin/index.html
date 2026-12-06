@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة المعلم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f7fb;color:#12263f;font-size:17px}
+header{background:#0f6b5c;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:19px;margin:0}main{max-width:900px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 10px}label{display:block;margin:10px 0 4px;font-size:15px;color:#4a5d73}
+input,select,button{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid #b9c7d6;width:100%;background:#fff}
+button{background:#0f6b5c;color:#fff;border:0;cursor:pointer;margin-top:12px;font-weight:600}
+button.sec{background:#e8eef5;color:#12263f}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+#log{white-space:pre-wrap;background:#0b1b2b;color:#c9f1e6;border-radius:10px;padding:12px;font-size:14px;max-height:300px;overflow:auto;margin-top:10px;direction:rtl}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid #e3eaf2;text-align:right}
+th{background:#eef3f8}.wrap{overflow-x:auto}.err{color:#b3261e;margin-top:8px}.muted{color:#5d7188;font-size:14px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.stat div{flex:1;min-width:120px;background:#eef6f3;border-radius:10px;padding:10px}.stat b{display:block;font-size:22px}
+</style></head><body>
+<header><h1>لوحة المعلم</h1><span id="who" class="muted" style="color:#d5f3ea"></span></header>
+<main>
+<section id="login" class="card" hidden>
+<h2>تسجيل الدخول</h2>
+<label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" inputmode="email" dir="ltr">
+<label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
+<button id="go">دخول</button><div id="lerr" class="err"></div>
+</section>
+<section id="app" hidden>
+<div class="card" id="impCard" hidden>
+<h2>استيراد البيانات من الجدول القديم</h2>
+<p class="muted">اختر ملف import.json الذي أرسلته لك. الاستيراد يتخطى أي جدول فيه بيانات مسبقًا، فلا يتكرر شيء.</p>
+<input id="file" type="file" accept=".json,application/json">
+<button id="imp" disabled>ابدأ الاستيراد</button>
+<div id="log" hidden></div>
+</div>
+<div class="card">
+<h2>إجابات الطلاب</h2>
+<div class="row"><div><label>الفصل</label><select id="cls"></select></div>
+<div><label>الدرس</label><select id="les"><option value="">كل الدروس</option></select></div></div>
+<div class="stat"><div><span class="muted">التسليمات</span><b id="s1">—</b></div><div><span class="muted">المتوسط</span><b id="s2">—</b></div></div>
+<div class="wrap"><table><thead><tr><th>الطالب</th><th>الدرس</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="row"><button class="sec" id="csv">تصدير CSV</button><button class="sec" id="out">تسجيل الخروج</button></div>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL='https://vmexqibomkusfghgavmz.supabase.co',SB_KEY='sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs';
+const $=id=>document.getElementById(id);
+const sb=supabase.createClient(SB_URL,SB_KEY);
+let me=null,rows=[],data=null;
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function log(t){const l=$('log');l.hidden=false;l.textContent+=t+'\n';l.scrollTop=l.scrollHeight}
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('login').hidden=false;$('app').hidden=true;return}
+  const {data:p,error}=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();
+  if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent='هذا الحساب غير مفعّل كمعلم.';return}
+  me=p;$('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');
+  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';
+  const {data:cs}=await sb.from('classes').select('name').order('name');
+  const mine=cs||[];$('cls').innerHTML=mine.map(c=>`<option>${c.name}</option>`).join('');
+  await load();
+}
+async function load(){
+  const c=$('cls').value;if(!c)return;
+  const {data:r,error}=await sb.from('submissions').select('student_name,lesson_code,lesson_title,score,completed_at').eq('class_name',c).order('completed_at',{ascending:false}).limit(1000);
+  if(error){$('tb').innerHTML='<tr><td colspan=4 class=err>'+error.message+'</td></tr>';return}
+  rows=r||[];const ls=[...new Set(rows.map(x=>x.lesson_code))].sort();
+  const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option ${l===cur?'selected':''}>${l}</option>`).join('');
+  render();
+}
+function render(){
+  const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
+  $('s1').textContent=AR(v.length);
+  const sc=v.map(x=>x.score).filter(x=>x!=null);$('s2').textContent=sc.length?AR((sc.reduce((a,b)=>a+Number(b),0)/sc.length).toFixed(1)):'—';
+  $('tb').innerHTML=v.map(x=>`<tr><td>${esc(x.student_name)}</td><td>${esc(x.lesson_code||'')}</td><td>${x.score==null?'—':AR(x.score)}</td><td>${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4 class=muted>لا توجد تسليمات</td></tr>';
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+$('go').onclick=async()=>{
+  $('lerr').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error){$('lerr').textContent='تعذّر الدخول: تأكد من البريد وكلمة المرور.';return}
+  $('pw').value='';boot()};
+$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('cls').onchange=load;$('les').onchange=render;
+$('csv').onclick=()=>{
+  const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const t='﻿'+['الطالب,الدرس,الدرجة,التاريخ'].concat(v.map(x=>[x.student_name,x.lesson_code,x.score,x.completed_at].map(q).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='answers-'+$('cls').value+'.csv';a.click()};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{data=JSON.parse(await f.text());$('imp').disabled=false;
+    $('log').hidden=false;$('log').textContent='الملف جاهز: '+Object.keys(data).map(k=>k+'='+data[k].length).join('، ')+'\n'}
+  catch(x){$('log').hidden=false;$('log').textContent='الملف غير صالح.';$('imp').disabled=true}};
+$('imp').onclick=async()=>{
+  if(!data||me?.role!=='admin')return;$('imp').disabled=true;
+  const order=['students','submissions','attempts','extra_chances','chance_requests','quizzes','quiz_results','weekly_stars'];
+  const size={students:100,submissions:25,attempts:25};
+  for(const t of order){
+    const list=data[t]||[];if(!list.length){log('— '+t+': لا بيانات');continue}
+    const {count,error:ce}=await sb.from(t).select('*',{count:'exact',head:true});
+    if(ce){log('✗ '+t+': '+ce.message);continue}
+    if(count>0){log('↷ '+t+': فيه '+count+' سجل، تم التخطي');continue}
+    const n=size[t]||50;let ok=0;
+    for(let i=0;i<list.length;i+=n){
+      const {error}=await sb.from(t).insert(list.slice(i,i+n));
+      if(error){log('✗ '+t+' عند '+i+': '+error.message);break}
+      ok+=Math.min(n,list.length-i)}
+    log((ok===list.length?'✓ ':'⚠ ')+t+': '+ok+' من '+list.length)}
+  log('انتهى. حدّث الصفحة لرؤية النتائج.');await load()};
+boot();
+</script></body></html>
