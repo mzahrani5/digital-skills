@@ -34,7 +34,8 @@ th{background:#eef3f8}.wrap{overflow-x:auto}.err{color:#b3261e;margin-top:8px}.m
 <h2>تسجيل الدخول</h2>
 <label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" inputmode="email" dir="ltr">
 <label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
-<button id="go">دخول</button><div id="lerr" class="err"></div>
+<button id="go">دخول</button>
+<button id="su" class="sec">معلم جديد؟ أنشئ حسابك (بعد أن يدعوك المدير)</button><div id="lerr" class="err"></div>
 </section>
 <section id="app" hidden>
 <div class="card" id="impCard" hidden>
@@ -57,6 +58,24 @@ th{background:#eef3f8}.wrap{overflow-x:auto}.err{color:#b3261e;margin-top:8px}.m
 <div class="wrap"><table><thead><tr><th>الطالب</th><th>الدرس</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="row"><button class="sec" id="csv">تصدير CSV</button><button class="sec" id="out">تسجيل الخروج</button></div>
 </div>
+<div class="card" id="stuCard">
+<h2>إضافة طلاب لفصل</h2>
+<p class="muted">اكتب أسماء الطلاب كما هي في كشف المدرسة، اسم في كل سطر. الأسماء الموجودة لا تتكرر. يمكنك نسخها من عمود في Excel ولصقها هنا.</p>
+<label>الفصل</label><select id="sc"></select>
+<label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
+<button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
+</div>
+<div class="card" id="tcCard" hidden>
+<h2>المعلمون والفصول</h2>
+<p class="muted">اسم الفصل يجب أن يطابق اسمه في المنصة تمامًا (مثل: خامس 1)، ولا يتكرر بين معلمين.</p>
+<div class="row"><div><label>فصل جديد</label><input id="ncn" placeholder="مثل: خامس 1"></div><div><label>الصف</label><select id="ncg"><option>4</option><option>5</option><option>6</option></select></div></div>
+<button id="ncadd" class="sec">إضافة الفصل</button>
+<hr style="border:0;border-top:1px solid #e3eaf2;margin:14px 0">
+<label>اسم المعلم</label><input id="tn"><label>بريده الإلكتروني</label><input id="te" type="email" dir="ltr" inputmode="email">
+<label>فصوله</label><div id="tcl"></div>
+<button id="tadd">دعوة المعلم</button><div id="tmsg" class="muted" style="margin-top:8px"></div>
+<div id="tlist" style="margin-top:14px"></div>
+</div>
 </section>
 </main>
 <div id="dm"><div id="dp"></div></div>
@@ -73,13 +92,15 @@ function log(t){const l=$('log');l.hidden=false;l.textContent+=t+'\n';l.scrollTo
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$('login').hidden=false;$('app').hidden=true;return}
-  const {data:p,error}=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();
+  let {data:p,error}=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();
+  if(!error&&!p){const cr=await sb.rpc('claim_invite');if(cr&&cr.data===true){const r2=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();p=r2.data;error=r2.error}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;$('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');
   $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';
   const {data:cs}=await sb.from('classes').select('name').order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option>${c.name}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
+  await loadStuClasses();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
   await load();
 }
 async function load(){
@@ -185,5 +206,49 @@ async function openDetail(id,back,bcls){
   ${sec('الأسئلة',r.questions)}${sec('إجابات الأسئلة',r.answers)}${sec('تقييم الطالب للمحاكي',r.sim_rating)}${sec('التقرير الكامل',r.report)}
   <div class="row noprint"><button onclick="window.print()">طباعة / PDF</button>${back?`<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="openStudent(this.dataset.n,this.dataset.c)" data-n="${esc(back)}" data-c="${esc(bcls||'')}">رجوع لملف الطالب</button>`:''}<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="document.getElementById('dm').classList.remove('on')">إغلاق</button></div>`;
   $('dm').classList.add('on')}
+
+$('su').onclick=async()=>{
+  $('lerr').textContent='';const email=$('em').value.trim(),pw=$('pw').value;
+  if(!email||pw.length<8){$('lerr').textContent='اكتب بريدك وكلمة مرور من ٨ أحرف على الأقل.';return}
+  const {data,error}=await sb.auth.signUp({email,password:pw});
+  if(error){$('lerr').textContent='تعذّر إنشاء الحساب: '+error.message;return}
+  $('pw').value='';
+  if(data.session){boot();return}
+  $('lerr').textContent='أُنشئ الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.'};
+async function loadStuClasses(){
+  const {data:cs}=await sb.from('classes').select('name,grade').order('name');
+  const mine=cs||[];$('sc').innerHTML=mine.map(c=>`<option>${esc(c.name)}</option>`).join('');return mine}
+$('sadd').onclick=async()=>{
+  const c=$('sc').value;const names=[...new Set($('sn').value.split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))];
+  if(!c||!names.length){$('smsg').textContent='اختر الفصل واكتب اسمًا على الأقل.';return}
+  const {error}=await sb.from('students').upsert(names.map(n=>({class_name:c,full_name:n})),{onConflict:'class_name,full_name',ignoreDuplicates:true});
+  if(error){$('smsg').textContent='تعذّرت الإضافة: '+error.message;return}
+  $('smsg').textContent='تمت إضافة '+AR(names.length)+' اسمًا إلى '+c+'.';$('sn').value='';await load()};
+async function loadTeachers(){
+  const [cl,pr,tc,iv]=await Promise.all([sb.from('classes').select('name,grade').order('name'),sb.from('profiles').select('id,full_name,role,active').eq('role','teacher'),sb.from('teacher_classes').select('teacher_id,class_name'),sb.from('teacher_invites').select('email,full_name,classes')]);
+  const classes=(cl.data||[]).map(c=>c.name);
+  $('tcl').innerHTML=classes.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(c)}" style="width:auto"> ${esc(c)}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا.</span>';
+  const mine={};(tc.data||[]).forEach(x=>(mine[x.teacher_id]=mine[x.teacher_id]||[]).push(x.class_name));
+  const T=(pr.data||[]).map(p=>`<div style="border:1px solid #e3eaf2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${esc(p.full_name)}</b> <span class="muted">${p.active?'مفعّل':'موقوف'}</span><div>${classes.map(c=>`<span class="chip ${(mine[p.id]||[]).includes(c)?'g':''}" style="cursor:pointer;${(mine[p.id]||[]).includes(c)?'':'background:#eef3f8;color:#5d7188'}" data-t="${p.id}" data-c="${esc(c)}" data-on="${(mine[p.id]||[]).includes(c)?1:0}">${esc(c)}</span>`).join('')}</div><button class="sec" data-act="${p.id}" data-v="${p.active?0:1}" style="margin-top:6px">${p.active?'إيقاف الحساب':'تفعيل الحساب'}</button></div>`).join('');
+  const I=(iv.data||[]).map(i=>`<div class="st">دعوة: ${esc(i.full_name)} — <span dir="ltr">${esc(i.email)}</span> — ${esc((i.classes||[]).join('، ')||'بلا فصول')} <a href="#" data-di="${esc(i.email)}">حذف</a></div>`).join('');
+  $('tlist').innerHTML=(T?'<b>المعلمون</b>'+T:'')+(I?'<b style="display:block;margin-top:8px">دعوات لم تُستخدم بعد</b>'+I:'')||'<span class=muted>لا معلمين بعد.</span>'}
+$('tlist').onclick=async e=>{
+  const ch=e.target.closest('[data-t]');
+  if(ch){const on=ch.dataset.on==='1';const r=on?await sb.from('teacher_classes').delete().eq('teacher_id',ch.dataset.t).eq('class_name',ch.dataset.c):await sb.from('teacher_classes').insert({teacher_id:ch.dataset.t,class_name:ch.dataset.c});if(r.error)alert(r.error.message);return loadTeachers()}
+  const ac=e.target.closest('[data-act]');
+  if(ac){const r=await sb.from('profiles').update({active:ac.dataset.v==='1'}).eq('id',ac.dataset.act);if(r.error)alert(r.error.message);return loadTeachers()}
+  const di=e.target.closest('[data-di]');
+  if(di){e.preventDefault();const r=await sb.from('teacher_invites').delete().eq('email',di.dataset.di);if(r.error)alert(r.error.message);loadTeachers()}};
+$('ncadd').onclick=async()=>{
+  const n=$('ncn').value.replace(/\s+/g,' ').trim();if(!n){$('tmsg').textContent='اكتب اسم الفصل.';return}
+  const {error}=await sb.from('classes').insert({name:n,grade:Number($('ncg').value)});
+  $('tmsg').textContent=error?('تعذّرت الإضافة: '+error.message):'أُضيف الفصل '+n+'.';$('ncn').value='';await loadTeachers();await loadStuClasses()};
+$('tadd').onclick=async()=>{
+  const name=$('tn').value.trim(),email=$('te').value.trim().toLowerCase();
+  const cls=[...document.querySelectorAll('#tcl input:checked')].map(i=>i.value);
+  if(!name||!email){$('tmsg').textContent='اكتب اسم المعلم وبريده.';return}
+  const {error}=await sb.from('teacher_invites').upsert({email,full_name:name,classes:cls});
+  if(error){$('tmsg').textContent='تعذّرت الدعوة: '+error.message;return}
+  $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
 boot();
 </script></body></html>

@@ -3,7 +3,7 @@
 var U='https://vmexqibomkusfghgavmz.supabase.co',K='sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs';
 window.sbMirror=function(y){
   try{
-    if(/[?&]t=/.test(location.search))return;
+    
     var cls=String(y.cls||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\s+/g,' ').trim();
     fetch(U+'/rest/v1/rpc/submit_result',{method:'POST',keepalive:true,
       headers:{'Content-Type':'application/json',apikey:K},
