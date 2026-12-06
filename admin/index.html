@@ -102,6 +102,11 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
 <button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
 </div>
+<div class="card" id="bkCard" data-p="people" hidden>
+<h2>نسخة احتياطية كاملة</h2>
+<p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
+<button id="bk">تنزيل نسخة احتياطية</button><div id="bkm" class="muted" style="margin-top:8px"></div>
+</div>
 <div class="card" id="tcCard" data-p="people" hidden>
 <h2>المعلمون والفصول</h2>
 <p class="muted">اسم الفصل يجب أن يطابق اسمه في المنصة تمامًا (مثل: خامس 1)، ولا يتكرر بين معلمين.</p>
@@ -133,7 +138,7 @@ async function boot(){
   if(!error&&!p){const cr=await sb.rpc('claim_invite');if(cr&&cr.data===true){const r2=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();p=r2.data;error=r2.error}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;$('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');
-  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';
+  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';
   const {data:cs}=await sb.from('classes').select('name').order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option>${c.name}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
@@ -347,6 +352,18 @@ $('chp').onclick=async e=>{
   const r2=await sb.from('chance_requests').update({status:a?'موافق':'مرفوض'}).eq('id',id);
   if(r2.error){alert(r2.error.message);return}
   loadChances()};
+
+$('bk').onclick=async()=>{
+  const T=['classes','students','submissions','attempts','extra_chances','chance_requests','quizzes','quiz_results','weekly_stars','teacher_classes','profiles'],out={_at:new Date().toISOString()};
+  $('bk').disabled=true;
+  try{for(const t of T){$('bkm').textContent='جارٍ تحميل '+t+'…';let all=[],i=0;
+    for(;;){const {data,error}=await sb.from(t).select('*').range(i,i+999);if(error)throw new Error(t+': '+error.message);all=all.concat(data||[]);if(!data||data.length<1000)break;i+=1000}
+    out[t]=all}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
+   a.download='backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+   $('bkm').textContent='تم: '+T.map(t=>t+'='+out[t].length).join('، ')}
+  catch(e){$('bkm').textContent='تعذّر: '+e.message}
+  $('bk').disabled=false};
 
 boot();
 </script></body></html>
