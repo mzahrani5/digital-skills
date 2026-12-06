@@ -107,6 +107,13 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
 <button id="bk">تنزيل نسخة احتياطية</button><div id="bkm" class="muted" style="margin-top:8px"></div>
 </div>
+<div class="card" id="nyCard" data-p="people" hidden>
+<h2>بداية عام جديد</h2>
+<p class="muted">تنزّل نسخة احتياطية أولًا، ثم تنقل التسليمات والمحاولات والاختبارات والطلاب إلى الأرشيف (لا تُحذف نهائيًا) وتفرّغ المنصة. الفصول والمعلمون يبقون. بعدها أضف طلاب العام الجديد. لا يمسح الجدول القديم، فاضغط زر «عام جديد» فيه بعد هذه الخطوة.</p>
+<label>اسم العام</label><input id="nyl" placeholder="مثل: ١٤٤٧-١٤٤٨">
+<label>للتأكيد اكتب: عام جديد</label><input id="nyc">
+<button id="nyb" style="background:#b3261e">أرشف وابدأ عامًا جديدًا</button><div id="nym" class="muted" style="margin-top:8px"></div>
+</div>
 <div class="card" id="tcCard" data-p="people" hidden>
 <h2>المعلمون والفصول</h2>
 <p class="muted">اسم الفصل يجب أن يطابق اسمه في المنصة تمامًا (مثل: خامس 1)، ولا يتكرر بين معلمين.</p>
@@ -138,7 +145,7 @@ async function boot(){
   if(!error&&!p){const cr=await sb.rpc('claim_invite');if(cr&&cr.data===true){const r2=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();p=r2.data;error=r2.error}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;$('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');
-  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';
+  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
   const {data:cs}=await sb.from('classes').select('name').order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option>${c.name}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
@@ -353,17 +360,29 @@ $('chp').onclick=async e=>{
   if(r2.error){alert(r2.error.message);return}
   loadChances()};
 
-$('bk').onclick=async()=>{
+async function doBackup(){
   const T=['classes','students','submissions','attempts','extra_chances','chance_requests','quizzes','quiz_results','weekly_stars','teacher_classes','profiles'],out={_at:new Date().toISOString()};
-  $('bk').disabled=true;
+  $('bk').disabled=true;let ok=false;
   try{for(const t of T){$('bkm').textContent='جارٍ تحميل '+t+'…';let all=[],i=0;
     for(;;){const {data,error}=await sb.from(t).select('*').range(i,i+999);if(error)throw new Error(t+': '+error.message);all=all.concat(data||[]);if(!data||data.length<1000)break;i+=1000}
     out[t]=all}
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
    a.download='backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
-   $('bkm').textContent='تم: '+T.map(t=>t+'='+out[t].length).join('، ')}
+   $('bkm').textContent='تم: '+T.map(t=>t+'='+out[t].length).join('، ');ok=true}
   catch(e){$('bkm').textContent='تعذّر: '+e.message}
-  $('bk').disabled=false};
+  $('bk').disabled=false;return ok}
+$('bk').onclick=doBackup;
+$('nyb').onclick=async()=>{
+  const lb=$('nyl').value.trim();
+  if(!lb){$('nym').textContent='اكتب اسم العام، مثل: ١٤٤٧-١٤٤٨.';return}
+  if($('nyc').value.trim()!=='عام جديد'){$('nym').textContent='اكتب «عام جديد» في خانة التأكيد.';return}
+  $('nyb').disabled=true;$('nym').textContent='أُنزّل نسخة احتياطية أولًا…';
+  if(!await doBackup()){$('nym').textContent='توقفت العملية لأن النسخة الاحتياطية لم تكتمل. لم يُمسح شيء.';$('nyb').disabled=false;return}
+  $('nym').textContent='تأكد أن ملف النسخة نُزّل ثم تُجرى الأرشفة…';
+  const {data,error}=await sb.rpc('new_year',{p_label:lb});
+  if(error){$('nym').textContent='تعذّرت الأرشفة (لم يُمسح شيء): '+error.message;$('nyb').disabled=false;return}
+  $('nym').textContent='تمت أرشفة العام «'+lb+'» وتفريغ المنصة: '+Object.entries(data||{}).map(([k,v])=>k+'='+AR(v)).join('، ');$('nyc').value='';
+  await load();$('nyb').disabled=false};
 
 boot();
 </script></body></html>
