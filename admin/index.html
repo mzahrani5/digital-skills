@@ -56,7 +56,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$('login').hidden=false;$('app').hidden=true;return}
   const {data:p,error}=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();
-  if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent='هذا الحساب غير مفعّل كمعلم.';return}
+  if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;$('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');
   $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';
   const {data:cs}=await sb.from('classes').select('name').order('name');
