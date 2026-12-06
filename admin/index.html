@@ -242,7 +242,7 @@ async function openDetail(id,back,bcls){
   <div class="badge">الدرجة ${r.score==null?'—':AR(r.score)} من ${AR(10)}</div> <span class="muted">${esc(r.due_status||'')} · ${r.completed_at?AR(new Date(r.completed_at).toLocaleString('en-GB')):''}</span>
   ${sec('المهمة العملية',r.task)}${steps?`<div class="sec"><b>خطوات المهمة</b>${steps}</div>`:''}
   ${sec('الأسئلة',r.questions)}${sec('إجابات الأسئلة',r.answers)}${sec('تقييم الطالب للمحاكي',r.sim_rating)}${sec('التقرير الكامل',r.report)}
-  <div class="row noprint"><button onclick="window.print()">طباعة / PDF</button>${back?`<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="openStudent(this.dataset.n,this.dataset.c)" data-n="${esc(back)}" data-c="${esc(bcls||'')}">رجوع لملف الطالب</button>`:''}<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="document.getElementById('dm').classList.remove('on')">إغلاق</button></div>`;
+  <div class="row noprint"><button onclick="window.print()">طباعة / PDF</button><button class="sec" style="margin-top:12px" onclick="grantChance(${r.id},this)">🔁 منح فرصة أخرى</button>${back?`<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="openStudent(this.dataset.n,this.dataset.c)" data-n="${esc(back)}" data-c="${esc(bcls||'')}">رجوع لملف الطالب</button>`:''}<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="document.getElementById('dm').classList.remove('on')">إغلاق</button></div>`;
   $('dm').classList.add('on')}
 
 $('su').onclick=async()=>{
@@ -318,9 +318,12 @@ async function loadChances(){
   if(a.error||b.error){el.innerHTML='<span class=err>'+esc((a.error||b.error).message)+'</span>';return}
   const E=a.data||[],R=b.data||[],av=E.filter(x=>x.status==='متاحة').length;
   const row=x=>`<tr><td>${esc(x.student_name)}</td><td>${esc((x.lesson_title||'').split(':').pop().trim()||x.lesson_code||'')}</td><td>${x.previous_score==null?'—':AR(x.previous_score)}</td><td><span class="pill ${x.status==='متاحة'?'o':'g'}">${esc(x.status==='متاحة'?'متاحة':'مستخدمة')}</span></td><td>${x.granted_at?AR(new Date(x.granted_at).toLocaleDateString('en-GB')):''}</td></tr>`;
-  el.innerHTML=`<h2>المحاولات الإضافية</h2><div class="kp"><div><span>الممنوحة</span><b>${AR(E.length)}</b></div><div><span>متاحة لم تُستخدم</span><b>${AR(av)}</b></div><div><span>مستخدمة</span><b>${AR(E.length-av)}</b></div><div><span>طلبات من الطلاب</span><b>${AR(R.length)}</b></div></div>
+  const P=R.filter(x=>x.status==='جديد');
+  const pend=P.length?`<div class="bx" style="margin-bottom:14px;border-color:#f2c98a"><h3>طلبات تنتظر قرارك (${AR(P.length)})</h3>${P.map(x=>`<div class="rec"><span><b>${esc(x.student_name)}</b> <span class="muted">· ${esc(x.class_name)} · ${esc((x.lesson_title||'').split(':').pop().trim()||x.lesson_code)} · درجته ${x.score==null?'—':AR(x.score)}</span>${x.reason?`<br><span class="muted">«${esc(x.reason)}»</span>`:''}</span><span style="display:flex;gap:6px"><button style="margin:0;padding:6px 14px" data-ap="${x.id}">موافقة</button><button class="sec" style="margin:0;padding:6px 14px" data-rj="${x.id}">اعتذار</button></span></div>`).join('')}</div>`:'';
+  window.__req=R;
+  el.innerHTML=`<h2>المحاولات الإضافية</h2>${pend}<div class="kp"><div><span>الممنوحة</span><b>${AR(E.length)}</b></div><div><span>متاحة لم تُستخدم</span><b>${AR(av)}</b></div><div><span>مستخدمة</span><b>${AR(E.length-av)}</b></div><div><span>طلبات من الطلاب</span><b>${AR(R.length)}</b></div></div>
   <div class="wrap"><table><thead><tr><th>الطالب</th><th>الدرس</th><th>درجته السابقة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${E.map(row).join('')||'<tr><td colspan=5 class=muted>لا محاولات ممنوحة</td></tr>'}</tbody></table></div>
-  <p class="muted" style="margin-top:12px">للعرض والمتابعة فقط. منح المحاولة وقبول الطلبات ما زالا يتمّان من لوحة المنصة، وسيُنقلان إلى هنا في خطوة لاحقة.</p>`}
+  <p class="muted" style="margin-top:12px">للمنح مباشرة: افتح تسليم الطالب من «التسليمات» ثم اضغط «منح فرصة أخرى». يرى الطالب الفرصة بعد تحديث صفحة الدرس.</p>`}
 async function loadQuizzes(){
   const el=$('qzp');el.innerHTML='<span class=muted>جارٍ التحميل…</span>';
   const [q,r]=await Promise.all([sb.from('quizzes').select('id,title,period,created_at,status,questions').order('created_at',{ascending:false}),clsq(sb.from('quiz_results').select('*')).order('at',{ascending:false}).limit(500)]);
@@ -329,6 +332,21 @@ async function loadQuizzes(){
   el.innerHTML='<h2>الاختبارات ونتائجها</h2>'+((q.data||[]).map(z=>{const rs=R.filter(x=>x.quiz_id===z.id);const avg=rs.length?rs.reduce((a,x)=>a+Number(x.score||0)/Number(x.out_of||1),0)/rs.length*100:null;let n=0;try{n=(typeof z.questions==='string'?JSON.parse(z.questions):z.questions||[]).length}catch(e){}
     return `<div class="bx" style="margin-bottom:12px"><h3>${esc(z.title)} <span class="pill ${z.status==='open'?'':'g'}">${z.status==='open'?'مفتوح':'مغلق'}</span></h3><div class="muted">${esc(z.period||'')} · ${n?AR(n)+' سؤالًا · ':''}${AR(rs.length)} نتيجة${avg==null?'':' · المتوسط '+AR(avg.toFixed(0))+'٪'}</div>`+
     (rs.length?`<div class="wrap"><table><thead><tr><th>الطالب</th><th>الفصل</th><th>الدرجة</th></tr></thead><tbody>${rs.map(x=>`<tr><td>${esc(x.student_name)}</td><td>${esc(x.class_name)}</td><td>${AR(x.score)} / ${AR(x.out_of)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted" style="margin:8px 0 0">لا نتائج هنا بعد. نتائج الاختبارات تصل إلى هذه الصفحة بعد نقل الاختبارات من الجدول القديم.</p>')+'</div>'}).join('')||'<span class=muted>لا اختبارات</span>')}
+
+async function grantChance(id,btn){
+  const {data:r}=await sb.from('submissions').select('class_name,student_name,lesson_code,lesson_title,score').eq('id',id).maybeSingle();
+  if(!r)return;
+  if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='تأكيد المنح؟';setTimeout(()=>{if(btn){delete btn.dataset.sure;btn.textContent='🔁 منح فرصة أخرى'}},3500);return}
+  const {error}=await sb.from('extra_chances').insert({class_name:r.class_name,student_name:r.student_name,lesson_code:r.lesson_code,lesson_title:r.lesson_title,previous_score:r.score,status:'متاحة',granted_at:new Date().toISOString()});
+  if(btn){btn.textContent=error?('تعذّر: '+error.message):'✓ مُنحت';btn.disabled=!error}}
+$('chp').onclick=async e=>{
+  const a=e.target.closest('[data-ap]'),j=e.target.closest('[data-rj]');if(!a&&!j)return;
+  const id=Number((a||j).dataset.ap||(a||j).dataset.rj),q=(window.__req||[]).find(x=>x.id===id);if(!q)return;
+  if(a){const r1=await sb.from('extra_chances').insert({class_name:q.class_name,student_name:q.student_name,lesson_code:q.lesson_code,lesson_title:q.lesson_title,previous_score:q.score,status:'متاحة',granted_at:new Date().toISOString()});
+    if(r1.error){alert(r1.error.message);return}}
+  const r2=await sb.from('chance_requests').update({status:a?'موافق':'مرفوض'}).eq('id',id);
+  if(r2.error){alert(r2.error.message);return}
+  loadChances()};
 
 boot();
 </script></body></html>

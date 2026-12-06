@@ -14,3 +14,25 @@ window.sbMirror=function(y){
   }catch(e){}
 };
 })();
+
+/* المرحلة ٣: التسليم والمحاولات من Supabase أولًا، وأي خلل يعيد الطالب للجدول القديم تلقائيًا (تُرجع null). */
+(function(){
+var U='https://vmexqibomkusfghgavmz.supabase.co',K='sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs';
+function nm(s){return String(s||'').replace(/\s+/g,' ').trim()}
+function cl(s){return nm(String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}))}
+function rpc(fn,body,ms){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||15000);
+  return fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify(body)})
+   .then(function(r){clearTimeout(t);return r.ok?r.json():null}).catch(function(){clearTimeout(t);return null});
+}
+window.sbSubmit=function(y){
+  return rpc('submit_result2',{p_name:nm(y.name),p_class:cl(y.cls),p_lesson_code:y.lessonId,p_lesson_title:y.lesson,p_score:y.score,p_task:y.task,p_questions:y.quiz,p_sim_rating:y.reflect||null,p_answers:y.answers,p_report:y.report,p_due:y.late?'متأخر':'في الموعد',p_steps:y.steps||null},20000)
+   .then(function(r){return r&&typeof r==='object'&&r.status?r:null});
+};
+window.sbSent=function(n,c,l){return rpc('sent_check',{p_name:nm(n),p_class:cl(c),p_lesson:l},8000).then(function(r){return r&&typeof r==='object'?r:null})};
+window.sbRetry=function(q){
+  if(q.retryCheck)return rpc('retry_check',{p_name:nm(q.n),p_class:cl(q.c),p_lesson:q.l},8000).then(function(r){return r&&typeof r==='object'&&'retry' in r?r:null});
+  if(q.retryReq)return rpc('retry_request',{p_name:nm(q.n),p_class:cl(q.c),p_lesson:q.l,p_note:q.note||''},10000).then(function(r){return r&&typeof r==='object'&&'ok' in r?r:null});
+  return Promise.resolve(null);
+};
+})();
