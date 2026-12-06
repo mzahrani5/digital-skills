@@ -79,6 +79,7 @@ async function boot(){
   $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';
   const {data:cs}=await sb.from('classes').select('name').order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option>${c.name}</option>`).join('');
+  try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
   await load();
 }
 async function load(){
@@ -126,7 +127,7 @@ $('go').onclick=async()=>{
   if(error){$('lerr').textContent='تعذّر الدخول: تأكد من البريد وكلمة المرور.';return}
   $('pw').value='';boot()};
 $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
-$('cls').onchange=load;$('les').onchange=()=>{render();matrix()};
+$('cls').onchange=()=>{try{localStorage.setItem('mz:admcls',$('cls').value)}catch(e){}load()};$('les').onchange=()=>{render();matrix()};
 $('csv').onclick=()=>{
   const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
