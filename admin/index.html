@@ -71,9 +71,10 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <button id="su" class="sec">معلم جديد؟ أنشئ حسابك (بعد أن يدعوك المدير)</button><div id="lerr" class="err"></div>
 </section>
 <section id="app" hidden>
-<div class="bar"><nav id="tabs"><button data-t="ov" class="on">🏠 نظرة عامة</button><button data-t="ans">📝 التسليمات</button><button data-t="mx">✅ كشف التسليم</button><button data-t="ch">🔁 المحاولات</button><button data-t="qz">🧪 الاختبارات</button><button data-t="people">👥 الطلاب والمعلمون</button></nav>
+<div class="bar"><nav id="tabs"><button data-t="ov" class="on">🏠 نظرة عامة</button><button data-t="ans">📝 التسليمات</button><button data-t="mx">✅ كشف التسليم</button><button data-t="lk">🔗 روابط للطلاب</button><button data-t="ch">🔁 المحاولات</button><button data-t="qz">🧪 الاختبارات</button><button data-t="people">👥 الطلاب والمعلمون</button></nav>
 <div class="clsw"><span>الفصل</span><select id="cls"></select></div></div>
 <div class="card" data-p="ov" id="ov"></div>
+<div class="card" data-p="lk" id="lkp"></div>
 <div class="card" data-p="ch" id="chp"></div>
 <div class="card" data-p="qz" id="qzp"></div>
 <div class="card" id="impCard" data-p="people" hidden>
@@ -169,7 +170,7 @@ async function load(){
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
-  render();matrix();overview();
+  render();matrix();overview();links();
   tab((()=>{try{return sessionStorage.getItem('mz:admtab')||'ov'}catch(e){return 'ov'}})());
 }
 function matrix(){
@@ -406,6 +407,16 @@ $('mcb').onclick=async()=>{
   const a=data.added||[],c=data.conflict||[],m=data.mine||[];
   $('mcm').textContent=(a.length?'أُضيفت: '+a.join('، ')+'. ':'')+(m.length?'عندك أصلًا: '+m.join('، ')+'. ':'')+(c.length?'مسجّلة لمعلم آخر، راجع المدير: '+c.join('، ')+'.':'');
   $('mcn').value='';await boot()};
+
+function lkRow(t,u){return `<div class="rec"><span><b>${esc(t)}</b><br><span class="muted" dir="ltr" style="word-break:break-all">${esc(u)}</span></span><span style="display:flex;gap:6px;flex:none"><button style="margin:0;padding:6px 12px" data-cp="${esc(u)}">نسخ</button><a href="https://wa.me/?text=${encodeURIComponent(t+'\n'+u)}" target="_blank" rel="noopener"><button class="sec" style="margin:0;padding:6px 12px">واتساب</button></a></span></div>`}
+function links(){
+  const B='https://m-zahrani.com/';
+  const g=[['الصف الرابع',B+'#lessons/4'],['الصف الخامس',B+'#lessons/5'],['الصف السادس',B+'#lessons/6']];
+  $('lkp').innerHTML=`<h2>روابط للطلاب</h2><p class="muted">أرسل الرابط لطلابك، فيفتحه الطالب ويختار فصله واسمه ثم يسلّم. لا يحتاج حسابًا.</p>
+  <div class="bx" style="margin-bottom:12px"><h3>الموقع ودروس كل صف</h3>${lkRow('موقع المهارات الرقمية',B)}${g.map(x=>lkRow(x[0],x[1])).join('')}</div>
+  <div class="bx"><h3>دروس الصف الرابع (رابط مباشر لكل درس)</h3>${LES.map(l=>lkRow(l[1],B+'#l/g4-'+l[0])).join('')}</div>`}
+$('lkp').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='✓ نُسخ'}catch(x){b.textContent='انسخه يدويًا'}setTimeout(()=>b.textContent='نسخ',1500)};
 
 boot();
 </script></body></html>
