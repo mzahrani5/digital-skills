@@ -18,6 +18,39 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;b
 th{background:#eef3f8}.wrap{overflow-x:auto}.err{color:#b3261e;margin-top:8px}.muted{color:#5d7188;font-size:14px}
 .stat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.stat div{flex:1;min-width:120px;background:#eef6f3;border-radius:10px;padding:10px}.stat b{display:block;font-size:22px}
 
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+:root{--p:#0f6b5c;--p2:#13927d;--ink:#10263d;--mut:#60758c;--line:#e2e9f1;--bg:#f3f6fa}
+body{font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6}
+header{background:linear-gradient(135deg,#0b5446,#13927d);box-shadow:0 2px 14px rgba(11,84,70,.25);position:sticky;top:0;z-index:20}
+header h1{font-weight:800;letter-spacing:.2px}
+main{max-width:1040px}
+.card{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(16,38,61,.05),0 8px 24px rgba(16,38,61,.06);padding:18px}
+h2{font-weight:800;font-size:19px}
+input,select,button,textarea{border-radius:12px;border:1px solid #cfd9e5;transition:.15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p2);box-shadow:0 0 0 3px rgba(19,146,125,.18)}
+button{background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 2px 8px rgba(15,107,92,.25)}
+button:active{transform:scale(.98)}button.sec{box-shadow:none;background:#e9eff6;color:var(--ink)}
+th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover{background:#f3faf8}
+.bar{position:sticky;top:56px;z-index:15;background:var(--bg);padding:8px 0 10px;margin-bottom:6px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{width:auto;flex:none;margin:0;padding:9px 16px;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:700;font-size:15px;white-space:nowrap}
+#tabs button.on{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(15,107,92,.3)}
+.clsw{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mut)}.clsw select{width:auto;min-width:160px;padding:8px 12px;font-weight:700;background:#fff}
+.off{display:none!important}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 16px}
+.kp div{background:linear-gradient(160deg,#f2faf7,#fff);border:1px solid #d7ece6;border-radius:16px;padding:14px}
+.kp span{color:var(--mut);font-size:14px;display:block}.kp b{font-size:30px;font-weight:800;color:var(--p);line-height:1.2}
+.kp small{color:var(--mut);font-size:12px}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.gr{grid-template-columns:1fr}}
+.bx{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.bx h3{margin:0 0 10px;font-size:16px}
+.br{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.br i{display:block;height:12px;border-radius:99px;background:#e6eef5;overflow:hidden}.br i u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--p),#3ec9ae);text-decoration:none}
+.br i u.w{background:linear-gradient(90deg,#d9822b,#f2b35a)}.br em{font-style:normal;font-weight:800;text-align:left}
+.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.rec:last-child{border:0}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;background:#e3f4ee;color:#0b5a4c}.pill.o{background:#fff1dc;color:#9a5a05}.pill.g{background:#eceff3;color:#5d6b7a}
+@media(max-width:560px){body{font-size:15px}.card{padding:14px;border-radius:16px}.br{grid-template-columns:92px 1fr 38px}}
+
 #dm{position:fixed;inset:0;background:rgba(10,25,40,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:12px;z-index:9}
 #dm.on{display:flex}#dp{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:16px;margin:auto}
 #dp h3{margin:0 0 4px;font-size:19px}.badge{display:inline-block;background:#e3f4ee;color:#0b5a4c;border-radius:20px;padding:3px 12px;font-weight:700;margin:4px 0}
@@ -38,34 +71,38 @@ th{background:#eef3f8}.wrap{overflow-x:auto}.err{color:#b3261e;margin-top:8px}.m
 <button id="su" class="sec">معلم جديد؟ أنشئ حسابك (بعد أن يدعوك المدير)</button><div id="lerr" class="err"></div>
 </section>
 <section id="app" hidden>
-<div class="card" id="impCard" hidden>
+<div class="bar"><nav id="tabs"><button data-t="ov" class="on">🏠 نظرة عامة</button><button data-t="ans">📝 التسليمات</button><button data-t="mx">✅ كشف التسليم</button><button data-t="ch">🔁 المحاولات</button><button data-t="qz">🧪 الاختبارات</button><button data-t="people">👥 الطلاب والمعلمون</button></nav>
+<div class="clsw"><span>الفصل</span><select id="cls"></select></div></div>
+<div class="card" data-p="ov" id="ov"></div>
+<div class="card" data-p="ch" id="chp"></div>
+<div class="card" data-p="qz" id="qzp"></div>
+<div class="card" id="impCard" data-p="people" hidden>
 <h2>استيراد البيانات من الجدول القديم</h2>
 <p class="muted">اختر ملف import.json الذي أرسلته لك. الاستيراد يتخطى أي جدول فيه بيانات مسبقًا، فلا يتكرر شيء.</p>
 <input id="file" type="file" accept=".json,application/json">
 <button id="imp" disabled>ابدأ الاستيراد</button>
 <div id="log" hidden></div>
 </div>
-<div class="card">
+<div class="card" data-p="mx">
 <h2>كشف التسليم</h2>
 <p class="muted">لكل طالب درجته في كل درس، و«—» تعني لم يسلّم. اختر درسًا من القائمة أدناه لترى من لم يسلّم فيه.</p>
 <div class="wrap"><table class="mx" id="mx"></table></div><div class="und" id="und"></div>
 </div>
-<div class="card">
+<div class="card" data-p="ans">
 <h2>إجابات الطلاب</h2>
-<div class="row"><div><label>الفصل</label><select id="cls"></select></div>
-<div><label>الدرس</label><select id="les"><option value="">كل الدروس</option></select></div></div>
+<div class="row"><div><label>الدرس</label><select id="les"><option value="">كل الدروس</option></select></div></div>
 <div class="stat"><div><span class="muted">التسليمات</span><b id="s1">—</b></div><div><span class="muted">المتوسط</span><b id="s2">—</b></div></div>
 <div class="wrap"><table><thead><tr><th>الطالب</th><th>الدرس</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="row"><button class="sec" id="csv">تصدير CSV</button><button class="sec" id="out">تسجيل الخروج</button></div>
 </div>
-<div class="card" id="stuCard">
+<div class="card" id="stuCard" data-p="people">
 <h2>إضافة طلاب لفصل</h2>
 <p class="muted">اكتب أسماء الطلاب كما هي في كشف المدرسة، اسم في كل سطر. الأسماء الموجودة لا تتكرر. يمكنك نسخها من عمود في Excel ولصقها هنا.</p>
 <label>الفصل</label><select id="sc"></select>
 <label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
 <button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
 </div>
-<div class="card" id="tcCard" hidden>
+<div class="card" id="tcCard" data-p="people" hidden>
 <h2>المعلمون والفصول</h2>
 <p class="muted">اسم الفصل يجب أن يطابق اسمه في المنصة تمامًا (مثل: خامس 1)، ولا يتكرر بين معلمين.</p>
 <div class="row"><div><label>فصل جديد</label><input id="ncn" placeholder="مثل: خامس 1"></div><div><label>الصف</label><select id="ncg"><option>4</option><option>5</option><option>6</option></select></div></div>
@@ -113,7 +150,8 @@ async function load(){
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
-  render();matrix();
+  render();matrix();overview();
+  tab((()=>{try{return sessionStorage.getItem('mz:admtab')||'ov'}catch(e){return 'ov'}})());
 }
 function matrix(){
   const best={};
@@ -250,5 +288,47 @@ $('tadd').onclick=async()=>{
   const {error}=await sb.from('teacher_invites').upsert({email,full_name:name,classes:cls});
   if(error){$('tmsg').textContent='تعذّرت الدعوة: '+error.message;return}
   $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
+
+function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('off',e.dataset.p!==t));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  try{sessionStorage.setItem('mz:admtab',t)}catch(e){}
+  if(t==='ch')loadChances();if(t==='qz')loadQuizzes();window.scrollTo({top:0})}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+const clsq=q=>{const c=$('cls').value;return c&&c!=='*'?q.eq('class_name',c):q};
+function bars(items,warn){const mx=Math.max(1,...items.map(i=>i.v));return items.map(i=>`<div class="br"><span title="${esc(i.l)}">${esc(i.l)}</span><i><u class="${warn?'w':''}" style="width:${Math.round(i.v/mx*100)}%"></u></i><em>${i.t??AR(i.v)}</em></div>`).join('')||'<span class=muted>لا بيانات</span>'}
+function overview(){
+  const stN=studs.length||new Set(rows.map(x=>x.student_name)).size;
+  const who=new Set(rows.map(x=>x.class_name+'|'+x.student_name));
+  const sc=rows.map(x=>x.score).filter(x=>x!=null).map(Number);const avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null;
+  const per=LES.map(l=>({l:l[1],v:new Set(rows.filter(x=>x.lesson_code===l[0]).map(x=>x.class_name+'|'+x.student_name)).size}));
+  const av=LES.map(l=>{const v=rows.filter(x=>x.lesson_code===l[0]&&x.score!=null).map(x=>Number(x.score));return v.length?{l:l[1],v:v.reduce((a,b)=>a+b,0)/v.length,n:v.length}:null}).filter(Boolean).sort((a,b)=>a.v-b.v).slice(0,5);
+  const cl={};(studs.length?studs:[]).forEach(s=>{(cl[s.c]=cl[s.c]||{n:0,d:0}).n++});
+  who.forEach(k=>{const c=k.split('|')[0];if(cl[c])cl[c].d++});
+  const clItems=Object.keys(cl).map(c=>({l:c,v:cl[c].n?Math.round(cl[c].d/cl[c].n*100):0,t:AR(cl[c].n?Math.round(cl[c].d/cl[c].n*100):0)+'٪'}));
+  const none=studs.filter(s=>!who.has(s.c+'|'+s.n)).length;
+  const last=rows.slice(0,6).map(x=>`<div class="rec"><span>${esc(x.student_name)} <span class="muted">· ${esc(short(x))}</span></span><b>${x.score==null?'—':AR(x.score)}</b></div>`).join('');
+  $('ov').innerHTML=`<h2>نظرة عامة</h2><div class="kp"><div><span>التسليمات</span><b>${AR(rows.length)}</b></div><div><span>الطلاب</span><b>${AR(stN)}</b></div><div><span>سلّموا مرة على الأقل</span><b>${AR(who.size)}</b><small>لم يسلّم أي درس: ${AR(none)}</small></div><div><span>متوسط الدرجات</span><b>${avg==null?'—':AR(avg.toFixed(1))}</b></div></div>
+  <div class="gr"><div class="bx"><h3>عدد الطلاب المسلِّمين لكل درس</h3>${bars(per)}</div>
+  <div class="bx"><h3>أقل الدروس متوسطًا للدرجات</h3>${bars(av.map(a=>({l:a.l,v:a.v,t:AR(a.v.toFixed(1))})),true)}</div>
+  ${clItems.length>1?`<div class="bx"><h3>نسبة من سلّم في كل فصل</h3>${bars(clItems)}</div>`:''}
+  <div class="bx"><h3>آخر التسليمات</h3>${last||'<span class=muted>لا تسليمات</span>'}</div></div>`}
+async function loadChances(){
+  const el=$('chp');el.innerHTML='<span class=muted>جارٍ التحميل…</span>';
+  const [a,b]=await Promise.all([clsq(sb.from('extra_chances').select('*')).order('granted_at',{ascending:false}).limit(300),clsq(sb.from('chance_requests').select('*')).order('requested_at',{ascending:false}).limit(200)]);
+  if(a.error||b.error){el.innerHTML='<span class=err>'+esc((a.error||b.error).message)+'</span>';return}
+  const E=a.data||[],R=b.data||[],av=E.filter(x=>x.status==='متاحة').length;
+  const row=x=>`<tr><td>${esc(x.student_name)}</td><td>${esc((x.lesson_title||'').split(':').pop().trim()||x.lesson_code||'')}</td><td>${x.previous_score==null?'—':AR(x.previous_score)}</td><td><span class="pill ${x.status==='متاحة'?'o':'g'}">${esc(x.status==='متاحة'?'متاحة':'مستخدمة')}</span></td><td>${x.granted_at?AR(new Date(x.granted_at).toLocaleDateString('en-GB')):''}</td></tr>`;
+  el.innerHTML=`<h2>المحاولات الإضافية</h2><div class="kp"><div><span>الممنوحة</span><b>${AR(E.length)}</b></div><div><span>متاحة لم تُستخدم</span><b>${AR(av)}</b></div><div><span>مستخدمة</span><b>${AR(E.length-av)}</b></div><div><span>طلبات من الطلاب</span><b>${AR(R.length)}</b></div></div>
+  <div class="wrap"><table><thead><tr><th>الطالب</th><th>الدرس</th><th>درجته السابقة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${E.map(row).join('')||'<tr><td colspan=5 class=muted>لا محاولات ممنوحة</td></tr>'}</tbody></table></div>
+  <p class="muted" style="margin-top:12px">للعرض والمتابعة فقط. منح المحاولة وقبول الطلبات ما زالا يتمّان من لوحة المنصة، وسيُنقلان إلى هنا في خطوة لاحقة.</p>`}
+async function loadQuizzes(){
+  const el=$('qzp');el.innerHTML='<span class=muted>جارٍ التحميل…</span>';
+  const [q,r]=await Promise.all([sb.from('quizzes').select('id,title,period,created_at,status,questions').order('created_at',{ascending:false}),clsq(sb.from('quiz_results').select('*')).order('at',{ascending:false}).limit(500)]);
+  if(q.error||r.error){el.innerHTML='<span class=err>'+esc((q.error||r.error).message)+'</span>';return}
+  const R=r.data||[];
+  el.innerHTML='<h2>الاختبارات ونتائجها</h2>'+((q.data||[]).map(z=>{const rs=R.filter(x=>x.quiz_id===z.id);const avg=rs.length?rs.reduce((a,x)=>a+Number(x.score||0)/Number(x.out_of||1),0)/rs.length*100:null;let n=0;try{n=(typeof z.questions==='string'?JSON.parse(z.questions):z.questions||[]).length}catch(e){}
+    return `<div class="bx" style="margin-bottom:12px"><h3>${esc(z.title)} <span class="pill ${z.status==='open'?'':'g'}">${z.status==='open'?'مفتوح':'مغلق'}</span></h3><div class="muted">${esc(z.period||'')} · ${n?AR(n)+' سؤالًا · ':''}${AR(rs.length)} نتيجة${avg==null?'':' · المتوسط '+AR(avg.toFixed(0))+'٪'}</div>`+
+    (rs.length?`<div class="wrap"><table><thead><tr><th>الطالب</th><th>الفصل</th><th>الدرجة</th></tr></thead><tbody>${rs.map(x=>`<tr><td>${esc(x.student_name)}</td><td>${esc(x.class_name)}</td><td>${AR(x.score)} / ${AR(x.out_of)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted" style="margin:8px 0 0">لا نتائج هنا بعد. نتائج الاختبارات تصل إلى هذه الصفحة بعد نقل الاختبارات من الجدول القديم.</p>')+'</div>'}).join('')||'<span class=muted>لا اختبارات</span>')}
+
 boot();
 </script></body></html>
