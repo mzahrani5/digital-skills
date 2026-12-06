@@ -72,8 +72,9 @@ th{background:#eef3f8}.wrap{overflow-x:auto}.err{color:#b3261e;margin-top:8px}.m
 <button id="ncadd" class="sec">إضافة الفصل</button>
 <hr style="border:0;border-top:1px solid #e3eaf2;margin:14px 0">
 <label>اسم المعلم</label><input id="tn"><label>بريده الإلكتروني</label><input id="te" type="email" dir="ltr" inputmode="email">
+<label>كلمة مرور مؤقتة (٨ أحرف فأكثر)</label><input id="tp" dir="ltr" placeholder="اتركها فارغة لإرسال دعوة بدل إنشاء الحساب">
 <label>فصوله</label><div id="tcl"></div>
-<button id="tadd">دعوة المعلم</button><div id="tmsg" class="muted" style="margin-top:8px"></div>
+<button id="tadd">إضافة المعلم</button><div id="tmsg" class="muted" style="margin-top:8px"></div>
 <div id="tlist" style="margin-top:14px"></div>
 </div>
 </section>
@@ -244,9 +245,21 @@ $('ncadd').onclick=async()=>{
   const {error}=await sb.from('classes').insert({name:n,grade:Number($('ncg').value)});
   $('tmsg').textContent=error?('تعذّرت الإضافة: '+error.message):'أُضيف الفصل '+n+'.';$('ncn').value='';await loadTeachers();await loadStuClasses()};
 $('tadd').onclick=async()=>{
-  const name=$('tn').value.trim(),email=$('te').value.trim().toLowerCase();
+  const name=$('tn').value.trim(),email=$('te').value.trim().toLowerCase(),pw=$('tp').value;
   const cls=[...document.querySelectorAll('#tcl input:checked')].map(i=>i.value);
   if(!name||!email){$('tmsg').textContent='اكتب اسم المعلم وبريده.';return}
+  if(pw){
+    if(pw.length<8){$('tmsg').textContent='كلمة المرور ٨ أحرف على الأقل.';return}
+    const tmp=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const {data,error}=await tmp.auth.signUp({email,password:pw});
+    if(error){$('tmsg').textContent='تعذّر إنشاء الحساب: '+error.message;return}
+    const u=data&&data.user;
+    if(!u||(u.identities&&u.identities.length===0)){$('tmsg').textContent='هذا البريد مسجّل مسبقًا. اتركه واستخدم الدعوة بدون كلمة مرور.';return}
+    const r1=await sb.from('profiles').insert({id:u.id,full_name:name,role:'teacher'});
+    if(r1.error){$('tmsg').textContent='أُنشئ الحساب لكن تعذّر تفعيله: '+r1.error.message;return}
+    if(cls.length){const r2=await sb.from('teacher_classes').insert(cls.map(c=>({teacher_id:u.id,class_name:c})));if(r2.error){$('tmsg').textContent='تعذّر ربط الفصول: '+r2.error.message;return}}
+    $('tmsg').textContent=(data.session||true)?'تمت إضافة المعلم. أعطه البريد وكلمة المرور ليدخل من هذه الصفحة. إن طُلب تأكيد البريد فأوقف Confirm email في إعدادات Supabase.':'';
+    $('tn').value='';$('te').value='';$('tp').value='';await loadTeachers();return}
   const {error}=await sb.from('teacher_invites').upsert({email,full_name:name,classes:cls});
   if(error){$('tmsg').textContent='تعذّرت الدعوة: '+error.message;return}
   $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
