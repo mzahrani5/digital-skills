@@ -102,6 +102,12 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
 <button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
 </div>
+<div class="card" id="mcCard" data-p="people" hidden>
+<h2>فصولي</h2>
+<p class="muted" id="mcInfo"></p>
+<label>أرقام الفصول التي تدرّسها (افصل بفاصلة)</label><input id="mcn" placeholder="مثل: 1, 2" inputmode="numeric" dir="ltr">
+<button id="mcb">إضافة فصولي</button><div id="mcm" class="muted" style="margin-top:8px"></div>
+</div>
 <div class="card" id="bkCard" data-p="people" hidden>
 <h2>نسخة احتياطية كاملة</h2>
 <p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
@@ -121,7 +127,8 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <button id="ncadd" class="sec">إضافة الفصل</button>
 <hr style="border:0;border-top:1px solid #e3eaf2;margin:14px 0">
 <label>اسم المعلم</label><input id="tn"><label>بريده الإلكتروني</label><input id="te" type="email" dir="ltr" inputmode="email">
-<label>فصوله</label><div id="tcl"></div>
+<label>الصف الذي يدرّسه (يكتب هو أرقام فصوله)</label><select id="tg"><option value="">— بدون —</option><option value="4">رابع</option><option value="5">خامس</option><option value="6">سادس</option></select>
+<label>أو فصول جاهزة تضيفها له</label><div id="tcl"></div>
 <button id="tadd">دعوة المعلم</button><div id="tmsg" class="muted" style="margin-top:8px"></div>
 <div id="tlist" style="margin-top:14px"></div>
 </div>
@@ -149,7 +156,7 @@ async function boot(){
   const {data:cs}=await sb.from('classes').select('name').order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option>${c.name}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
-  await loadStuClasses();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
+  await loadStuClasses();myGrade();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
   await load();
 }
 async function load(){
@@ -297,9 +304,10 @@ $('tadd').onclick=async()=>{
   const name=$('tn').value.trim(),email=$('te').value.trim().toLowerCase();
   const cls=[...document.querySelectorAll('#tcl input:checked')].map(i=>i.value);
   if(!name||!email){$('tmsg').textContent='اكتب اسم المعلم وبريده.';return}
-  const {error}=await sb.from('teacher_invites').upsert({email,full_name:name,classes:cls});
+  const gr=$('tg').value;const inv={email,full_name:name,classes:cls};if(gr)inv.grade=Number(gr);
+  const {error}=await sb.from('teacher_invites').upsert(inv);
   if(error){$('tmsg').textContent='تعذّرت الدعوة: '+error.message;return}
-  $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
+  $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';$('tg').value='';await loadTeachers()};
 
 function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('off',e.dataset.p!==t));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -384,6 +392,20 @@ $('nyb').onclick=async()=>{
   if(error){$('nym').textContent='تعذّرت الأرشفة (لم يُمسح شيء): '+error.message;$('nyb').disabled=false;return}
   $('nym').textContent='تمت أرشفة العام «'+lb+'» وتفريغ المنصة: '+Object.entries(data||{}).map(([k,v])=>k+'='+AR(v)).join('، ');$('nyc').value='';
   await load();$('nyb').disabled=false};
+
+async function myGrade(){
+  $('mcCard').hidden=true;
+  try{const {data,error}=await sb.from('profiles').select('grade').eq('id',(await sb.auth.getSession()).data.session.user.id).maybeSingle();
+    if(error||!data||!data.grade)return;const gn={4:'رابع',5:'خامس',6:'سادس'}[data.grade];
+    $('mcCard').hidden=false;$('mcInfo').textContent='أنت تدرّس الصف '+gn+'. اكتب أرقام فصولك كما هي في المدرسة، فتُضاف لك بأسمائها (مثل: '+gn+' 1).'}catch(e){}}
+$('mcb').onclick=async()=>{
+  const nums=[...new Set($('mcn').value.split(/[,،\s]+/).map(x=>Number(String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))).filter(x=>x>0&&x<=20))];
+  if(!nums.length){$('mcm').textContent='اكتب رقمًا واحدًا على الأقل.';return}
+  const {data,error}=await sb.rpc('teacher_add_classes',{p_nums:nums});
+  if(error){$('mcm').textContent='تعذّرت الإضافة: '+error.message;return}
+  const a=data.added||[],c=data.conflict||[],m=data.mine||[];
+  $('mcm').textContent=(a.length?'أُضيفت: '+a.join('، ')+'. ':'')+(m.length?'عندك أصلًا: '+m.join('، ')+'. ':'')+(c.length?'مسجّلة لمعلم آخر، راجع المدير: '+c.join('، ')+'.':'');
+  $('mcn').value='';await boot()};
 
 boot();
 </script></body></html>
