@@ -410,7 +410,7 @@ async function myGrade(){
     const {data,error}=await sb.from('profiles').select('slug,school,role').eq('id',uid).maybeSingle();
     if(error||!data||data.role!=='teacher'||!data.slug)return;
     $('mcCard').hidden=false;window.__slug=data.slug;
-    $('mlink').textContent='https://m-zahrani.com/?t='+data.slug;$('msch').value=data.school||'';$('mslug').value=data.slug}catch(e){}}
+    $('mlink').textContent='https://m-zahrani.com/?t='+data.slug;$('msch').value=data.school||'';$('mslug').value=data.slug;links()}catch(e){}}
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mlink').textContent);$('mcp').textContent='✓ نُسخ'}catch(x){$('mcp').textContent='انسخه يدويًا'}setTimeout(()=>$('mcp').textContent='نسخ',1500)};
 $('msv').onclick=async()=>{
   const {data,error}=await sb.rpc('teacher_set_profile',{p_school:$('msch').value,p_slug:$('mslug').value.trim().toLowerCase()||null});
@@ -424,7 +424,7 @@ $('mcb').onclick=async()=>{
 
 function lkRow(t,u){return `<div class="rec"><span><b>${esc(t)}</b><br><span class="muted" dir="ltr" style="word-break:break-all">${esc(u)}</span></span><span style="display:flex;gap:6px;flex:none"><button style="margin:0;padding:6px 12px" data-cp="${esc(u)}">نسخ</button><a href="https://wa.me/?text=${encodeURIComponent(t+'\n'+u)}" target="_blank" rel="noopener"><button class="sec" style="margin:0;padding:6px 12px">واتساب</button></a></span></div>`}
 function links(){
-  const B='https://m-zahrani.com/';
+  const B='https://m-zahrani.com/'+(window.__slug?'?t='+window.__slug:'');
   const g=[['الصف الرابع',B+'#lessons/4'],['الصف الخامس',B+'#lessons/5'],['الصف السادس',B+'#lessons/6']];
   $('lkp').innerHTML=`<h2>روابط للطلاب</h2><p class="muted">أرسل الرابط لطلابك، فيفتحه الطالب ويختار فصله واسمه ثم يسلّم. لا يحتاج حسابًا.</p>
   <div class="bx" style="margin-bottom:12px"><h3>الموقع ودروس كل صف</h3>${lkRow('موقع المهارات الرقمية',B)}${g.map(x=>lkRow(x[0],x[1])).join('')}</div>
