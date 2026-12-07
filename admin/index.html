@@ -362,6 +362,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
  #dp .dstu{padding:14px 16px!important}
  #dp .dc2{padding:12px 14px!important;margin-top:10px!important;break-inside:avoid}
  #dp .dpf{display:block;margin-top:14px;padding-top:8px;border-top:1px solid #d9e3ee;text-align:center;color:#6b7f95;font-size:12px}
+ #dp .dhd{padding:22px 24px!important;border-radius:20px!important;min-height:170px!important}
+ #dp .dmoe{width:120px!important;left:22px!important;top:22px!important;padding:8px 10px!important;border-radius:16px!important}
+ #dp .dhs{max-width:calc(100% - 150px)!important}#dp .dhs b{font-size:19px!important}#dp .dhs span{font-size:14px!important}
+ #dp .dpill{font-size:14px!important;padding:3px 16px!important;margin-top:10px!important}
+ #dp .dhd h3{font-size:34px!important;margin:10px 0 2px!important}#dp .dsu{font-size:16px!important}
+ #dp .dstu{padding:18px 20px!important;margin-top:14px!important;border-radius:20px!important}
+ #dp .dsi h3{font-size:26px!important}#dp .dsm{font-size:15px!important}#dp .dls{font-size:17px!important;margin-top:6px!important}
+ #dp .ring2{width:104px!important;height:104px!important}#dp .ring2:before{inset:10px!important}#dp .ring2 b{font-size:36px!important}#dp .ring2 small{font-size:12px!important}
+ #dp .dscw em{font-size:15px!important;padding:3px 16px!important}
+ #dp .dsb{padding:12px 16px!important}#dp .dsb span{font-size:15px!important}#dp .dsb b{font-size:20px!important}
+ #dp .dc2{padding:16px 18px!important;margin-top:14px!important;border-radius:18px!important}
+ #dp .dc2 h4,#dp .dc2 summary{font-size:19px!important;margin-bottom:10px!important}#dp .dd{width:18px!important;height:18px!important}
+ #dp .dc2 .pre{font-size:16px!important;padding:10px 14px!important;line-height:1.8!important}
+ #dp .dq2 p{font-size:16.5px!important}#dp .da{font-size:15.5px!important;padding:8px 14px!important}
+ #dp .ds li{font-size:16px!important;padding:8px 12px!important}#dp .ds li i{width:24px!important;height:24px!important;font-size:14px!important}
+ #dp .dpf{font-size:13px!important;margin-top:18px!important}
 }
 </style></head><body>
 <header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
@@ -560,7 +576,7 @@ $('tb').onclick=e=>{const tr=e.target.closest('tr.r');if(tr)openDetail(tr.datase
 
 function fitPrint(){const d=document.getElementById('dp');if(!d)return;d.style.zoom='';d.style.width='716px';d.style.maxWidth='none';d.style.margin='0';
   document.querySelectorAll('#dp details').forEach(x=>x.open=true);
-  const h=d.scrollHeight,z=Math.max(.55,Math.min(1.25,1010/h));d.style.zoom=z;d.style.width=(716/z)+'px'}
+  const h=d.scrollHeight,z=Math.max(.55,Math.min(1,1010/h));d.style.zoom=z;d.style.width=(716/z)+'px'}
 function unfitPrint(){const d=document.getElementById('dp');if(!d)return;d.style.zoom='';d.style.width='';d.style.maxWidth='';d.style.margin=''}
 window.addEventListener('beforeprint',fitPrint);window.addEventListener('afterprint',unfitPrint);
 $('dm').onclick=e=>{if(e.target.id==='dm'||e.target.id==='dx')$('dm').classList.remove('on')};
