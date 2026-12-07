@@ -724,7 +724,11 @@ $('fmp').onclick=async e=>{
   const g=id=>e.target.closest(id);
   if(g('#pcm')){const {data,error}=await sb.rpc('teacher_make_codes');$('pcs').textContent=error?error.message:'أُنشئ '+data+' رمزًا جديدًا.';return}
   if(g('#pcv')){const c=$('pcc').value;if(!c)return;const {data,error}=await sb.rpc('teacher_codes',{p_class:c});
-    $('pcl').innerHTML=error?esc(error.message):(data||[]).map(x=>`<div class="rec"><span>${esc(x.name)}</span><b dir="ltr">${esc(x.code)}</b></div>`).join('')||'<p class="muted">لا رموز بعد. اضغط «إنشاء الرموز الناقصة».</p>';return}
+    $('pcl').innerHTML=error?esc(error.message):(data||[]).length?`<button class="sec" id="pcall">نسخ رسائل الفصل كلها</button>`+(data||[]).map((x,i)=>`<div class="rec"><span>${esc(x.name)}<br><b dir="ltr">${esc(x.code)}</b></span><button class="sec" data-pm="${i}">نسخ الرسالة</button></div>`).join(''):'<p class="muted">لا رموز بعد. اضغط «إنشاء الرموز الناقصة».</p>';return}
+  if(g('[data-pm]')||g('#pcall')){const c=$('pcc').value,{data}=await sb.rpc('teacher_codes',{p_class:c});
+    const msg=x=>'ولي أمر الطالب: '+x.name+'\nالفصل: '+dn(c)+'\n\nرمز التقرير: '+x.code+'\n\nافتح: https://m-zahrani.com/'+(window.__slug?'?t='+window.__slug:'')+'#report\nثم اكتب الرمز لترى تقرير ابنك في المهارات الرقمية.\n— '+(me&&me.full_name||'المعلم');
+    const b=g('[data-pm]'),t=b?msg(data[+b.dataset.pm]):data.map(msg).join('\n\n————————\n\n');
+    try{await navigator.clipboard.writeText(t);(b||g('#pcall')).textContent='✓ نُسخت'}catch(x){prompt('انسخ الرسالة:',t)}return}
   if(g('#anb')){const t=$('ant').value.trim();if(!t){$('anm').textContent='اكتب نص الإعلان.';return}
     const cl=[...document.querySelectorAll('.anc:checked')].map(x=>x.value);
     const {error}=await sb.from('announcements').insert({text:t,link:$('anl').value.trim()||null,classes:cl,until:$('anu').value||null});
