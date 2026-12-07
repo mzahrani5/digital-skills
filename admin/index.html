@@ -426,6 +426,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <h2>إضافة طلاب لفصل</h2>
 <p class="muted">اكتب أسماء الطلاب كما هي في كشف المدرسة، اسم في كل سطر. الأسماء الموجودة لا تتكرر. يمكنك نسخها من عمود في Excel ولصقها هنا.</p>
 <label>الفصل</label><select id="sc"></select>
+<label>رفع ملف Excel بالأسماء</label><input id="sx" type="file" accept=".xlsx,.xls,.csv" style="padding:10px;background:#fff"><div id="sxm" class="muted" style="margin:4px 0 8px">اختر ملفًا فتظهر الأسماء في الخانة التالية لتراجعها قبل الإضافة.</div>
 <label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
 <button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
 <h3 style="margin:18px 0 4px">طلاب الفصل</h3><div id="stl" class="clist"></div>
@@ -662,6 +663,22 @@ $('stl').onclick=async e=>{
     if(error||!data||!data.ok){alert('تعذّر الحذف'+(error?': '+error.message:''));return}}
   else return;
   await loadStl();await load()};
+
+let XL=null;const loadXL=()=>window.XLSX?Promise.resolve(window.XLSX):(XL||(XL=new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=()=>ok(window.XLSX);t.onerror=()=>{XL=null;no(new Error('xl'))};document.head.append(t)})),XL);
+const cn_=v=>String(v==null?'':v).replace(/[‎‏ ]/g,' ').replace(/\s+/g,' ').trim();
+const lookName=v=>{v=cn_(v);return v.length>=3&&v.length<=80&&/[؀-ۿ]/.test(v)&&!/\d|[٠-٩]|@/.test(v)};
+function namesFrom(rows){rows=rows.map(r=>(r||[]).map(cn_));let hr=-1,col=-1;
+  for(let i=0;i<Math.min(rows.length,15)&&hr<0;i++)rows[i].forEach((c,j)=>{if(col<0&&/اسم/.test(c)&&c.length<30){col=j;hr=i}});
+  if(col<0){const n=Math.max(0,...rows.map(r=>r.length));let best=0;for(let j=0;j<n;j++){const g=rows.filter(r=>lookName(r[j])&&r[j].split(' ').length>=2).length;if(g>best){best=g;col=j}}}
+  if(col<0)return[];return rows.slice(hr+1).map(r=>r[col]).filter(lookName)}
+$('sx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('sxm');m.textContent='جارٍ قراءة الملف…';
+  try{const X=await loadXL();const wb=X.read(await f.arrayBuffer(),{type:'array'});let all=[];
+    wb.SheetNames.forEach(n=>{all=all.concat(namesFrom(X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''})))});
+    all=[...new Set(all)];
+    if(!all.length){m.textContent='لم أجد أسماء طلاب في الملف. تأكد أن عمود الأسماء عنوانه «اسم الطالب».';return}
+    $('sn').value=all.join('\n');m.textContent='وجدت '+AR(all.length)+' اسمًا. راجعها ثم اختر الفصل واضغط «إضافة الطلاب».'}
+  catch(x){m.textContent='تعذّرت قراءة الملف. جرّب ملف .xlsx أو انسخ الأسماء والصقها.'}
+  e.target.value=''};
 $('sadd').onclick=async()=>{
   const c=$('sc').value;const names=[...new Set($('sn').value.split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))];
   if(!c||!names.length){$('smsg').textContent='اختر الفصل واكتب اسمًا على الأقل.';return}
