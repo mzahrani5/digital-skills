@@ -653,7 +653,7 @@ $('su').onclick=async()=>{
   const email=$('em').value.trim(),pw=$('pw').value,nm=$('jn').value.trim(),sc=$('js').value.trim();
   if(!nm||nm.split(' ').length<2){$('lerr').textContent='اكتب اسمك الكامل (اسمان على الأقل).';return}
   if(!email||pw.length<8){$('lerr').textContent='اكتب بريدك وكلمة مرور من ٨ أحرف على الأقل.';return}
-  const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{full_name:nm,school:sc}}});
+  const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+'/admin/',data:{full_name:nm,school:sc}}});
   if(error){$('lerr').textContent='تعذّر إرسال الطلب: '+error.message;return}
   $('pw').value='';
   if(data.session){boot();return}
