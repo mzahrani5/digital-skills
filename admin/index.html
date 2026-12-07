@@ -393,6 +393,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" inputmode="email" dir="ltr">
 <label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
 <button id="go">دخول</button><button id="su" hidden>إرسال طلب الانضمام</button>
+<div class="lg-or" style="margin-top:10px"><a id="fp" href="#" style="color:var(--mut);text-decoration:underline">نسيت كلمة المرور؟</a></div>
 <div class="lg-or"><a id="tj" href="#" style="color:var(--ink,#1d3557);font-weight:700;text-decoration:underline">معلم جديد؟ اطلب الانضمام</a></div>
 <div id="lerr" class="err"></div></div>
 </section>
@@ -491,6 +492,7 @@ function short(x){const s=x.lesson_title||'';const i=s.lastIndexOf(':');return (
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function log(t){const l=$('log');l.hidden=false;l.textContent+=t+'\n';l.scrollTop=l.scrollHeight}
 async function boot(){
+  if(typeof __rcv!=='undefined'&&__rcv)return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$('login').hidden=false;$('app').hidden=true;return}
   let {data:p,error}=await sb.from('profiles').select('full_name,role,active,grade,grades,school,expires_at').eq('id',session.user.id).maybeSingle();
@@ -647,7 +649,7 @@ async function openDetail(id,back,bcls){
   $('dm').classList.add('on')}
 
 $('tj').onclick=e=>{e.preventDefault();const j=$('sjf').hidden;
-  $('sjf').hidden=!j;$('go').hidden=j;$('su').hidden=!j;
+  $('sjf').hidden=!j;$('go').hidden=j;$('su').hidden=!j;$('fp').parentElement.hidden=j;
   $('lgt').textContent=j?'طلب انضمام معلم':'تسجيل الدخول';
   $('tj').textContent=j?'لديك حساب؟ سجّل الدخول':'معلم جديد؟ اطلب الانضمام';
   $('pw').autocomplete=j?'new-password':'current-password';
@@ -1109,6 +1111,19 @@ async function studentReport(){
   <div class="k"><div><b>${AR(R.length)}</b>دروس مسلّمة</div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b>متوسط الدرجات</div></div>
   <table><thead><tr><th>الدرس</th><th>الدرجة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(short(x))}</td><td>${x.score==null?'✓':AR(x.score)}</td><td>${esc(x.due_status||'')}</td><td>${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4>لا تسليمات.</td></tr>'}</tbody></table>`;
   printPage('تقرير '+n,body)}
+
+let __rcv=false;
+try{sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){__rcv=true;showRecover()}})}catch(e){}
+function showRecover(){$('app').hidden=true;$('login').hidden=false;
+  document.querySelector('.lg-f').innerHTML='<h2>كلمة مرور جديدة</h2><label>اكتب كلمة المرور الجديدة (٨ أحرف فأكثر)</label><input id="np" type="password" autocomplete="new-password" dir="ltr"><button id="npb">حفظ ودخول</button><div id="lerr" class="err"></div>';
+  $('npb').onclick=async()=>{const v=$('np').value;if(v.length<8){$('lerr').textContent='كلمة المرور أقل من ٨ أحرف.';return}
+    const {error}=await sb.auth.updateUser({password:v});if(error){$('lerr').textContent='تعذّر الحفظ: '+error.message;return}
+    location.replace('/admin/')}}
+$('fp').onclick=async e=>{e.preventDefault();const em=$('em').value.trim();$('lerr').style.color='';
+  if(!em){$('lerr').textContent='اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور».';return}
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/admin/'});
+  if(error){$('lerr').textContent='تعذّر الإرسال: '+error.message;return}
+  $('lerr').style.color='#0b6b43';$('lerr').textContent='إن كان البريد مسجّلًا فقد أرسلنا إليه رابطًا لتعيين كلمة مرور جديدة.'};
 
 boot();
 </script></body></html>
