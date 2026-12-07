@@ -9,5 +9,5 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          curl -fsS "https://vmexqibomkusfghgavmz.supabase.co/rest/v1/profiles?select=id&limit=1" \
-            -H "apikey: sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs" -H "Authorization: Bearer sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs" -o /dev/null -w "status %{http_code}\n"
+          curl -sS "https://vmexqibomkusfghgavmz.supabase.co/rest/v1/profiles?select=id&limit=1" \
+            -H "apikey: sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs" -o /dev/null -w "status %{http_code}\n" | tee /tmp/s; grep -q "status 200" /tmp/s
