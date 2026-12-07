@@ -178,6 +178,9 @@ tr.r:hover{background:#f1f7fb}
 .rec{border-bottom:1px solid #e8eef4}
 .mx th:first-child{background:#f0f5fa}.d{background:#e1f4e8;color:#0e6a3c}.n{background:#fbe4e4;color:#b02f2f}
 #dp{border-radius:18px}
+#tabs button{position:relative}.bdg{font-style:normal;background:#e8692f;color:#fff;border-radius:99px;font-size:12px;font-weight:800;min-width:22px;text-align:center;padding:0 7px;margin-inline-start:auto}
+@media(max-width:899px){.bdg{position:absolute;top:2px;inset-inline-end:10px;margin:0}}
+.stu{flex-wrap:wrap;gap:8px}.sact{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sact button{width:auto;margin:0;padding:5px 12px;min-height:34px;font-size:14px;box-shadow:none}.sact select{width:auto;padding:5px 8px;min-width:100px}
 #tlist .gq[hidden]{display:none}#tlist .gq{margin:8px 0 2px;background:#f1f5f9;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--mut)}#tlist .gq label{display:inline-flex;align-items:center;gap:4px;margin:0 8px 0 0;color:var(--ink)}#tlist .gq input{width:auto;min-height:0}
 #tlist button{width:auto;display:inline-block;margin:6px 0 0 8px;padding:6px 14px;min-height:36px;font-size:14px}
 #tlist>b{display:block;margin:4px 0 8px;font-family:var(--fd);font-size:18px}
@@ -296,6 +299,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <label>الفصل</label><select id="sc"></select>
 <label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
 <button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
+<h3 style="margin:18px 0 4px">طلاب الفصل</h3><div id="stl" class="clist"></div>
 </div>
 <div class="card" id="mcCard" data-p="people" hidden>
 <h2>مساحتي</h2>
@@ -374,7 +378,7 @@ async function load(){
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
-  render();matrix();overview();links();
+  render();matrix();overview();links();badges();
   tab((()=>{try{const t=sessionStorage.getItem('mz:admtab');return t&&document.querySelector('#tabs button[data-t="'+t+'"]')?t:'ov'}catch(e){return 'ov'}})());
 }
 function matrix(){
@@ -479,13 +483,33 @@ $('su').onclick=async()=>{
   $('lerr').textContent='أُنشئ الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.'};
 async function loadStuClasses(){
   const {data:cs}=await nC(sb.from('classes').select('name,grade')).order('name');
-  const mine=mineOnly(cs||[]);$('sc').innerHTML=mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');return mine}
+  const mine=mineOnly(cs||[]);$('sc').innerHTML=mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');loadStl();return mine}
+
+async function loadStl(){
+  const c=$('sc').value,el=$('stl');if(!el)return;if(!c){el.innerHTML='<span class=muted>اختر فصلًا.</span>';return}
+  const {data}=await sb.from('students').select('full_name').eq('class_name',c).order('full_name');
+  const L=data||[];const others=[...$('sc').options].filter(o=>o.value!==c);
+  el.innerHTML=L.length?L.map(x=>`<div class="rec stu"><span>${esc(x.full_name)}</span><span class="sact"><button class="sec" data-sr="${esc(x.full_name)}">تعديل الاسم</button>${others.length?`<select data-ssel>${others.map(o=>`<option value="${esc(o.value)}">${esc(o.textContent)}</option>`).join('')}</select><button class="sec" data-sm="${esc(x.full_name)}">نقل</button>`:''}<button class="sec" data-sd="${esc(x.full_name)}" style="color:#b02f2f">حذف</button></span></div>`).join(''):'<span class=muted>لا طلاب في هذا الفصل بعد. أضف أسماءهم من الأعلى.</span>'}
+$('sc').onchange=loadStl;
+$('stl').onclick=async e=>{
+  const c=$('sc').value,r=e.target.closest('[data-sr]'),m=e.target.closest('[data-sm]'),d=e.target.closest('[data-sd]');
+  if(r){const old=r.dataset.sr,nw=prompt('الاسم الجديد للطالب:',old);if(!nw||nw.trim()===old)return;
+    const {data,error}=await sb.rpc('student_rename',{p_class:c,p_old:old,p_new:nw});
+    if(error||!data||!data.ok){alert((data&&data.message)||('تعذّر التعديل'+(error?': '+error.message:'')));return}}
+  else if(m){const to=m.parentElement.querySelector('[data-ssel]').value;if(!confirm('نقل «'+m.dataset.sm+'» إلى '+dn(to)+'؟ تنتقل معه تسليماته.'))return;
+    const {data,error}=await sb.rpc('student_move',{p_class:c,p_name:m.dataset.sm,p_to:to});
+    if(error||!data||!data.ok){alert((data&&data.message)||('تعذّر النقل'+(error?': '+error.message:'')));return}}
+  else if(d){if(!confirm('حذف «'+d.dataset.sd+'» نهائيًا مع كل تسليماته ومحاولاته؟ لا يمكن التراجع.'))return;
+    const {data,error}=await sb.rpc('student_delete',{p_class:c,p_name:d.dataset.sd});
+    if(error||!data||!data.ok){alert('تعذّر الحذف'+(error?': '+error.message:''));return}}
+  else return;
+  await loadStl();await load()};
 $('sadd').onclick=async()=>{
   const c=$('sc').value;const names=[...new Set($('sn').value.split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))];
   if(!c||!names.length){$('smsg').textContent='اختر الفصل واكتب اسمًا على الأقل.';return}
   const {error}=await sb.from('students').upsert(names.map(n=>({class_name:c,full_name:n})),{onConflict:'class_name,full_name',ignoreDuplicates:true});
   if(error){$('smsg').textContent='تعذّرت الإضافة: '+error.message;return}
-  $('smsg').textContent='تمت إضافة '+AR(names.length)+' اسمًا إلى '+dn(c)+'.';$('sn').value='';await load()};
+  $('smsg').textContent='تمت إضافة '+AR(names.length)+' اسمًا إلى '+dn(c)+'.';$('sn').value='';await load();loadStl()};
 
 const mineOnly=a=>window.__mine?a.filter(c=>window.__mine.has(c.name)):a;
 async function renderCls(){
@@ -534,11 +558,21 @@ $('tadd').onclick=async()=>{
   if(error){$('tmsg').textContent='تعذّرت الدعوة: '+error.message;return}
   $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
 
+
+function setBdg(t,n){const b=document.querySelector('#tabs button[data-t="'+t+'"]');if(!b)return;let x=b.querySelector('.bdg');
+  if(!n){if(x)x.remove();return}if(!x){x=document.createElement('em');x.className='bdg';b.appendChild(x)}x.textContent=AR(n>99?'99+':n)}
+async function badges(){
+  const k='mz:seen:'+(me&&me.full_name||'');let seen=0;try{seen=Number(localStorage.getItem(k)||0)}catch(e){}
+  if(!seen){try{localStorage.setItem(k,Date.now())}catch(e){}seen=Date.now()}
+  const nw=rows.filter(x=>x.completed_at&&Date.parse(x.completed_at)>seen).length;
+  let pend=0;try{const {data}=await clsq(sb.from('chance_requests').select('id').eq('status','جديد'));pend=(data||[]).length}catch(e){}
+  window.__nw=nw;window.__pend=pend;setBdg('ans',nw);setBdg('ch',pend);if($('ov'))overview()}
+function seenNow(){try{localStorage.setItem('mz:seen:'+(me&&me.full_name||''),Date.now())}catch(e){}window.__nw=0;setBdg('ans',0)}
 const PH={ov:['نظرة عامة','ملخص سريع لما سلّمه طلابك وأين يحتاجون مساعدة.'],ans:['التسليمات','إجابات الطلاب كلها. اضغط على أي صف لترى الإجابات وتمنح الطالب فرصة أخرى.'],mx:['كشف التسليم','جدول الطلاب في مقابل الدروس. الشرطة «—» تعني أن الطالب لم يسلّم.'],as:['المشاريع المطلوبة','أرسل لطلابك مشروعًا أو درسًا برابط يفتح لهم مباشرة.'],pr:['العروض','عروض الدروس جاهزة لعرضها على الشاشة في الحصة.'],rp:['التقارير','تقرير للفصل أو لطالب بعينه، جاهز للطباعة أو الحفظ بصيغة PDF.'],ch:['المحاولات الإضافية','طلبات الطلاب لإعادة الدرس، والفرص التي مُنحت لهم.']};
 function phead(t){let a=PH[t];if(t==='people')a=isAdm()?['المعلمون والنسخ الاحتياطي','ادعُ معلمين، وأنزل نسخة احتياطية، وابدأ عامًا دراسيًا جديدًا.']:['فصولي وطلابي','أنشئ فصولك، وأضف أسماء طلابك، وخذ الرابط الذي تعطيه لهم.'];
   document.querySelector('.clsw').style.display=t==='people'?'none':'';
   $('ph').innerHTML=a?`<h1>${a[0]}</h1><p>${a[1]}</p>`:''}
-function tab(t){phead(t);document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('off',e.dataset.p!==t));
+function tab(t){phead(t);if(t==='ans')setTimeout(seenNow,1500);document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('off',e.dataset.p!==t));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   try{sessionStorage.setItem('mz:admtab',t)}catch(e){}
   if(t==='as')loadAssign();if(t==='pr')present();if(t==='rp')reportPane();if(t==='ch')loadChances();if(t==='qz')loadQuizzes();window.scrollTo({top:0})}
@@ -565,7 +599,8 @@ function overview(){
   const ncl=[...$('cls').options].filter(o=>o.value&&o.value!=='*').length;
   const ts=[[ncl>0,'أنشئ فصلك الأول'],[studs.length>0,'أضف أسماء طلابك'],[rows.length>0,'أعطِ طلابك الرابط الخاص بهم، وستظهر تسليماتهم هنا']];
   const todo=!isAdm()&&ts.some(x=>!x[0])?`<div class="todo"><h3>ابدأ من هنا</h3><p>ثلاث خطوات وتصبح منصتك جاهزة لطلابك.</p>${ts.map((x,i)=>`<div class="st2 ${x[0]?'dn':''}"><i>✓</i><span>${x[1]}</span>${!x[0]&&(i===0||i===1||i===2)?'<button data-t="people">'+(i===2?'انسخ الرابط':'افتح')+'</button>':''}</div>`).join('')}</div>`:'';
-  $('ov').innerHTML=`${todo}<div class="hero"><div class="sq"><i></i><i></i><i></i><i></i></div><span class="kick">لوحة المعلم · المهارات الرقمية</span><h2>مرحبًا <em>${esc((me&&me.full_name)||'')}</em></h2><p>${esc(cn)}</p><div class="hk"><div><b>${AR(rows.length)}</b><span>تسليم</span></div><div><b>${AR(stN)}</b><span>طالب</span></div><div><b>${AR(who.size)}</b><span>سلّموا مرة على الأقل</span><small>${none?'لم يسلّم أي درس: '+AR(none):''}</small></div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b><span>متوسط الدرجات</span></div></div></div>
+  const nt=(window.__nw||window.__pend)?`<div class="todo" style="border-inline-start-color:#17806f"><h3>جديد لك</h3>${window.__nw?`<div class="st2"><span>${AR(window.__nw)} تسليم جديد منذ آخر زيارة</span><button data-t="ans">اعرضها</button></div>`:''}${window.__pend?`<div class="st2"><span>${AR(window.__pend)} طلب فرصة أخرى ينتظر قرارك</span><button data-t="ch">راجعها</button></div>`:''}</div>`:'';
+  $('ov').innerHTML=`${todo}${nt}<div class="hero"><div class="sq"><i></i><i></i><i></i><i></i></div><span class="kick">لوحة المعلم · المهارات الرقمية</span><h2>مرحبًا <em>${esc((me&&me.full_name)||'')}</em></h2><p>${esc(cn)}</p><div class="hk"><div><b>${AR(rows.length)}</b><span>تسليم</span></div><div><b>${AR(stN)}</b><span>طالب</span></div><div><b>${AR(who.size)}</b><span>سلّموا مرة على الأقل</span><small>${none?'لم يسلّم أي درس: '+AR(none):''}</small></div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b><span>متوسط الدرجات</span></div></div></div>
   <div class="gr"><div class="bx"><h3>عدد الطلاب المسلِّمين لكل درس</h3>${bars(per)}</div>
   <div class="bx"><h3>أقل الدروس متوسطًا للدرجات</h3>${bars(av.map(a=>({l:a.l,v:a.v,t:AR(a.v.toFixed(1))})),true)}</div>
   ${clItems.length>1?`<div class="bx"><h3>نسبة من سلّم في كل فصل</h3>${bars(clItems)}</div>`:''}
