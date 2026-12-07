@@ -667,19 +667,37 @@ $('stl').onclick=async e=>{
 let XL=null;const loadXL=()=>window.XLSX?Promise.resolve(window.XLSX):(XL||(XL=new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=()=>ok(window.XLSX);t.onerror=()=>{XL=null;no(new Error('xl'))};document.head.append(t)})),XL);
 const cn_=v=>String(v==null?'':v).replace(/[‎‏ ]/g,' ').replace(/\s+/g,' ').trim();
 const lookName=v=>{v=cn_(v);return v.length>=3&&v.length<=80&&/[؀-ۿ]/.test(v)&&!/\d|[٠-٩]|@/.test(v)};
-function namesFrom(rows){rows=rows.map(r=>(r||[]).map(cn_));let hr=-1,col=-1;
+function clsKey(t){t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));let g='';
+  if(/رابع/.test(t)){g='4';t=t.replace(/ال?رابع/,'')}else if(/خامس/.test(t)){g='5';t=t.replace(/ال?خامس/,'')}else if(/سادس/.test(t)){g='6';t=t.replace(/ال?سادس/,'')}
+  return g+(t.match(/\d+/g)||[]).join('')}
+function namesFrom(rows,sheet){rows=rows.map(r=>(r||[]).map(cn_));let hr=-1,col=-1,cc=-1;
   for(let i=0;i<Math.min(rows.length,15)&&hr<0;i++)rows[i].forEach((c,j)=>{if(col<0&&/اسم/.test(c)&&c.length<30){col=j;hr=i}});
+  if(hr>=0)rows[hr].forEach((c,j)=>{if(cc<0&&/^(ال)?(فصل|شعبة|الشعبة)/.test(c)&&c.length<20)cc=j});
   if(col<0){const n=Math.max(0,...rows.map(r=>r.length));let best=0;for(let j=0;j<n;j++){const g=rows.filter(r=>lookName(r[j])&&r[j].split(' ').length>=2).length;if(g>best){best=g;col=j}}}
-  if(col<0)return[];return rows.slice(hr+1).map(r=>r[col]).filter(lookName)}
-$('sx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('sxm');m.textContent='جارٍ قراءة الملف…';
+  if(col<0)return[];return rows.slice(hr+1).filter(r=>lookName(r[col])).map(r=>({name:r[col],cls:cc>=0?r[cc]:(sheet||'')}))}
+window.__xg=null;
+function showGroups(g){const opts=[...$('sc').options].map(o=>`<option value="${esc(o.value)}">${esc(o.textContent)}</option>`).join('');
+  $('sxm').innerHTML='وجدت '+AR(g.reduce((a,x)=>a+x.names.length,0))+' اسمًا في '+AR(g.length)+' فصول. تأكد من الفصل المقابل لكل مجموعة ثم اضغط «إضافة الطلاب»:'+
+   g.map((x,k)=>`<div class="rec" style="margin-top:6px"><span><b>${esc(x.label||'بدون فصل')}</b> <span class="muted">· ${AR(x.names.length)} طالبًا</span></span><select data-xg="${k}" style="width:auto;min-width:140px"><option value="">— لا تضف —</option>${opts}</select></div>`).join('');
+  g.forEach((x,k)=>{const sel=document.querySelector(`[data-xg="${k}"]`),kk=clsKey(x.label);if(!kk)return;
+    const o=[...sel.options].find(o=>o.value&&clsKey(o.textContent)===kk);if(o)sel.value=o.value;x.sel=sel.value});
+  document.querySelectorAll('[data-xg]').forEach(sel=>sel.onchange=()=>{g[+sel.dataset.xg].sel=sel.value})}
+$('sx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('sxm');m.textContent='جارٍ قراءة الملف…';window.__xg=null;
   try{const X=await loadXL();const wb=X.read(await f.arrayBuffer(),{type:'array'});let all=[];
-    wb.SheetNames.forEach(n=>{all=all.concat(namesFrom(X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''})))});
-    all=[...new Set(all)];
+    wb.SheetNames.forEach(n=>{all=all.concat(namesFrom(X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}),wb.SheetNames.length>1?n:''))});
     if(!all.length){m.textContent='لم أجد أسماء طلاب في الملف. تأكد أن عمود الأسماء عنوانه «اسم الطالب».';return}
-    $('sn').value=all.join('\n');m.textContent='وجدت '+AR(all.length)+' اسمًا. راجعها ثم اختر الفصل واضغط «إضافة الطلاب».'}
+    const by={},lb={};all.forEach(x=>{const l=cn_(x.cls),k=clsKey(l)||l;if(!(k in lb))lb[k]=l;(by[k]=by[k]||new Set()).add(x.name)});
+    const keys=Object.keys(by);
+    if(keys.length>1||(keys.length===1&&keys[0])){window.__xg=keys.map(k=>({label:lb[k],names:[...by[k]],sel:''}));$('sn').value='';showGroups(window.__xg)}
+    else{const nm=[...by[keys[0]]];$('sn').value=nm.join('\n');m.textContent='وجدت '+AR(nm.length)+' اسمًا. راجعها ثم اختر الفصل واضغط «إضافة الطلاب».'}}
   catch(x){m.textContent='تعذّرت قراءة الملف. جرّب ملف .xlsx أو انسخ الأسماء والصقها.'}
   e.target.value=''};
 $('sadd').onclick=async()=>{
+  if(window.__xg){const rows=[];window.__xg.forEach(x=>{if(x.sel)x.names.forEach(n=>rows.push({class_name:x.sel,full_name:n}))});
+    if(!rows.length){$('smsg').textContent='اختر فصلًا لمجموعة واحدة على الأقل.';return}
+    const {error}=await sb.from('students').upsert(rows,{onConflict:'class_name,full_name',ignoreDuplicates:true});
+    if(error){$('smsg').textContent='تعذّرت الإضافة: '+error.message;return}
+    $('smsg').textContent='تمت إضافة '+AR(rows.length)+' اسمًا.';window.__xg=null;$('sxm').textContent='';await load();loadStl();return}
   const c=$('sc').value;const names=[...new Set($('sn').value.split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))];
   if(!c||!names.length){$('smsg').textContent='اختر الفصل واكتب اسمًا على الأقل.';return}
   const {error}=await sb.from('students').upsert(names.map(n=>({class_name:c,full_name:n})),{onConflict:'class_name,full_name',ignoreDuplicates:true});
