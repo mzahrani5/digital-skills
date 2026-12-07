@@ -379,7 +379,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
  #dp .ds li{font-size:16px!important;padding:8px 12px!important}#dp .ds li i{width:24px!important;height:24px!important;font-size:14px!important}
  #dp .dpf{font-size:13px!important;margin-top:18px!important}
 }
-</style></head><body>
+</style><style>#stl details.stc{background:#f4f7fb;border:1px solid #e3eaf2;border-radius:14px;margin-top:8px;overflow:hidden}
+#stl .stc>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-size:16px}#stl .stc>summary::-webkit-details-marker{display:none}
+#stl .stc>summary:before{content:"◀";font-size:11px;color:#6b7f95;margin-inline-end:8px;transition:transform .2s}#stl .stc[open]>summary:before{transform:rotate(-90deg)}
+#stl .stc>summary b{flex:1}#stl .stn{background:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;color:#16324f;border:1px solid #dbe5ef}
+#stl .stb{padding:4px 12px 12px;background:#fff}</style></head><body>
 <header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
 <section id="login" hidden>
@@ -429,7 +433,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <label>رفع ملف Excel بالأسماء</label><input id="sx" type="file" accept=".xlsx,.xls,.csv" style="padding:10px;background:#fff"><div id="sxm" class="muted" style="margin:4px 0 8px">اختر ملفًا فتظهر الأسماء في الخانة التالية لتراجعها قبل الإضافة.</div>
 <label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
 <button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
-<h3 style="margin:18px 0 4px">طلاب الفصل</h3><div id="stl" class="clist"></div>
+<h3 style="margin:18px 0 4px">طلاب فصولي <span class="muted" style="font-weight:500;font-size:13px">(اضغط على الفصل لعرض أسمائه)</span></h3><div id="stl" class="clist"></div>
 </div>
 <div class="card" id="mcCard" data-p="people" hidden>
 <h2>مساحتي</h2>
@@ -644,14 +648,19 @@ async function loadStuClasses(){
   const {data:cs}=await nC(sb.from('classes').select('name,grade')).order('name');
   const mine=mineOnly(cs||[]);$('sc').innerHTML=mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');loadStl();return mine}
 
+window.__stOpen=window.__stOpen||new Set();
 async function loadStl(){
-  const c=$('sc').value,el=$('stl');if(!el)return;if(!c){el.innerHTML='<span class=muted>اختر فصلًا.</span>';return}
-  const {data}=await sb.from('students').select('full_name').eq('class_name',c).order('full_name');
-  const L=data||[];const others=[...$('sc').options].filter(o=>o.value!==c);
-  el.innerHTML=L.length?L.map(x=>`<div class="rec stu"><span>${esc(x.full_name)}</span><span class="sact"><button class="sec" data-sr="${esc(x.full_name)}">تعديل الاسم</button>${others.length?`<select data-ssel>${others.map(o=>`<option value="${esc(o.value)}">${esc(o.textContent)}</option>`).join('')}</select><button class="sec" data-sm="${esc(x.full_name)}">نقل</button>`:''}<button class="sec" data-sd="${esc(x.full_name)}" style="color:#b02f2f">حذف</button></span></div>`).join(''):'<span class=muted>لا طلاب في هذا الفصل بعد. أضف أسماءهم من الأعلى.</span>'}
-$('sc').onchange=loadStl;
+  const el=$('stl');if(!el)return;const opts=[...$('sc').options];
+  if(!opts.length){el.innerHTML='<span class=muted>لا فصول بعد.</span>';return}
+  const {data}=await sb.from('students').select('class_name,full_name').in('class_name',opts.map(o=>o.value)).order('full_name');
+  const by={};(data||[]).forEach(x=>(by[x.class_name]=by[x.class_name]||[]).push(x.full_name));
+  el.innerHTML=opts.map(o=>{const c=o.value,L=by[c]||[],others=opts.filter(x=>x.value!==c);
+    const rows=L.length?L.map(n=>`<div class="rec stu"><span>${esc(n)}</span><span class="sact"><button class="sec" data-sr="${esc(n)}">تعديل الاسم</button>${others.length?`<select data-ssel>${others.map(x=>`<option value="${esc(x.value)}">${esc(x.textContent)}</option>`).join('')}</select><button class="sec" data-sm="${esc(n)}">نقل</button>`:''}<button class="sec" data-sd="${esc(n)}" style="color:#b02f2f">حذف</button></span></div>`).join(''):'<span class=muted>لا طلاب في هذا الفصل بعد. أضف أسماءهم من الأعلى.</span>';
+    return `<details class="stc" data-c="${esc(c)}"${window.__stOpen.has(c)?' open':''}><summary><b>${esc(o.textContent)}</b><span class="stn">${AR(L.length)} طالبًا</span></summary><div class="stb">${rows}</div></details>`}).join('')}
+$('stl').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c){d.open?window.__stOpen.add(d.dataset.c):window.__stOpen.delete(d.dataset.c)}},true);
+$('sc').onchange=()=>{};
 $('stl').onclick=async e=>{
-  const c=$('sc').value,r=e.target.closest('[data-sr]'),m=e.target.closest('[data-sm]'),d=e.target.closest('[data-sd]');
+  const dd=e.target.closest('details.stc'),c=dd?dd.dataset.c:'',r=e.target.closest('[data-sr]'),m=e.target.closest('[data-sm]'),d=e.target.closest('[data-sd]');
   if(r){const old=r.dataset.sr,nw=prompt('الاسم الجديد للطالب:',old);if(!nw||nw.trim()===old)return;
     const {data,error}=await sb.rpc('student_rename',{p_class:c,p_old:old,p_new:nw});
     if(error||!data||!data.ok){alert((data&&data.message)||('تعذّر التعديل'+(error?': '+error.message:'')));return}}
