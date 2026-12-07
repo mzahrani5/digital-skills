@@ -71,10 +71,11 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <button id="su" class="sec">معلم جديد؟ أنشئ حسابك (بعد أن يدعوك المدير)</button><div id="lerr" class="err"></div>
 </section>
 <section id="app" hidden>
-<div class="bar"><nav id="tabs"><button data-t="ov" class="on">🏠 نظرة عامة</button><button data-t="ans">📝 التسليمات</button><button data-t="mx">✅ كشف التسليم</button><button data-t="lk">🔗 روابط للطلاب</button><button data-t="ch">🔁 المحاولات</button><button data-t="qz">🧪 الاختبارات</button><button data-t="people">👥 الطلاب والمعلمون</button></nav>
+<div class="bar"><nav id="tabs"><button data-t="ov" class="on">🏠 نظرة عامة</button><button data-t="ans">📝 التسليمات</button><button data-t="mx">✅ كشف التسليم</button><button data-t="lk">🔗 روابط للطلاب</button><button data-t="as" id="astab" hidden>📌 المشاريع المطلوبة</button><button data-t="ch">🔁 المحاولات</button><button data-t="qz">🧪 الاختبارات</button><button data-t="people">👥 الطلاب والمعلمون</button></nav>
 <div class="clsw"><span>الفصل</span><select id="cls"></select></div></div>
 <div class="card" data-p="ov" id="ov"></div>
 <div class="card" data-p="lk" id="lkp"></div>
+<div class="card" data-p="as" id="asp"></div>
 <div class="card" data-p="ch" id="chp"></div>
 <div class="card" data-p="qz" id="qzp"></div>
 <div class="card" id="impCard" data-p="people" hidden>
@@ -318,7 +319,7 @@ $('tadd').onclick=async()=>{
 function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('off',e.dataset.p!==t));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   try{sessionStorage.setItem('mz:admtab',t)}catch(e){}
-  if(t==='ch')loadChances();if(t==='qz')loadQuizzes();window.scrollTo({top:0})}
+  if(t==='as')loadAssign();if(t==='ch')loadChances();if(t==='qz')loadQuizzes();window.scrollTo({top:0})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
 const isAdm=()=>!!me&&me.role==='admin';
 const nT=q=>isAdm()?q.not('class_name','like','%|%'):q;
@@ -409,7 +410,7 @@ async function myGrade(){
   try{const uid=(await sb.auth.getSession()).data.session.user.id;
     const {data,error}=await sb.from('profiles').select('slug,school,role').eq('id',uid).maybeSingle();
     if(error||!data||data.role!=='teacher'||!data.slug)return;
-    $('mcCard').hidden=false;window.__slug=data.slug;
+    $('mcCard').hidden=false;window.__slug=data.slug;$('astab').hidden=false;
     $('mlink').textContent='https://m-zahrani.com/?t='+data.slug;$('msch').value=data.school||'';$('mslug').value=data.slug;links()}catch(e){}}
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mlink').textContent);$('mcp').textContent='✓ نُسخ'}catch(x){$('mcp').textContent='انسخه يدويًا'}setTimeout(()=>$('mcp').textContent='نسخ',1500)};
 $('msv').onclick=async()=>{
@@ -431,6 +432,34 @@ function links(){
   <div class="bx"><h3>دروس الصف الرابع (رابط مباشر لكل درس)</h3>${LES.map(l=>lkRow(l[1],B+'#l/g4-'+l[0])).join('')}</div>`}
 $('lkp').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='✓ نُسخ'}catch(x){b.textContent='انسخه يدويًا'}setTimeout(()=>b.textContent='نسخ',1500)};
+
+const ALL_LES=[[4, "g4-t1-u1-1", "الدرس الأول الحاسب تصنيف"], [4, "g4-t1-u1-2", "الدرس الثاني سطح المكتب ملفات ومجلدات"], [4, "g4-t1-u1-3", "الدرس الثالث إعدادات جهاز الحاسب محاكاة"], [4, "g4-t1-u1-p", "مشروع الوحدة تنظيم سطح المكتب ملفات ومجلدات"], [4, "g4-t1-u2-1", "الدرس الأول لوحة المفاتيح محاكاة"], [4, "g4-t1-u2-2", "الدرس الثاني تحرير النص تحرير نص"], [4, "g4-t1-u2-3", "الدرس الثالث تنسيق النص تنسيق"], [4, "g4-t1-u2-4", "الدرس الرابع تنسيق الفقرة تنسيق"], [4, "g4-t1-u2-p", "مشروع الوحدة مقالي عن مدينتي تنسيق"], [4, "g4-t1-u3-1", "الدرس الأول الموقع الإلكتروني متصفح تجريبي"], [4, "g4-t1-u3-2", "الدرس الثاني البحث في الإنترنت بحث عملي"], [4, "g4-t1-u3-3", "الدرس الثالث مصادر المعلومات بحث عملي"], [4, "g4-t1-u3-4", "الدرس الرابع السلامة على الإنترنت تصنيف"], [4, "g4-t1-u3-p", "مشروع الوحدة رحلة بحث آمنة بحث عملي"], [4, "g4-t1-u4-1", "الدرس الأول أساسيات سكراتش برمجة سكراتش"], [4, "g4-t1-u4-2", "الدرس الثاني استخدام اللبنات البرمجية برمجة سكراتش"], [4, "g4-t1-u4-3", "الدرس الثالث التكرارات في سكراتش برمجة سكراتش"], [4, "g4-t1-u4-4", "الدرس الرابع الرسم بواسطة سكراتش رسم بالبرمجة"], [4, "g4-t1-u4-p", "مشروع الوحدة القطة في ملعب السلة مشروع سكراتش"], [5, "g5-t1-u1-1", "الدرس الأول أجهزة الحاسب تصنيف"], [5, "g5-t1-u1-2", "الدرس الثاني أجزاء الحاسب تصنيف"], [5, "g5-t1-u1-3", "الدرس الثالث الملفات والمجلدات ملفات ومجلدات"], [5, "g5-t1-u1-p", "مشروع الوحدة أجهزة التخزين عبر الزمن ملفات ومجلدات"], [5, "g5-t1-u2-1", "الدرس الأول الصور والرسومات مستند وصور"], [5, "g5-t1-u2-2", "الدرس الثاني التنسيق المتقدم تنسيق"], [5, "g5-t1-u2-3", "الدرس الثالث إدراج الرسومات التوضيحية تصنيف"], [5, "g5-t1-u2-4", "الدرس الرابع التدقيق والطباعة تحرير نص"], [5, "g5-t1-u2-p", "مشروع الوحدة دليل سياحي عن المملكة تنسيق"], [5, "g5-t1-u3-1", "الدرس الأول استخدام أجهزة الالتقاط وتحرير مقاطع الصوت تحرير "], [5, "g5-t1-u3-2", "الدرس الثاني البحث عن الوسائط المتعددة وإنشاء وتحرير مقاطع ا"], [5, "g5-t1-u3-p", "مشروع الوحدة فيديو تعريفي تحرير فيديو"], [5, "g5-t1-u4-1", "الدرس الأول كيفية تصميم برنامج ترتيب خطوات"], [5, "g5-t1-u4-2", "الدرس الثاني الكائنات في سكراتش برمجة"], [5, "g5-t1-u4-3", "الدرس الثالث المعاملات الشرطية برمجة"], [5, "g5-t1-u4-4", "الدرس الرابع الحركة في سكراتش برمجة"], [5, "g5-t1-u4-5", "الدرس الخامس رسائل البث برمجة"], [5, "g5-t1-u4-6", "الدرس الاستشعار برمجة"], [5, "g5-t1-u4-p", "مشروع الوحدة القطة والفأر برمجة"], [6, "g6-t1-u1-1", "الدرس الأول مقدمة إلى النمذجة ثلاثية الأبعاد تصميم ثلاثي الأ"], [6, "g6-t1-u1-2", "الدرس الثاني معالجة الأشكال ثلاثية الأبعاد تصميم ثلاثي الأبع"], [6, "g6-t1-u1-p", "مشروع الوحدة نموذج مركز المملكة تصميم ثلاثي الأبعاد"], [6, "g6-t1-u2-1", "الدرس الأول تنفيذ العمليات الحسابية جدول بيانات"], [6, "g6-t1-u2-2", "الدرس الثاني المخططات البيانية مخطط بياني"], [6, "g6-t1-u2-p", "مشروع الوحدة الرياضة المفضلة مخطط بياني"], [6, "g6-t1-u3-1", "الدرس الأول مقدمة في قواعد البيانات تصنيف"], [6, "g6-t1-u3-2", "الدرس الثاني إنشاء قاعدة بيانات جدول إكسل"], [6, "g6-t1-u3-3", "الدرس الثالث الفرز والتصفية قاعدة بيانات"], [6, "g6-t1-u3-p", "مشروع الوحدة قاعدة بيانات الفصل قاعدة بيانات"], [6, "g6-t1-u4-1", "الدرس الأول التكرار في سكراتش برمجة"], [6, "g6-t1-u4-2", "الدرس الثاني برمجة العمليات الحسابية برمجة"], [6, "g6-t1-u4-3", "الدرس الثالث اتخاذ القرارات برمجة"], [6, "g6-t1-u4-4", "الدرس الرابع الإحداثيات في سكراتش إحداثيات"], [6, "g6-t1-u4-5", "الدرس الخامس القرارات المركبة في سكراتش برمجة"], [6, "g6-t1-u4-6", "الدرس الألعاب في سكراتش برمجة"], [6, "g6-t1-u4-p", "مشروع الوحدة الغوص وصيد الأسماك برمجة"]];
+async function loadAssign(){
+  const el=$('asp');
+  const {data:cs}=await sb.from('classes').select('name').order('name');
+  const mine=(cs||[]).filter(c=>c.name.indexOf('|')>=0);
+  const {data:L,error}=await sb.from('assignments').select('*').order('created_at',{ascending:false});
+  const gr={4:'الرابع',5:'الخامس',6:'السادس'};
+  const opts=[4,5,6].map(g=>`<optgroup label="الصف ${gr[g]}">${ALL_LES.filter(x=>x[0]===g).map(x=>`<option value="${x[1]}">${esc(x[2])}</option>`).join('')}</optgroup>`).join('');
+  el.innerHTML=`<h2>المشاريع المطلوبة</h2><p class="muted">ما تضيفه هنا يظهر لطلاب الفصول التي تختارها في قسم «المطلوب» بصفحة رابطك.</p>
+  <label>المشروع أو الدرس</label><select id="asl">${opts}</select>
+  <label>ما يظهر للطالب (اختياري)</label><input id="ast" placeholder="مثل: مشروع الوحدة الأولى">
+  <label>الفصول</label><div id="asc">${mine.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(dn(c.name))}" style="width:auto" checked> ${esc(dn(c.name))}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا من «الطلاب والمعلمون».</span>'}</div>
+  <label>آخر موعد للتسليم (اختياري)</label><input id="asu" type="date">
+  <button id="asb">إرسال للطلاب</button><div id="asm" class="muted" style="margin:8px 0"></div>
+  <h3 style="margin:14px 0 4px">المرسلة</h3>${error?`<span class=err>${esc(error.message)}</span>`:(L||[]).map(x=>`<div class="rec"><span><b>${esc(x.text)}</b><br><span class="muted">${esc((x.classes||[]).join('، '))}${x.until?' · حتى '+esc(x.until):''}</span></span><button class="sec" style="margin:0;padding:6px 12px" data-adel="${x.id}">حذف</button></div>`).join('')||'<span class=muted>لا مشاريع مرسلة.</span>'}`;
+  $('asl').onchange=()=>{};
+}
+$('asp').onclick=async e=>{
+  const d=e.target.closest('[data-adel]');
+  if(d){await sb.from('assignments').delete().eq('id',Number(d.dataset.adel));return loadAssign()}
+  if(!e.target.closest('#asb'))return;
+  const sel=$('asl'),les=sel.value,title=$('ast').value.trim()||sel.options[sel.selectedIndex].textContent;
+  const cls=[...document.querySelectorAll('#asc input:checked')].map(x=>x.value);
+  if(!cls.length){$('asm').textContent='اختر فصلًا واحدًا على الأقل.';return}
+  const {error}=await sb.from('assignments').insert({slug:window.__slug,text:title,lesson:les,classes:cls,until:$('asu').value||null});
+  if(error){$('asm').textContent='تعذّر: '+error.message;return}
+  await loadAssign();$('asm').textContent='أُرسل المشروع لطلاب الفصول المختارة.'};
 
 boot();
 </script></body></html>
