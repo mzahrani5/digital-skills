@@ -500,7 +500,8 @@ async function boot(){
       $('lerr').textContent=st==='جديد'?'وصل طلبك وهو قيد المراجعة. سيفعّل المدير حسابك ثم تستطيع الدخول.':st==='مرفوض'?'لم يُقبل طلب الانضمام. تواصل مع المدير.':'هذا الحساب غير مفعّل. اطلب الانضمام من جديد بحساب جديد واكتب اسمك.';return}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   if(p.role==='teacher'&&p.expires_at&&p.expires_at<new Date().toISOString().slice(0,10)){await sb.auth.signOut();$('login').hidden=false;$('app').hidden=true;$('lerr').style.color='';$('lerr').textContent='انتهت صلاحية حسابك. تواصل مع المدير لتجديده.';return}
-  if(p.role==='teacher'&&p.expires_at){const n=Math.round((new Date(p.expires_at)-new Date(new Date().toISOString().slice(0,10)))/864e5);if(n<=7){const m=document.querySelector('main');if(m&&!$('expb'))m.insertAdjacentHTML('afterbegin','<div id="expb" style="background:#fff4e5;border:1px solid #f0c27a;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#7a4b00;font-weight:700">تنتهي صلاحية حسابك بعد '+AR(n)+' أيام. تواصل مع المدير للتجديد.</div>')}}
+  if(p.role==='teacher'&&p.expires_at){const n=Math.round((new Date(p.expires_at)-new Date(new Date().toISOString().slice(0,10)))/864e5);if(n>7){const m=document.querySelector('main');if(m&&!$('expb'))m.insertAdjacentHTML('afterbegin','<div id="expb" style="background:#eaf7f0;border:1px solid #b9e3cc;border-radius:12px;padding:8px 14px;margin:0 0 12px;color:#0b6b43;font-weight:700;font-size:14px">✓ اشتراكك فعّال حتى <bdi dir="ltr">'+AR(fmtD(p.expires_at))+'</bdi> · متبقٍ '+AR(n)+' يومًا</div>')}
+  if(n<=7){const m=document.querySelector('main');if(m&&!$('expb'))m.insertAdjacentHTML('afterbegin','<div id="expb" style="background:#fff4e5;border:1px solid #f0c27a;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#7a4b00;font-weight:700">تنتهي صلاحية حسابك بعد '+AR(n)+' أيام. تواصل مع المدير للتجديد.</div>')}}
   me=p;window.__grades=(p.role==='admin'||(!p.grades&&!p.grade))?[4,5,6]:(p.grades&&p.grades.length?p.grades:[p.grade]).map(Number);prG=window.__grades[0];{const sg=$('mcg');if(sg)[...sg.options].forEach(o=>{o.hidden=o.disabled=!window.__grades.includes(Number(o.value))});if(sg&&!window.__grades.includes(Number(sg.value)))sg.value=String(window.__grades[0])}
   if(p.role==='admin'){document.querySelectorAll('#hd .hl').forEach(x=>x.hidden=false);const bl=document.querySelector('#hd .brand');if(bl)bl.href='/'}
   try{localStorage.setItem('mz:me',JSON.stringify({n:p.full_name,r:p.role,s:p.school||'',id:session.user.id}))}catch(e){}
@@ -744,8 +745,9 @@ async function delClass(name,btn){
   try{if(localStorage.getItem('mz:admcls')===name)localStorage.removeItem('mz:admcls')}catch(e){}
   await boot()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dc]');if(b)delClass(b.dataset.dc,b)});
+const fmtD=d=>String(d).split('-').reverse().join('/');
 function expLbl(d){if(!d)return '<span class="muted">· بلا انتهاء</span>';const t=new Date().toISOString().slice(0,10),n=Math.round((new Date(d)-new Date(t))/864e5);
-  return n<0?'<b style="color:#b3261e">· منتهي منذ '+AR(-n)+' يوم</b>':n<=7?'<b style="color:#b3261e">· ينتهي بعد '+AR(n)+' أيام</b>':'<span class="muted">· ينتهي '+AR(d)+'</span>'}
+  return n<0?'<b style="color:#b3261e">· منتهي منذ '+AR(-n)+' يوم</b>':n<=7?'<b style="color:#b3261e">· ينتهي بعد '+AR(n)+' أيام</b>':'<span class="muted">· ينتهي <bdi dir="ltr">'+AR(fmtD(d))+'</bdi></span>'}
 async function loadTeachers(){
   const [cl,pr,tc,iv]=await Promise.all([sb.from('classes').select('name,grade').order('name'),sb.from('profiles').select('id,full_name,role,active,grade,grades,expires_at').eq('role','teacher'),sb.from('teacher_classes').select('teacher_id,class_name'),sb.from('teacher_invites').select('email,full_name,classes')]);
   renderCls();
