@@ -1087,8 +1087,25 @@ async function schoolName(){
   try{const uid=(await sb.auth.getSession()).data.session.user.id;const {data}=await sb.from('profiles').select('school').eq('id',uid).maybeSingle();if(data&&data.school)return data.school}catch(e){}
   return isAdm()?'مدرسة سلمة بن الأكوع الابتدائية':''}
 function bestRows(list){const m={};list.forEach(x=>{const k=x.student_name+'|'+x.lesson_code;const v=x.score==null?-1:Number(x.score);if(!m[k]||v>m[k]._v)m[k]=Object.assign({_v:v},x)});return Object.values(m)}
+function offHead(sch,title,sub){
+  const reg=isAdm()?'الإدارة العامة للتعليم بمنطقة مكة المكرمة':'';
+  const hd=new Date().toLocaleDateString('ar-SA',{year:'numeric',month:'long',day:'numeric'});
+  return `<div class="oh"><div class="ohr">المملكة العربية السعودية<br>وزارة التعليم${reg?'<br>'+esc(reg):''}${sch?'<br>'+esc(sch):''}</div>
+  <div class="ohc"><img src="${location.origin}/admin/moe-logo.png" alt="وزارة التعليم"></div>
+  <div class="ohl">التاريخ: ${esc(hd)}<br>المعلم: ${esc(me.full_name||'')}<br>المادة: المهارات الرقمية</div></div>
+  <div class="tt">${esc(title)}</div>${sub?`<div class="ts">${sub}</div>`:''}`}
+function offFoot(){return `<div class="sg"><div>المعلم<br><b>${esc(me.full_name||'')}</b><span></span></div><div>مدير المدرسة<br><b>&nbsp;</b><span></span></div></div><div class="cp">© ${new Date().getFullYear()} Majed Alzahrani · منصة المهارات الرقمية</div>`}
 function printPage(title,body){
-  const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="author" content="Majed Alzahrani"><meta name="copyright" content="© 2026 Majed Alzahrani"><title>${esc(title)}</title><style>body{font-family:Tajawal,Arial,sans-serif;margin:24px;color:#10263d}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:16px 0 6px}.m{color:#60758c;font-size:14px;margin-bottom:14px}table{width:100%%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #cfd9e5;padding:6px 8px;text-align:right}th{background:#f0f5fa}.k{display:flex;gap:10px;margin:10px 0}.k div{flex:1;border:1px solid #cfd9e5;border-radius:10px;padding:8px;text-align:center}.k b{display:block;font-size:22px;color:#0f6b5c}@media print{.np{display:none}}</style><body><button class="np" onclick="print()" style="padding:8px 18px;margin-bottom:12px">طباعة / حفظ PDF</button>${body}</body></html>`;
+  const css=`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:Tajawal,Arial,sans-serif;margin:0;padding:14px;color:#10263d;max-width:794px;margin-inline:auto}
+.oh{display:grid;grid-template-columns:1fr 130px 1fr;align-items:center;gap:8px;padding-bottom:10px;border-bottom:3px double #0f6b5c}
+.ohr{font-size:13px;font-weight:700;line-height:1.75;text-align:right}.ohl{font-size:13px;line-height:1.75;text-align:left;color:#33485d}.ohc{text-align:center}.ohc img{height:78px;width:auto}
+.tt{margin:14px auto 4px;text-align:center;font-size:24px;font-weight:800;color:#0f6b5c}.ts{text-align:center;color:#4a5f74;font-size:15px;margin-bottom:12px}
+.card{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;border:1.5px solid #0f6b5c;border-radius:10px;padding:10px 16px;margin:12px 0;font-size:15px;background:#f4faf7}.card b{color:#0f6b5c}
+.k{display:flex;gap:10px;margin:12px 0}.k div{flex:1;border:1.5px solid #cfd9e5;border-radius:10px;padding:8px;text-align:center;font-size:13px;color:#4a5f74}.k b{display:block;font-size:24px;color:#0f6b5c}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th{background:#0f6b5c;color:#fff;border:1px solid #0f6b5c;padding:7px 8px;text-align:center}td{border:1px solid #cfd9e5;padding:6px 8px;text-align:center}td:first-child:not(.c){text-align:right}tbody tr:nth-child(even){background:#f4f7fa}
+.sg{display:flex;justify-content:space-around;margin-top:34px;text-align:center;font-size:14px}.sg div{min-width:200px}.sg span{display:block;border-bottom:1px solid #33485d;height:30px;margin-top:6px}
+.cp{margin-top:16px;text-align:center;font-size:11px;color:#6b7e91}.np{display:block;margin:0 auto 10px;padding:8px 18px}@media print{.np{display:none}body{padding:0}}`;
+  const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="author" content="Majed Alzahrani"><meta name="copyright" content="© 2026 Majed Alzahrani"><title>${esc(title)}</title><style>${css}</style><body><button class="np" onclick="print()">طباعة / حفظ PDF</button>${body}</body></html>`;
   const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const w=window.open(u,'_blank');if(!w)location.href=u}
 async function reportPane(){
   const cs=[...$('cls').options].filter(o=>o.value!=='*');
@@ -1104,17 +1121,18 @@ async function classReport(){
   const S=studs.filter(s=>s.c===c).sort((a,b)=>a.n.localeCompare(b.n,'ar'));
   const per=S.map(s=>{const r=B.filter(x=>x.student_name===s.n);const sc=r.filter(x=>x.score!=null).map(x=>Number(x.score));return{n:s.n,k:r.length,a:sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null}});
   const done=per.filter(p=>p.k>0).length,all=B.filter(x=>x.score!=null).map(x=>Number(x.score)),avg=all.length?all.reduce((a,b)=>a+b,0)/all.length:null;
-  const body=`<h1>تقرير الفصل — المهارات الرقمية</h1><div class="m">${esc(sch)} · المعلم: ${esc(me.full_name)} · الفصل: ${esc(dn(c))} · ${new Date().toLocaleDateString('ar-SA')}</div>
+  const body=offHead(sch,'تقرير الفصل','الفصل: <b>'+esc(dn(c))+'</b>')+`
   <div class="k"><div><b>${AR(S.length)}</b>الطلاب</div><div><b>${AR(done)}</b>سلّموا مرة على الأقل</div><div><b>${AR(S.length-done)}</b>لم يسلّموا</div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b>متوسط الدرجات</div></div>
-  <table><thead><tr><th>#</th><th>الطالب</th><th>الدروس المسلّمة</th><th>متوسط الدرجات</th></tr></thead><tbody>${per.map((p,i)=>`<tr><td>${AR(i+1)}</td><td>${esc(p.n)}</td><td>${AR(p.k)}</td><td>${p.a==null?'—':AR(p.a.toFixed(1))}</td></tr>`).join('')}</tbody></table>`;
+  <table><thead><tr><th style="width:40px">#</th><th>الطالب</th><th>الدروس المسلّمة</th><th>متوسط الدرجات</th></tr></thead><tbody>${per.map((p,i)=>`<tr><td class="c">${AR(i+1)}</td><td>${esc(p.n)}</td><td class="c">${AR(p.k)}</td><td class="c">${p.a==null?'—':AR(p.a.toFixed(1))}</td></tr>`).join('')}</tbody></table>`+offFoot();
   printPage('تقرير الفصل',body)}
 async function studentReport(){
   const v=($('rps').value||'').split('|');if(v.length<2)return;const [n,c]=[v[0],v.slice(1).join('|')];
   const sch=await schoolName();const R=bestRows(rows.filter(x=>x.student_name===n&&x.class_name===c)).sort((a,b)=>String(a.lesson_code).localeCompare(b.lesson_code));
   const sc=R.filter(x=>x.score!=null).map(x=>Number(x.score)),avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null;
-  const body=`<h1>تقرير الطالب — المهارات الرقمية</h1><div class="m">${esc(sch)} · المعلم: ${esc(me.full_name)} · ${new Date().toLocaleDateString('ar-SA')}</div><h2>${esc(n)} — ${esc(dn(c))}</h2>
+  const body=offHead(sch,'تقرير الطالب')+`
+  <div class="card"><div>اسم الطالب: <b>${esc(n)}</b></div><div>الفصل: <b>${esc(dn(c))}</b></div><div>المرحلة: <b>الابتدائية</b></div><div>المادة: <b>المهارات الرقمية</b></div></div>
   <div class="k"><div><b>${AR(R.length)}</b>دروس مسلّمة</div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b>متوسط الدرجات</div></div>
-  <table><thead><tr><th>الدرس</th><th>الدرجة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(short(x))}</td><td>${x.score==null?'✓':AR(x.score)}</td><td>${esc(x.due_status||'')}</td><td>${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4>لا تسليمات.</td></tr>'}</tbody></table>`;
+  <table><thead><tr><th>الدرس</th><th>الدرجة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(short(x))}</td><td class="c">${x.score==null?'✓':AR(x.score)}</td><td class="c">${esc(x.due_status||'')}</td><td class="c">${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4 class="c">لا تسليمات.</td></tr>'}</tbody></table>`+offFoot();
   printPage('تقرير '+n,body)}
 
 let __rcv=false;
