@@ -240,6 +240,7 @@ tr.r:hover{background:#f1f7fb}
 <h3 style="margin:16px 0 4px">إضافة فصل</h3>
 <div class="row"><div><label>اسم الفصل كما تريده</label><input id="mcn" placeholder="مثل: خامس أ"></div><div><label>الصف</label><select id="mcg"><option value="4">رابع</option><option value="5" selected>خامس</option><option value="6">سادس</option></select></div></div>
 <button id="mcb">إضافة الفصل</button><div id="mcm" class="muted" style="margin-top:8px"></div>
+<h3 style="margin:16px 0 4px">فصولي</h3><div id="mclist" class="clist"></div>
 </div>
 </div>
 <div class="card" id="bkCard" data-p="people" hidden>
@@ -259,6 +260,7 @@ tr.r:hover{background:#f1f7fb}
 <p class="muted">اسم الفصل يجب أن يطابق اسمه في المنصة تمامًا (مثل: خامس 1)، ولا يتكرر بين معلمين.</p>
 <div class="row"><div><label>فصل جديد</label><input id="ncn" placeholder="مثل: خامس 1"></div><div><label>الصف</label><select id="ncg"><option>4</option><option>5</option><option>6</option></select></div></div>
 <button id="ncadd" class="sec">إضافة الفصل</button>
+<h3 style="margin:14px 0 4px">الفصول الحالية</h3><div id="clist" class="clist"></div>
 <hr style="border:0;border-top:1px solid #e3eaf2;margin:14px 0">
 <label>اسم المعلم</label><input id="tn"><label>بريده الإلكتروني</label><input id="te" type="email" dir="ltr" inputmode="email">
 <label>الصف الذي يدرّسه</label><select id="tg"><option value="4">رابع</option><option value="5">خامس</option><option value="6">سادس</option></select>
@@ -290,7 +292,7 @@ async function boot(){
   const {data:cs}=await nC(sb.from('classes').select('name')).order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
-  await loadStuClasses();myGrade();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
+  await loadStuClasses();myGrade();if(p.role!=='admin')renderCls();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
   await load();
 }
 async function load(){
@@ -415,8 +417,23 @@ $('sadd').onclick=async()=>{
   const {error}=await sb.from('students').upsert(names.map(n=>({class_name:c,full_name:n})),{onConflict:'class_name,full_name',ignoreDuplicates:true});
   if(error){$('smsg').textContent='تعذّرت الإضافة: '+error.message;return}
   $('smsg').textContent='تمت إضافة '+AR(names.length)+' اسمًا إلى '+dn(c)+'.';$('sn').value='';await load()};
+
+async function renderCls(){
+  const {data}=await sb.from('classes').select('name,grade').order('name');
+  const L=(data||[]).filter(c=>!isAdm()||c.name.indexOf('|')<0);
+  const h=L.map(c=>`<div class="rec"><span><b>${esc(dn(c.name))}</b> <span class="muted">· الصف ${AR(c.grade||'')}</span></span><button class="sec" data-dc="${esc(c.name)}" style="width:auto;margin:0;padding:6px 12px;min-height:36px;color:#b02f2f">حذف</button></div>`).join('')||'<span class=muted>لا فصول بعد.</span>';
+  const el=$(isAdm()?'clist':'mclist');if(el)el.innerHTML=h}
+async function delClass(name,btn){
+  const {count}=await sb.from('students').select('*',{count:'exact',head:true}).eq('class_name',name);
+  if(!confirm('حذف الفصل «'+dn(name)+'» نهائيًا؟\nسيُحذف معه '+AR(count||0)+' طالبًا وكل تسليماتهم ومحاولاتهم. لا يمكن التراجع.'))return;
+  const {data,error}=await sb.rpc('delete_class',{p_name:name});
+  if(error||!data||!data.ok){alert('تعذّر الحذف'+(error?': '+error.message:''));return}
+  try{if(localStorage.getItem('mz:admcls')===name)localStorage.removeItem('mz:admcls')}catch(e){}
+  await boot()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dc]');if(b)delClass(b.dataset.dc,b)});
 async function loadTeachers(){
   const [cl,pr,tc,iv]=await Promise.all([sb.from('classes').select('name,grade').order('name'),sb.from('profiles').select('id,full_name,role,active').eq('role','teacher'),sb.from('teacher_classes').select('teacher_id,class_name'),sb.from('teacher_invites').select('email,full_name,classes')]);
+  renderCls();
   const classes=(cl.data||[]).map(c=>c.name).filter(c=>c.indexOf('|')<0);
   $('tcl').innerHTML=classes.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(c)}" style="width:auto"> ${esc(c)}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا.</span>';
   const mine={};(tc.data||[]).forEach(x=>(mine[x.teacher_id]=mine[x.teacher_id]||[]).push(x.class_name));
