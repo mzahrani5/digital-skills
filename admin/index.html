@@ -82,6 +82,8 @@ main{max-width:1240px;padding:18px 18px 40px}
 #hd .hsp{flex:1}
 #who{color:#e5edf4;font-weight:600;font-size:14px}
 #hd .hl{color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:99px}
+#hd button.hl{width:auto;margin:0;min-height:0;box-shadow:none;background:#fff;color:#b02f2f;border:1.5px solid #f0c9c9;cursor:pointer;font-family:inherit;font-size:14px}
+#hd button.hl[hidden]{display:none}
 #hd .hl:hover{background:rgba(255,255,255,.22)}
 @media(max-width:560px){#who{display:none}}
 
@@ -247,7 +249,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .lg-b img{background:none;border-radius:0}
 
 </style></head><body>
-<header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a></header>
+<header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
 <section id="login" hidden>
 <div class="lg-b"><img src="/icon-192.png" alt="" width="64" height="64"><h1>لوحة المعلم</h1><p>تابع تسليمات طلابك، وأرسل لهم المشاريع، واطبع تقارير الفصول من مكان واحد.</p><div class="sq"><i></i><i></i><i></i><i></i></div></div>
@@ -354,7 +356,7 @@ async function boot(){
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;window.__grades=(p.role==='admin'||(!p.grades&&!p.grade))?[4,5,6]:(p.grades&&p.grades.length?p.grades:[p.grade]).map(Number);prG=window.__grades[0];{const sg=$('mcg');if(sg)[...sg.options].forEach(o=>{o.hidden=o.disabled=!window.__grades.includes(Number(o.value))});if(sg&&!window.__grades.includes(Number(sg.value)))sg.value=String(window.__grades[0])}
   $('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');{const pb=document.querySelector('#tabs button[data-t="people"]');if(pb)pb.querySelector('span').textContent=p.role==='admin'?'المعلمون والنسخ':'فصولي وطلابي'}
-  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
+  $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
   const {data:cs}=await nC(sb.from('classes').select('name')).order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
@@ -406,7 +408,7 @@ $('go').onclick=async()=>{
   $('lerr').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
   if(error){$('lerr').textContent='تعذّر الدخول: تأكد من البريد وكلمة المرور.';return}
   $('pw').value='';boot()};
-$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('out2').onclick=$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('cls').onchange=()=>{try{localStorage.setItem('mz:admcls',$('cls').value)}catch(e){}load()};$('les').onchange=()=>{render();matrix()};
 $('csv').onclick=()=>{
   const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
