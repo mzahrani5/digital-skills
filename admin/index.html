@@ -1125,5 +1125,8 @@ $('fp').onclick=async e=>{e.preventDefault();const em=$('em').value.trim();$('le
   if(error){$('lerr').textContent='تعذّر الإرسال: '+error.message;return}
   $('lerr').style.color='#0b6b43';$('lerr').textContent='إن كان البريد مسجّلًا فقد أرسلنا إليه رابطًا لتعيين كلمة مرور جديدة.'};
 
+{const h=location.hash||'';
+  if(/type=recovery/.test(h)){__rcv=true;setTimeout(()=>{try{showRecover()}catch(e){}},50)}
+  else if(/error_code=otp_expired|error=access_denied/.test(h)){setTimeout(()=>{$('login').hidden=false;$('lerr').style.color='';$('lerr').textContent='انتهت صلاحية رابط الإيميل أو استُخدم من قبل. اضغط «نسيت كلمة المرور؟» لطلب رابط جديد، وافتحه مباشرة.'},400)}}
 boot();
 </script></body></html>
