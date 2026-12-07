@@ -325,7 +325,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 #dp .ds li{background:#f4f7fb}
 #dp .dfoot{background:linear-gradient(transparent,#e9f0f8 30%)}
 @media(max-width:480px){#dp .dsr{grid-template-columns:1fr 1fr}#dp .dhd h3{font-size:26px}}
-</style></head><body>
+</style><style>#dp .dmoe{position:absolute;left:18px;top:18px;width:104px;height:auto;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:1}#dp .dhd{min-height:150px}@media(max-width:480px){#dp .dmoe{width:84px;left:14px;top:14px}#dp .dhs{max-width:calc(100% - 100px)}}</style></head><body>
 <header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
 <section id="login" hidden>
@@ -557,7 +557,7 @@ async function openDetail(id,back,bcls){
   const late=/متأخر/.test(r.due_status||''),when=r.completed_at?new Date(r.completed_at):null;
   const dstr=when?AR(when.toLocaleDateString('ar-SA-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})):'';
   const sch=(me&&me.school)||'';
-  $('dp').innerHTML=`<div class="dhd"><div class="dhs"><b>وزارة التعليم</b><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span>${sch?`<span>${esc(sch)}</span>`:''}</div>
+  $('dp').innerHTML=`<div class="dhd"><img class="dmoe" src="/admin/moe-logo.png" alt="وزارة التعليم"><div class="dhs"><b>وزارة التعليم</b><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span>${sch?`<span>${esc(sch)}</span>`:''}</div>
     <span class="dpill">تقرير إنجاز · منصة مشاريع المنزل</span><h3>المهارات الرقمية</h3><div class="dsu">${esc(dn(r.class_name))} · المعلم: ${esc((me&&me.full_name)||'')}</div></div>
   <div class="dstu"><div class="dsi"><small>الطالب</small><h3>${esc(r.student_name)}</h3><div class="dsm">${esc(dn(r.class_name))}${dstr?' · '+dstr:''}${r.due_status?` · <span class="chip ${late?'late':'ontime'}">${esc(r.due_status)}</span>`:''}</div><div class="dls">${esc(short(r))}</div></div>
     <div class="dscw"><div class="ring2" style="--c:${col};--p:${sc==null?0:Math.min(100,sc*10)}"><b>${sc==null?'—':AR(sc)}</b><small>من ${AR(10)}</small></div>${lab?`<em style="background:${col}">${lab}</em>`:''}</div></div>
