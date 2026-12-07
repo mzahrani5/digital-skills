@@ -357,8 +357,9 @@ async function boot(){
   me=p;window.__grades=(p.role==='admin'||(!p.grades&&!p.grade))?[4,5,6]:(p.grades&&p.grades.length?p.grades:[p.grade]).map(Number);prG=window.__grades[0];{const sg=$('mcg');if(sg)[...sg.options].forEach(o=>{o.hidden=o.disabled=!window.__grades.includes(Number(o.value))});if(sg&&!window.__grades.includes(Number(sg.value)))sg.value=String(window.__grades[0])}
   $('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');{const pb=document.querySelector('#tabs button[data-t="people"]');if(pb)pb.querySelector('span').textContent=p.role==='admin'?'المعلمون والنسخ':'فصولي وطلابي'}
   $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
+  window.__mine=null;if(p.role!=='admin'){const {data:tc}=await sb.from('teacher_classes').select('class_name').eq('teacher_id',session.user.id);window.__mine=new Set((tc||[]).map(x=>x.class_name))}
   const {data:cs}=await nC(sb.from('classes').select('name')).order('name');
-  const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');
+  const mine=mineOnly(cs||[]);$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
   await loadStuClasses();myGrade();if(p.role!=='admin')renderCls();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
   await load();
@@ -478,7 +479,7 @@ $('su').onclick=async()=>{
   $('lerr').textContent='أُنشئ الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.'};
 async function loadStuClasses(){
   const {data:cs}=await nC(sb.from('classes').select('name,grade')).order('name');
-  const mine=cs||[];$('sc').innerHTML=mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');return mine}
+  const mine=mineOnly(cs||[]);$('sc').innerHTML=mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');return mine}
 $('sadd').onclick=async()=>{
   const c=$('sc').value;const names=[...new Set($('sn').value.split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))];
   if(!c||!names.length){$('smsg').textContent='اختر الفصل واكتب اسمًا على الأقل.';return}
@@ -486,9 +487,10 @@ $('sadd').onclick=async()=>{
   if(error){$('smsg').textContent='تعذّرت الإضافة: '+error.message;return}
   $('smsg').textContent='تمت إضافة '+AR(names.length)+' اسمًا إلى '+dn(c)+'.';$('sn').value='';await load()};
 
+const mineOnly=a=>window.__mine?a.filter(c=>window.__mine.has(c.name)):a;
 async function renderCls(){
   const {data}=await sb.from('classes').select('name,grade').order('name');
-  const L=(data||[]).filter(c=>!isAdm()||c.name.indexOf('|')<0);
+  const L=mineOnly(data||[]).filter(c=>!isAdm()||c.name.indexOf('|')<0);
   const h=L.map(c=>`<div class="rec"><span><b>${esc(dn(c.name))}</b> <span class="muted">· الصف ${AR(c.grade||'')}</span></span><button class="sec" data-dc="${esc(c.name)}" style="width:auto;margin:0;padding:6px 12px;min-height:36px;color:#b02f2f">حذف</button></div>`).join('')||'<span class=muted>لا فصول بعد.</span>';
   const el=$(isAdm()?'clist':'mclist');if(el)el.innerHTML=h}
 async function delClass(name,btn){
@@ -667,7 +669,7 @@ const ALL_LES=[[4, "g4-t1-u1-1", "الدرس الأول الحاسب تصنيف"
 async function loadAssign(){
   const el=$('asp');
   const {data:cs}=await sb.from('classes').select('name').order('name');
-  const mine=(cs||[]).filter(c=>c.name.indexOf('|')>=0);
+  const mine=mineOnly(cs||[]).filter(c=>c.name.indexOf('|')>=0);
   const {data:L,error}=await sb.from('assignments').select('*').order('created_at',{ascending:false});
   const gr={4:'الرابع',5:'الخامس',6:'السادس'};
   const opts=(window.__grades||[4,5,6]).map(g=>`<optgroup label="الصف ${gr[g]}">${ALL_LES.filter(x=>x[0]===g).map(x=>`<option value="${x[0]===4?x[1].replace(/^g4-/,''):x[1]}">${esc(x[2])}</option>`).join('')}</optgroup>`).join('');
