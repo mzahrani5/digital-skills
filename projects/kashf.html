@@ -888,7 +888,9 @@ g.LiteXlsx={read,write,writeFollow};
 </div>
 <script>
 (function(){
-const KEY="kashf-salama-v1";
+const MZME=(()=>{try{return JSON.parse(localStorage.getItem("mz:me")||"null")}catch(e){return null}})();
+const KEY="kashf-salama-v1"+(MZME&&MZME.r==="teacher"&&MZME.id?"-"+MZME.id:"");
+const IDBK="store"+KEY.slice(15);
 const MAX=[40,40,20,40,40,20];
 const NG=6;
 const SAMPLE=["محمد عبدالله الغامدي","عبدالرحمن سعيد الزهراني","فيصل أحمد الحربي","سلطان خالد المالكي","يوسف ناصر الشهري"];
@@ -1482,7 +1484,7 @@ async function writeFile(json){
 }
 window.__persist=(json,ok1)=>{
   lastJson=json;
-  IDB.set("store",json).catch(()=>{});
+  IDB.set(IDBK,json).catch(()=>{});
   if(!ok1) setSaveState("تعذّر الحفظ في المتصفح. نزّل نسخة احتياطية الآن.","warn"); else refreshSaveState();
   clearTimeout(fileTimer); fileTimer=setTimeout(()=>writeFile(lastJson),500);
   if(cloud.ref){cloud.state="saving";refreshSaveState();clearTimeout(cloud.t);cloud.t=setTimeout(cloudPush,900);}
@@ -1621,7 +1623,7 @@ function adopt(data){
   if(!data||(data.v!==2&&data.v!==3)||!Array.isArray(data.classes)||!data.classes.length) return false;
   data=migrate(data); store=data; store.cur=Math.min(store.cur||0,store.classes.length-1);
   try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}
-  IDB.set("store",JSON.stringify(store)).catch(()=>{});
+  IDB.set(IDBK,JSON.stringify(store)).catch(()=>{});
   ["m_year","m_term"].forEach((id,i)=>$(id).value=[store.year,store.term][i]||"");
   showLogo(); if(window.syncStaffLater)syncStaffLater(); switchClass(); if(window.applyModeLater)setTimeout(applyModeLater,0); if(window.applyViewLater)setTimeout(applyViewLater,0); if(window.checkMigLater)setTimeout(checkMigLater,0); return true;
 }
@@ -1668,9 +1670,9 @@ $("restoreYes").addEventListener("click",()=>{if(pending&&adopt(pending)){save()
 (async()=>{
   try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(e){}
   try{
-    const raw=await IDB.get("store");
+    const raw=await IDB.get(IDBK);
     if(raw){const d=JSON.parse(raw);if(d&&d.savedAt&&(!store.savedAt||d.savedAt>store.savedAt))adopt(d);}
-    else IDB.set("store",JSON.stringify(store)).catch(()=>{});
+    else IDB.set(IDBK,JSON.stringify(store)).catch(()=>{});
   }catch(e){}
   if(FS_OK){
     try{
@@ -1743,7 +1745,7 @@ $("viewBtn").addEventListener("click",()=>{store.view=isSummary()?"detail":"summ
 const WK=17, SP=2, NSS=WK*SP;
 const MARKS=[["✓","أنجز","m-ok"],["✗","لم ينجز","m-no"],["غ","غائب","m-abs"],["م","متأخر/مستأذن","m-late"],["عن بعد","عن بعد","m-rem"]];
 const MCLS=Object.fromEntries(MARKS.map(m=>[m[0],m[2]]));
-const DEF_TEACHER="ماجد أحمد الزهراني", DEF_PRINCIPAL="مطلق خاتم الحصيني";
+const DEF_TEACHER=(MZME&&MZME.r==="teacher")?(MZME.n||""):"ماجد أحمد الزهراني", DEF_PRINCIPAL=(MZME&&MZME.r==="teacher")?"":"مطلق خاتم الحصيني";
 function isFollow(){return store.mode==="follow";}
 function fArr(s){if(!Array.isArray(s.f)||s.f.length!==NSS){const a=Array(NSS).fill(null);(Array.isArray(s.f)?s.f:[]).forEach((v,i)=>{if(i<NSS)a[i]=v;});s.f=a;}return s.f;}
 function fDates(k){if(!Array.isArray(k.fd)||k.fd.length!==NSS){const a=Array(NSS).fill("");(Array.isArray(k.fd)?k.fd:[]).forEach((v,i)=>{if(i<NSS)a[i]=v||"";});k.fd=a;}return k.fd;}
