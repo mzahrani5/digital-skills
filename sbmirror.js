@@ -23,11 +23,11 @@ function cl(s){return nm(String(s||'').replace(/[٠-٩]/g,function(d){return '٠
 function rpc(fn,body,ms){
   var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||15000);
   return fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify(body)})
-   .then(function(r){clearTimeout(t);return r.ok?r.json():null}).catch(function(){clearTimeout(t);return null});
+   .then(function(r){clearTimeout(t);if(r.ok)return r.json();return r.text().then(function(x){try{console.warn('[sb] '+fn+' '+r.status+': '+x.slice(0,300))}catch(e){}return null})}).catch(function(e){clearTimeout(t);try{console.warn('[sb] '+fn+' failed: '+e)}catch(x){}return null});
 }
 window.sbSubmit=function(y){
   return rpc('submit_result2',{p_name:nm(y.name),p_class:cl(y.cls),p_lesson_code:y.lessonId,p_lesson_title:y.lesson,p_score:y.score,p_task:y.task,p_questions:y.quiz,p_sim_rating:y.reflect||null,p_answers:y.answers,p_report:y.report,p_due:y.late?'متأخر':'في الموعد',p_steps:y.steps||null},20000)
-   .then(function(r){return r&&typeof r==='object'&&r.status?r:null});
+   .then(function(r){if(r&&r.status&&r.status!=='saved'&&r.status!=='duplicate'){try{console.warn('[sb] submit_result2 status: '+r.status+' '+(r.message||''))}catch(e){}}return r&&typeof r==='object'&&r.status?r:null});
 };
 window.sbSent=function(n,c,l){return rpc('sent_check',{p_name:nm(n),p_class:cl(c),p_lesson:l},8000).then(function(r){return r&&typeof r==='object'?r:null})};
 window.sbRetry=function(q){
