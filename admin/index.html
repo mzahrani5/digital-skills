@@ -135,7 +135,8 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <button id="ncadd" class="sec">إضافة الفصل</button>
 <hr style="border:0;border-top:1px solid #e3eaf2;margin:14px 0">
 <label>اسم المعلم</label><input id="tn"><label>بريده الإلكتروني</label><input id="te" type="email" dir="ltr" inputmode="email">
-<p class="muted">يكفي الاسم والبريد: بعد دخوله تُنشأ مساحته (رابط طلابه وفصوله) من حسابه. اختر فصولًا هنا فقط إن أردت مشاركته في فصل من فصولك.</p><div id="tcl"></div>
+<label>الصف الذي يدرّسه</label><select id="tg"><option value="4">رابع</option><option value="5">خامس</option><option value="6">سادس</option></select>
+<p class="muted">يكفي الصف: بعد دخوله ينشئ المعلم فصوله وطلابه بنفسه ويحصل على رابط خاص لطلابه.</p><div id="tcl" hidden></div>
 <button id="tadd">دعوة المعلم</button><div id="tmsg" class="muted" style="margin-top:8px"></div>
 <div id="tlist" style="margin-top:14px"></div>
 </div>
@@ -293,7 +294,7 @@ async function loadTeachers(){
   const classes=(cl.data||[]).map(c=>c.name).filter(c=>c.indexOf('|')<0);
   $('tcl').innerHTML=classes.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(c)}" style="width:auto"> ${esc(c)}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا.</span>';
   const mine={};(tc.data||[]).forEach(x=>(mine[x.teacher_id]=mine[x.teacher_id]||[]).push(x.class_name));
-  const T=(pr.data||[]).map(p=>`<div style="border:1px solid #e3eaf2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${esc(p.full_name)}</b> <span class="muted">${p.active?'مفعّل':'موقوف'}</span><div>${classes.map(c=>`<span class="chip ${(mine[p.id]||[]).includes(c)?'g':''}" style="cursor:pointer;${(mine[p.id]||[]).includes(c)?'':'background:#eef3f8;color:#5d7188'}" data-t="${p.id}" data-c="${esc(c)}" data-on="${(mine[p.id]||[]).includes(c)?1:0}">${esc(c)}</span>`).join('')}</div><button class="sec" data-act="${p.id}" data-v="${p.active?0:1}" style="margin-top:6px">${p.active?'إيقاف الحساب':'تفعيل الحساب'}</button> <button class="sec" data-del="${p.id}" data-n="${esc(p.full_name)}" style="margin-top:6px;color:#b3261e">🗑️ حذف نهائي</button></div>`).join('');
+  const T=(pr.data||[]).map(p=>`<div style="border:1px solid #e3eaf2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${esc(p.full_name)}</b> <span class="muted">${p.active?'مفعّل':'موقوف'}</span><button class="sec" data-act="${p.id}" data-v="${p.active?0:1}" style="margin-top:6px">${p.active?'إيقاف الحساب':'تفعيل الحساب'}</button> <button class="sec" data-del="${p.id}" data-n="${esc(p.full_name)}" style="margin-top:6px;color:#b3261e">🗑️ حذف نهائي</button></div>`).join('');
   const I=(iv.data||[]).map(i=>`<div class="st">دعوة: ${esc(i.full_name)} — <span dir="ltr">${esc(i.email)}</span> — ${esc((i.classes||[]).join('، ')||'بلا فصول')} <a href="#" data-di="${esc(i.email)}">حذف</a></div>`).join('');
   $('tlist').innerHTML=(T?'<b>المعلمون</b>'+T:'')+(I?'<b style="display:block;margin-top:8px">دعوات لم تُستخدم بعد</b>'+I:'')||'<span class=muted>لا معلمين بعد.</span>'}
 $('tlist').onclick=async e=>{
@@ -311,7 +312,7 @@ $('tadd').onclick=async()=>{
   const name=$('tn').value.trim(),email=$('te').value.trim().toLowerCase();
   const cls=[...document.querySelectorAll('#tcl input:checked')].map(i=>i.value);
   if(!name||!email){$('tmsg').textContent='اكتب اسم المعلم وبريده.';return}
-  const inv={email,full_name:name,classes:cls};
+  const inv={email,full_name:name,classes:[],grade:Number($('tg').value)};
   const {error}=await sb.from('teacher_invites').upsert(inv);
   if(error){$('tmsg').textContent='تعذّرت الدعوة: '+error.message;return}
   $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
@@ -408,9 +409,9 @@ $('nyb').onclick=async()=>{
 async function myGrade(){
   $('mcCard').hidden=true;
   try{const uid=(await sb.auth.getSession()).data.session.user.id;
-    const {data,error}=await sb.from('profiles').select('slug,school,role').eq('id',uid).maybeSingle();
+    const {data,error}=await sb.from('profiles').select('slug,school,role,grade').eq('id',uid).maybeSingle();
     if(error||!data||data.role!=='teacher'||!data.slug)return;
-    $('mcCard').hidden=false;window.__slug=data.slug;$('astab').hidden=false;
+    $('mcCard').hidden=false;window.__slug=data.slug;if(data.grade)$('mcg').value=String(data.grade);$('astab').hidden=false;
     $('mlink').textContent='https://m-zahrani.com/?t='+data.slug;$('msch').value=data.school||'';$('mslug').value=data.slug;links()}catch(e){}}
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mlink').textContent);$('mcp').textContent='✓ نُسخ'}catch(x){$('mcp').textContent='انسخه يدويًا'}setTimeout(()=>$('mcp').textContent='نسخ',1500)};
 $('msv').onclick=async()=>{
