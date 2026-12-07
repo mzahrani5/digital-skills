@@ -71,11 +71,12 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 <button id="su" class="sec">معلم جديد؟ أنشئ حسابك (بعد أن يدعوك المدير)</button><div id="lerr" class="err"></div>
 </section>
 <section id="app" hidden>
-<div class="bar"><nav id="tabs"><button data-t="ov" class="on">🏠 نظرة عامة</button><button data-t="ans">📝 التسليمات</button><button data-t="mx">✅ كشف التسليم</button><button data-t="lk">🔗 روابط للطلاب</button><button data-t="as" id="astab" hidden>📌 المشاريع المطلوبة</button><button data-t="ch">🔁 المحاولات</button><button data-t="qz">🧪 الاختبارات</button><button data-t="people">👥 الطلاب والمعلمون</button></nav>
+<div class="bar"><nav id="tabs"><button data-t="ov" class="on">🏠 نظرة عامة</button><button data-t="ans">📝 التسليمات</button><button data-t="mx">✅ كشف التسليم</button><button data-t="lk">🔗 روابط للطلاب</button><button data-t="pr">🎞️ العروض</button><button data-t="as" id="astab" hidden>📌 المشاريع المطلوبة</button><button data-t="ch">🔁 المحاولات</button><button data-t="qz">🧪 الاختبارات</button><button data-t="people">👥 الطلاب والمعلمون</button></nav>
 <div class="clsw"><span>الفصل</span><select id="cls"></select></div></div>
 <div class="card" data-p="ov" id="ov"></div>
 <div class="card" data-p="lk" id="lkp"></div>
 <div class="card" data-p="as" id="asp"></div>
+<div class="card" data-p="pr" id="prp"></div>
 <div class="card" data-p="ch" id="chp"></div>
 <div class="card" data-p="qz" id="qzp"></div>
 <div class="card" id="impCard" data-p="people" hidden>
@@ -320,7 +321,7 @@ $('tadd').onclick=async()=>{
 function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('off',e.dataset.p!==t));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   try{sessionStorage.setItem('mz:admtab',t)}catch(e){}
-  if(t==='as')loadAssign();if(t==='ch')loadChances();if(t==='qz')loadQuizzes();window.scrollTo({top:0})}
+  if(t==='as')loadAssign();if(t==='pr')present();if(t==='ch')loadChances();if(t==='qz')loadQuizzes();window.scrollTo({top:0})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
 const isAdm=()=>!!me&&me.role==='admin';
 const nT=q=>isAdm()?q.not('class_name','like','%|%'):q;
@@ -471,6 +472,21 @@ $('tlist').addEventListener('click',async e=>{
   if(error){alert('تعذّر الحذف: '+error.message);return}
   await loadTeachers();
   alert(data&&data.auth_deleted===false?'حُذفت بيانات المعلم. تعذّر حذف حساب الدخول نفسه، احذفه من Supabase ثم Authentication ثم Users.':'تم حذف المعلم نهائيًا.')});
+
+const DECKS=[["g4-t1-u1-1", "الحاسب"], ["g4-t1-u1-2", "سطح المكتب"], ["g4-t1-u1-3", "إعدادات جهاز الحاسب"], ["g4-t1-u1-p", "تنظيم سطح المكتب"], ["g4-t1-u2-1", "لوحة المفاتيح"], ["g4-t1-u2-2", "تحرير النص"], ["g4-t1-u2-3", "تنسيق النص"], ["g4-t1-u2-4", "تنسيق الفقرة"], ["g4-t1-u2-p", "مقالي عن مدينتي"], ["g4-t1-u3-1", "الموقع الإلكتروني"], ["g4-t1-u3-2", "البحث في الإنترنت"], ["g4-t1-u3-3", "مصادر المعلومات"], ["g4-t1-u3-4", "السلامة على الإنترنت"], ["g4-t1-u3-p", "رحلة بحث آمنة"], ["g4-t1-u4-1", "أساسيات سكراتش"], ["g4-t1-u4-2", "استخدام اللبنات البرمجية"], ["g4-t1-u4-3", "التكرارات في سكراتش"], ["g4-t1-u4-4", "الرسم بواسطة سكراتش"], ["g4-t1-u4-p", "القطة في ملعب السلة"], ["g4-t2-u1-1", "الشرائح التقديمية"], ["g4-t2-u1-2", "إدراج الصور"], ["g4-t2-u1-3", "الانتقالات وتأثيرات الحركة"], ["g4-t2-u1-4", "إدراج مقاطع فيديو"], ["g4-t2-u1-p", "مكان إجازتي المفضل"], ["g4-t2-u2-1", "جدول البيانات"], ["g4-t2-u2-2", "إدخال البيانات والعمليات الحسابية"], ["g4-t2-u2-p", "سكان المدن"], ["g4-t2-u3-1", "إنشاء مقطع صوتي"], ["g4-t2-u3-2", "عرض الصور ومقاطع الفيديو"], ["g4-t2-u3-3", "إدخال التحسينات على الصورة"], ["g4-t2-u3-4", "تطبيق التأثيرات على الصور"], ["g4-t2-u3-p", "صور المنتخب"], ["g4-t2-u4-1", "مقدمة في علم الروبوت"], ["g4-t2-u4-2", "انعطاف الروبوت"], ["g4-t2-u4-p", "روبوت يرسم مربعًا"], ["g4-t2-u4-x", "الذكاء الاصطناعي"], ["g5-t1-u1-1", "أجهزة الحاسب"], ["g5-t1-u1-2", "أجزاء الحاسب"], ["g5-t1-u1-3", "الملفات والمجلدات"], ["g5-t1-u1-p", "أجهزة التخزين عبر الزمن"], ["g5-t1-u2-1", "الصور والرسومات"], ["g5-t1-u2-2", "التنسيق المتقدم"], ["g5-t1-u2-3", "إدراج الرسومات التوضيحية"], ["g5-t1-u2-4", "التدقيق والطباعة"], ["g5-t1-u2-p", "دليل سياحي عن المملكة"], ["g5-t1-u3-1", "استخدام أجهزة الالتقاط وتحرير مقاطع الصوت"], ["g5-t1-u3-2", "البحث عن الوسائط المتعددة وإنشاء وتحرير مقاطع الفيديو"], ["g5-t1-u3-p", "فيديو تعريفي"], ["g5-t1-u4-1", "كيفية تصميم برنامج"], ["g5-t1-u4-2", "الكائنات في سكراتش"], ["g5-t1-u4-3", "المعاملات الشرطية"], ["g5-t1-u4-4", "الحركة في سكراتش"], ["g5-t1-u4-5", "رسائل البث"], ["g5-t1-u4-6", "الاستشعار"], ["g5-t1-u4-p", "القطة والفأر"], ["g5-t2-u1-1", "الإنترنت والشبكة العنكبوتية"], ["g5-t2-u1-2", "الإنترنت وأدوات التواصل"], ["g5-t2-u1-3", "مشاركة الملفات"], ["g5-t2-u1-p", "مشروع الفريق"], ["g5-t2-u2-1", "الصفوف والأعمدة"], ["g5-t2-u2-2", "العمليات الحسابية"], ["g5-t2-u2-p", "التعداد السكاني"], ["g5-t2-u3-1", "وسائل التواصل الاجتماعي"], ["g5-t2-u3-2", "التدوين"], ["g5-t2-u3-3", "الملكية الفكرية"], ["g5-t2-u3-p", "مدوّنتي العلمية"], ["g5-t2-u4-1", "الروبوتات في حياتنا اليومية"], ["g5-t2-u4-2", "استخدام التكرارات"], ["g5-t2-u4-3", "رسم مكعب"], ["g5-t2-u4-p", "روبوت يرسم منزلًا"], ["g5-t2-u4-x", "الذكاء الاصطناعي في الواقع العملي"], ["g6-t1-u1-1", "مقدمة إلى النمذجة ثلاثية الأبعاد"], ["g6-t1-u1-2", "معالجة الأشكال ثلاثية الأبعاد"], ["g6-t1-u1-p", "نموذج مركز المملكة"], ["g6-t1-u2-1", "تنفيذ العمليات الحسابية"], ["g6-t1-u2-2", "المخططات البيانية"], ["g6-t1-u2-p", "الرياضة المفضلة"], ["g6-t1-u3-1", "مقدمة في قواعد البيانات"], ["g6-t1-u3-2", "إنشاء قاعدة بيانات"], ["g6-t1-u3-3", "الفرز والتصفية"], ["g6-t1-u3-p", "قاعدة بيانات الفصل"], ["g6-t1-u4-1", "التكرار في سكراتش"], ["g6-t1-u4-2", "برمجة العمليات الحسابية"], ["g6-t1-u4-3", "اتخاذ القرارات"], ["g6-t1-u4-4", "الإحداثيات في سكراتش"], ["g6-t1-u4-5", "القرارات المركبة في سكراتش"], ["g6-t1-u4-6", "الألعاب في سكراتش"], ["g6-t1-u4-p", "الغوص وصيد الأسماك"], ["g6-t2-u1-1", "إنشاء الجداول وتنسيقها"], ["g6-t2-u1-2", "تحرير الجداول"], ["g6-t2-u1-3", "التنسيق المتقدم"], ["g6-t2-u1-p", "خطة مشروع"], ["g6-t2-u2-1", "تصميم صفحة إلكترونية"], ["g6-t2-u2-2", "إضافة الصفحات"], ["g6-t2-u2-3", "نشر الموقع الإلكتروني"], ["g6-t2-u2-p", "موقع مدينتي"], ["g6-t2-u3-1", "تخطيط وتصميم ألعاب الحاسب"], ["g6-t2-u3-2", "برمجة ألعاب جهاز الحاسب"], ["g6-t2-u3-p", "لعبة المؤقت"], ["g6-t2-u4-1", "مستشعرات الروبوت"], ["g6-t2-u4-2", "اتخاذ القرارات"], ["g6-t2-u4-3", "إنشاء الخرائط"], ["g6-t2-u4-p", "روبوت الإنقاذ"], ["g6-t2-u4-x", "الذكاء الاصطناعي في الواقع العملي"]];
+let prG=4;
+function present(){
+  const q=($('prq')&&$('prq').value||'').trim();
+  const list=DECKS.filter(d=>d[0].startsWith('g'+prG+'-')&&(!q||d[1].includes(q)));
+  const kind=i=>/-p$/.test(i)?'مشروع':/-x$/.test(i)?'إثرائي':'درس';
+  const grp={};list.forEach(d=>{const m=/^g\d-t(\d)-u(\d)/.exec(d[0]);const k=m?'الفصل '+AR(m[1])+' · الوحدة '+AR(m[2]):'أخرى';(grp[k]=grp[k]||[]).push(d)});
+  $('prp').innerHTML=`<h2>العروض التقديمية</h2><p class="muted">عرض لكل درس جاهز للشاشة، وفيه عجلة الطلاب. يُفتح في صفحة جديدة، وتعرضه من حاسوبك.</p>
+  <div id="prg" style="display:flex;gap:8px;margin:8px 0">${[4,5,6].map(g=>`<button class="${g===prG?'':'sec'}" data-g="${g}" style="margin:0;padding:8px 18px">${{4:'الرابع',5:'الخامس',6:'السادس'}[g]}</button>`).join('')}</div>
+  <input id="prq" placeholder="ابحث باسم الدرس" value="${esc(q)}" style="margin:6px 0 12px">
+  ${Object.keys(grp).map(k=>`<div class="bx" style="margin-bottom:10px"><h3>${esc(k)}</h3>${grp[k].map(d=>`<div class="rec"><span>${esc(d[1])} <span class="pill ${kind(d[0])==='درس'?'':'o'}">${kind(d[0])}</span></span><a href="/decks/${d[0]}.html" target="_blank" rel="noopener"><button style="margin:0;padding:6px 14px">فتح العرض</button></a></div>`).join('')}</div>`).join('')||'<span class=muted>لا نتائج.</span>'}`;
+  const qi=$('prq');if(q){qi.focus();qi.setSelectionRange(q.length,q.length)}
+  $('prq').oninput=present;
+  $('prg').onclick=e=>{const b=e.target.closest('[data-g]');if(b){prG=Number(b.dataset.g);present()}}}
 
 boot();
 </script></body></html>
