@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="author" content="Majed Alzahrani"><meta name="copyright" content="© 2026 Majed Alzahrani">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة المعلم · المهارات الرقمية</title>
@@ -268,7 +268,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
  .bar.open #mbtn{flex:0 0 calc(25% - 5px)}
 }
 </style>
-</head><body>
+<style>.hero .hh{display:flex;align-items:center;gap:18px;margin-bottom:6px}.hero .hhx{min-width:0}.hero .hhx .kick{margin-bottom:6px}.hero .hhx h2{margin:0}
+.hero .hlogo{flex:none;height:96px;width:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+@media(max-width:560px){.hero .hh{gap:12px}.hero .hlogo{height:66px}}</style><style>.cr{text-align:center;color:#6b7f95;font-size:13px;font-weight:700;padding:22px 16px 28px;line-height:1.8}.cr small{font-weight:500;font-size:12px;color:#8a9bb0}@media(max-width:899px){.cr{padding-bottom:120px}}</style></head><body>
 <header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
 <section id="login" hidden>
@@ -361,6 +363,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </main>
 <div id="dm"><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>
 const SB_URL='https://vmexqibomkusfghgavmz.supabase.co',SB_KEY='sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs';
 const $=id=>document.getElementById(id);
@@ -618,7 +621,7 @@ function overview(){
   const ts=[[ncl>0,'أنشئ فصلك الأول'],[studs.length>0,'أضف أسماء طلابك'],[rows.length>0,'أعطِ طلابك الرابط الخاص بهم، وستظهر تسليماتهم هنا']];
   const todo=!isAdm()&&ts.some(x=>!x[0])?`<div class="todo"><h3>ابدأ من هنا</h3><p>ثلاث خطوات وتصبح منصتك جاهزة لطلابك.</p>${ts.map((x,i)=>`<div class="st2 ${x[0]?'dn':''}"><i>✓</i><span>${x[1]}</span>${!x[0]&&(i===0||i===1||i===2)?'<button data-t="people">'+(i===2?'انسخ الرابط':'افتح')+'</button>':''}</div>`).join('')}</div>`:'';
   const nt=(window.__nw||window.__pend)?`<div class="todo" style="border-inline-start-color:#17806f"><h3>جديد لك</h3>${window.__nw?`<div class="st2"><span>${AR(window.__nw)} تسليم جديد منذ آخر زيارة</span><button data-t="ans">اعرضها</button></div>`:''}${window.__pend?`<div class="st2"><span>${AR(window.__pend)} طلب فرصة أخرى ينتظر قرارك</span><button data-t="ch">راجعها</button></div>`:''}</div>`:'';
-  $('ov').innerHTML=`${todo}${nt}<div class="hero"><div class="sq"><i></i><i></i><i></i><i></i></div><span class="kick">لوحة المعلم · المهارات الرقمية</span><h2>مرحبًا <em>${esc((me&&me.full_name)||'')}</em></h2><p>${esc(cn)}</p><div class="hk"><div><b>${AR(rows.length)}</b><span>تسليم</span></div><div><b>${AR(stN)}</b><span>طالب</span></div><div><b>${AR(who.size)}</b><span>سلّموا مرة على الأقل</span><small>${none?'لم يسلّم أي درس: '+AR(none):''}</small></div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b><span>متوسط الدرجات</span></div></div></div>
+  $('ov').innerHTML=`${todo}${nt}<div class="hero"><div class="hh"><img class="hlogo" src="/admin/logo-light.png" alt="" height="84"><div class="hhx"><span class="kick">لوحة المعلم · المهارات الرقمية</span><h2>مرحبًا <em>${esc((me&&me.full_name)||'')}</em></h2><p>${esc(cn)}</p></div></div><div class="hk"><div><b>${AR(rows.length)}</b><span>تسليم</span></div><div><b>${AR(stN)}</b><span>طالب</span></div><div><b>${AR(who.size)}</b><span>سلّموا مرة على الأقل</span><small>${none?'لم يسلّم أي درس: '+AR(none):''}</small></div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b><span>متوسط الدرجات</span></div></div></div>
   <div class="gr"><div class="bx"><h3>عدد الطلاب المسلِّمين لكل درس</h3>${bars(per)}</div>
   <div class="bx"><h3>أقل الدروس متوسطًا للدرجات</h3>${bars(av.map(a=>({l:a.l,v:a.v,t:AR(a.v.toFixed(1))})),true)}</div>
   ${clItems.length>1?`<div class="bx"><h3>نسبة من سلّم في كل فصل</h3>${bars(clItems)}</div>`:''}
@@ -825,7 +828,7 @@ async function schoolName(){
   return 'مدرسة سلمة بن الأكوع الابتدائية'}
 function bestRows(list){const m={};list.forEach(x=>{const k=x.student_name+'|'+x.lesson_code;const v=x.score==null?-1:Number(x.score);if(!m[k]||v>m[k]._v)m[k]=Object.assign({_v:v},x)});return Object.values(m)}
 function printPage(title,body){
-  const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Tajawal,Arial,sans-serif;margin:24px;color:#10263d}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:16px 0 6px}.m{color:#60758c;font-size:14px;margin-bottom:14px}table{width:100%%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #cfd9e5;padding:6px 8px;text-align:right}th{background:#f0f5fa}.k{display:flex;gap:10px;margin:10px 0}.k div{flex:1;border:1px solid #cfd9e5;border-radius:10px;padding:8px;text-align:center}.k b{display:block;font-size:22px;color:#0f6b5c}@media print{.np{display:none}}</style><body><button class="np" onclick="print()" style="padding:8px 18px;margin-bottom:12px">طباعة / حفظ PDF</button>${body}</body></html>`;
+  const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="author" content="Majed Alzahrani"><meta name="copyright" content="© 2026 Majed Alzahrani"><title>${esc(title)}</title><style>body{font-family:Tajawal,Arial,sans-serif;margin:24px;color:#10263d}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:16px 0 6px}.m{color:#60758c;font-size:14px;margin-bottom:14px}table{width:100%%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #cfd9e5;padding:6px 8px;text-align:right}th{background:#f0f5fa}.k{display:flex;gap:10px;margin:10px 0}.k div{flex:1;border:1px solid #cfd9e5;border-radius:10px;padding:8px;text-align:center}.k b{display:block;font-size:22px;color:#0f6b5c}@media print{.np{display:none}}</style><body><button class="np" onclick="print()" style="padding:8px 18px;margin-bottom:12px">طباعة / حفظ PDF</button>${body}</body></html>`;
   const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const w=window.open(u,'_blank');if(!w)location.href=u}
 async function reportPane(){
   const cs=[...$('cls').options].filter(o=>o.value!=='*');
