@@ -489,6 +489,7 @@ async function boot(){
   if(!error&&!p){const cr=await sb.rpc('claim_invite');if(cr&&cr.data===true){const r2=await sb.from('profiles').select('full_name,role,active,grade,grades,school').eq('id',session.user.id).maybeSingle();p=r2.data;error=r2.error}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;window.__grades=(p.role==='admin'||(!p.grades&&!p.grade))?[4,5,6]:(p.grades&&p.grades.length?p.grades:[p.grade]).map(Number);prG=window.__grades[0];{const sg=$('mcg');if(sg)[...sg.options].forEach(o=>{o.hidden=o.disabled=!window.__grades.includes(Number(o.value))});if(sg&&!window.__grades.includes(Number(sg.value)))sg.value=String(window.__grades[0])}
+  if(p.role==='teacher'){document.querySelectorAll('#hd .hl').forEach(x=>x.hidden=true);const bl=document.querySelector('#hd .brand');if(bl)bl.href='#'}
   $('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');{const pb=document.querySelector('#tabs button[data-t="people"]');if(pb)pb.querySelector('span').textContent=p.role==='admin'?'المعلمون والنسخ':'فصولي وطلابي'}
   $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
   window.__mine=null;if(p.role!=='admin'){const {data:tc}=await sb.from('teacher_classes').select('class_name').eq('teacher_id',session.user.id);window.__mine=new Set((tc||[]).map(x=>x.class_name))}
@@ -833,7 +834,7 @@ async function myGrade(){
   try{const uid=(await sb.auth.getSession()).data.session.user.id;
     const {data,error}=await sb.from('profiles').select('slug,school,role,grade').eq('id',uid).maybeSingle();
     if(error||!data||data.role!=='teacher'||!data.slug)return;
-    $('mcCard').hidden=false;window.__slug=data.slug;if(data.grade)$('mcg').value=String(data.grade);$('astab').hidden=false;
+    $('mcCard').hidden=false;window.__slug=data.slug;{const u='/projects/?t='+data.slug;document.querySelectorAll('#hd .hl,#hd .brand').forEach(x=>{x.href=u;x.hidden=false})}if(data.grade)$('mcg').value=String(data.grade);$('astab').hidden=false;
     $('mlink').textContent='https://m-zahrani.com/projects/?t='+data.slug;$('msch').value=data.school||'';$('mslug').value=data.slug;links()}catch(e){}}
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mlink').textContent);$('mcp').textContent='✓ نُسخ'}catch(x){$('mcp').textContent='انسخه يدويًا'}setTimeout(()=>$('mcp').textContent='نسخ',1500)};
 $('msv').onclick=async()=>{
