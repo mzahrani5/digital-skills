@@ -176,6 +176,9 @@ tr.r:hover{background:#f1f7fb}
 .rec{border-bottom:1px solid #e8eef4}
 .mx th:first-child{background:#f0f5fa}.d{background:#e1f4e8;color:#0e6a3c}.n{background:#fbe4e4;color:#b02f2f}
 #dp{border-radius:18px}
+#tlist button{width:auto;display:inline-block;margin:6px 0 0 8px;padding:6px 14px;min-height:36px;font-size:14px}
+#tlist>b{display:block;margin:4px 0 8px;font-family:var(--fd);font-size:18px}
+.clist .rec{align-items:center}
 #ov.card{background:none;border:0;padding:0}
 #tcCard .rec,#tlist .rec{align-items:center}
 @media(prefers-reduced-motion:reduce){.hero .sq i{animation:none}}
@@ -242,7 +245,6 @@ tr.r:hover{background:#f1f7fb}
 <button id="mcb">إضافة الفصل</button><div id="mcm" class="muted" style="margin-top:8px"></div>
 <h3 style="margin:16px 0 4px">فصولي</h3><div id="mclist" class="clist"></div>
 </div>
-</div>
 <div class="card" id="bkCard" data-p="people" hidden>
 <h2>نسخة احتياطية كاملة</h2>
 <p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
@@ -261,7 +263,8 @@ tr.r:hover{background:#f1f7fb}
 <div class="row"><div><label>فصل جديد</label><input id="ncn" placeholder="مثل: خامس 1"></div><div><label>الصف</label><select id="ncg"><option>4</option><option>5</option><option>6</option></select></div></div>
 <button id="ncadd" class="sec">إضافة الفصل</button>
 <h3 style="margin:14px 0 4px">الفصول الحالية</h3><div id="clist" class="clist"></div>
-<hr style="border:0;border-top:1px solid #e3eaf2;margin:14px 0">
+<hr style="border:0;border-top:2px solid #e3eaf2;margin:22px 0 14px">
+<h3 style="margin:0 0 4px">دعوة معلم جديد</h3>
 <label>اسم المعلم</label><input id="tn"><label>بريده الإلكتروني</label><input id="te" type="email" dir="ltr" inputmode="email">
 <label>الصف الذي يدرّسه</label><select id="tg"><option value="4">رابع</option><option value="5">خامس</option><option value="6">سادس</option></select>
 <p class="muted">يكفي الصف: بعد دخوله ينشئ المعلم فصوله وطلابه بنفسه ويحصل على رابط خاص لطلابه.</p><div id="tcl" hidden></div>
