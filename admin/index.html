@@ -283,7 +283,24 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 @keyframes sw{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
 @media(max-width:560px){.hero .hlogo{height:62px;inset-inline-end:14px;top:14px}.hero .hhx .kick{max-width:calc(100% - 76px)}}
 @media(prefers-reduced-motion:reduce){.hlogo *{animation:none!important}}
-</style><style>.cr{text-align:center;color:#6b7f95;font-size:13px;font-weight:700;padding:22px 16px 28px;line-height:1.8}.cr small{font-weight:500;font-size:12px;color:#8a9bb0}@media(max-width:899px){.cr{padding-bottom:120px}}</style><style>#dx{position:fixed;top:12px;inset-inline-start:12px;z-index:310;width:auto;margin:0;padding:10px 18px;border-radius:99px;background:#fff;color:#b3261e;border:1.5px solid #e5a5a5;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25)}#dm:not(.on) #dx{display:none}#dp{margin-top:56px!important;margin-bottom:24px!important}@media print{#dx{display:none}}</style></head><body>
+</style><style>.cr{text-align:center;color:#6b7f95;font-size:13px;font-weight:700;padding:22px 16px 28px;line-height:1.8}.cr small{font-weight:500;font-size:12px;color:#8a9bb0}@media(max-width:899px){.cr{padding-bottom:120px}}</style><style>#dx{position:fixed;top:12px;inset-inline-start:12px;z-index:310;width:auto;margin:0;padding:10px 18px;border-radius:99px;background:#fff;color:#b3261e;border:1.5px solid #e5a5a5;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25)}#dm:not(.on) #dx{display:none}#dp{margin-top:56px!important;margin-bottom:24px!important}@media print{#dx{display:none}}</style><style>
+#dp .dh{display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(150deg,#0e2a47,#16324f 55%,#14595a);color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:12px}
+#dp .dh h3{color:#fff;font-size:22px;margin:0 0 2px}#dp .dh .dl{color:#ffc94a;font-weight:700;margin-top:2px}#dp .dh .dm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;color:#b9cde0;font-size:13px}
+#dp .chip{border-radius:99px;padding:2px 12px;font-weight:800;font-size:13px}#dp .chip.ontime{background:#d9f5e8;color:#0b6b43}#dp .chip.late{background:#fde2d9;color:#a8381b}
+#dp .ring{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-content:center;text-align:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.18) 0);position:relative}
+#dp .ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#12304c}#dp .ring b,#dp .ring small{position:relative;line-height:1.1}#dp .ring b{font-size:28px}#dp .ring small{font-size:11px;color:#b9cde0}
+#dp .dc{background:#f4f7fb;border-radius:16px;padding:14px 16px;margin-top:10px;border:1px solid #e3eaf2}
+#dp .dc h4,#dp .dc summary{margin:0 0 8px;font-size:16px;font-weight:800;color:#16324f;display:flex;align-items:center;gap:8px;cursor:default}#dp .dc summary{cursor:pointer;margin:0}
+#dp .dc h4 i,#dp .dc summary i{font-style:normal;width:30px;height:30px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(22,50,79,.12)}
+#dp .dc .pre{background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px}
+#dp .ds{list-style:none;margin:0;padding:0;display:grid;gap:6px}#dp .ds li{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:12px;padding:8px 10px}
+#dp .ds li i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}#dp .ds li.ok i{background:#12a06e}#dp .ds li.no i{background:#d6453d}
+#dp .dq{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;background:#fff;border-radius:12px;padding:9px 12px;margin-top:6px;border-inline-start:5px solid #c8d4e2}
+#dp .dq.ok{border-color:#12a06e}#dp .dq.no{border-color:#d6453d}#dp .dq p{margin:0;line-height:1.7}#dp .dq em{font-style:normal;font-weight:800;font-size:13px;flex:none;border-radius:99px;padding:2px 10px;background:#eef2f7}
+#dp .dq.ok em{background:#d9f5e8;color:#0b6b43}#dp .dq.no em{background:#fde2d9;color:#a8381b}
+#dp .dfoot{position:sticky;bottom:0;background:linear-gradient(transparent,#fff 28%);padding-top:18px;margin-top:6px}
+#dp .dfoot .gh{background:#e8eef5;color:#12263f}
+</style><style>#dp .dq p,#dp .ds li span{color:#16324f}#dp .dfoot button{flex:1 1 140px;white-space:nowrap}</style></head><body>
 <header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
 <section id="login" hidden>
@@ -498,13 +515,22 @@ async function openStudent(name,cls){
 async function openDetail(id,back,bcls){
   const {data:r,error}=await sb.from('submissions').select('*').eq('id',id).maybeSingle();
   if(error||!r){alert('تعذّر فتح التفاصيل');return}
-  const steps=(r.steps||[]).map(s=>`<div class="st ${s.ok?'ok':'no'}">${s.ok?'✓':'✗'} ${esc(s.t)}</div>`).join('');
-  const sec=(h,b)=>b?`<div class="sec"><b>${h}</b><div class="pre">${esc(b)}</div></div>`:'';
-  $('dp').innerHTML=`<h3>${esc(r.student_name)}</h3><div class="muted">${esc(dn(r.class_name))} · ${esc(short(r))}</div>
-  <div class="badge">الدرجة ${r.score==null?'—':AR(r.score)} من ${AR(10)}</div> <span class="muted">${esc(r.due_status||'')} · ${r.completed_at?AR(new Date(r.completed_at).toLocaleString('en-GB')):''}</span>
-  ${sec('المهمة العملية',r.task)}${steps?`<div class="sec"><b>خطوات المهمة</b>${steps}</div>`:''}
-  ${sec('الأسئلة',r.questions)}${sec('إجابات الأسئلة',r.answers)}${sec('تقييم الطالب للمحاكي',r.sim_rating)}${sec('التقرير الكامل',r.report)}
-  <div class="row noprint"><button onclick="window.print()">طباعة / PDF</button><button class="sec" style="margin-top:12px" onclick="grantChance(${r.id},this)">🔁 منح فرصة أخرى</button>${back?`<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="openStudent(this.dataset.n,this.dataset.c)" data-n="${esc(back)}" data-c="${esc(bcls||'')}">رجوع لملف الطالب</button>`:''}<button style="background:#e8eef5;color:#12263f;margin-top:12px" onclick="document.getElementById('dm').classList.remove('on')">إغلاق</button></div>`;
+  const sc=r.score==null?null:Number(r.score),col=sc==null?'#7a8da3':sc>=8?'#12a06e':sc>=5?'#e8a317':'#d6453d';
+  const steps=(r.steps||[]).map((x,k)=>`<li class="${x.ok?'ok':'no'}"><i>${x.ok?'✓':'✗'}</i><span>${esc(x.t)}</span></li>`).join('');
+  const qs=[];String(r.questions||'').split('\n').forEach(l=>{if(/^\s*س\s*\d+/.test(l)||!qs.length)qs.push(l);else qs[qs.length-1]+=' '+l});
+  const qh=qs.filter(x=>x.trim()).map(x=>{const ok=/✓|صحيحة/.test(x)&&!/✗|خاطئة|غير صحيحة/.test(x);const no=/✗|خاطئة|غير صحيحة/.test(x);
+    const t=x.replace(/✓\s*صحيحة|✗\s*خاطئة|✓|✗/g,'').trim();
+    return `<div class="dq ${ok?'ok':no?'no':''}"><p>${esc(t)}</p>${ok||no?`<em>${ok?'✓ صحيحة':'✗ خاطئة'}</em>`:''}</div>`}).join('');
+  const card=(ic,h,b)=>b?`<section class="dc"><h4><i>${ic}</i>${h}</h4>${b}</section>`:'';
+  const pre=t=>t?`<div class="pre">${esc(t)}</div>`:'';
+  const late=/متأخر/.test(r.due_status||'');
+  $('dp').innerHTML=`<div class="dh"><div class="dht"><h3>${esc(r.student_name)}</h3><div>${esc(dn(r.class_name))}</div><div class="dl">${esc(short(r))}</div>
+    <div class="dm">${r.due_status?`<span class="chip ${late?'late':'ontime'}">${esc(r.due_status)}</span>`:''}<span>${r.completed_at?AR(new Date(r.completed_at).toLocaleString('en-GB')):''}</span></div></div>
+    <div class="ring" style="--c:${col};--p:${sc==null?0:Math.min(100,sc*10)}"><b>${sc==null?'—':AR(sc)}</b><small>من ${AR(10)}</small></div></div>
+  ${card('🛠️','المهمة العملية',pre(r.task))}${card('✅','خطوات المهمة',steps?`<ul class="ds">${steps}</ul>`:'')}
+  ${card('❓','الأسئلة',qh)}${card('✍️','إجابات الأسئلة',pre(r.answers))}${card('⭐','تقييم الطالب للمحاكي',pre(r.sim_rating))}
+  ${r.report?`<details class="dc"><summary><i>📄</i>التقرير الكامل</summary>${pre(r.report)}</details>`:''}
+  <div class="row noprint dfoot"><button onclick="window.print()">🖨️ طباعة / PDF</button><button class="sec" onclick="grantChance(${r.id},this)">🔁 منح فرصة أخرى</button>${back?`<button class="gh" onclick="openStudent(this.dataset.n,this.dataset.c)" data-n="${esc(back)}" data-c="${esc(bcls||'')}">رجوع لملف الطالب</button>`:''}</div>`;
   $('dm').classList.add('on')}
 
 $('su').onclick=async()=>{
