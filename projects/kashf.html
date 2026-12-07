@@ -314,7 +314,7 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
         <span>المملكة العربية السعودية</span>
         <span>وزارة التعليم</span>
         <span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span>
-        <span>مدرسة سلمة بن الأكوع الابتدائية</span>
+        <span id="schTop">مدرسة سلمة بن الأكوع الابتدائية</span>
       </div>
       <button class="logo" id="logoBtn" type="button" aria-label="رفع شعار وزارة التعليم">
         <span id="logoInner">اضغط لرفع<br>شعار وزارة التعليم</span>
@@ -1239,7 +1239,7 @@ function fileBase(list){
 }
 const safeName=s=>s.replace(/[\\/:*?"<>|]/g,"-");
 async function liteXlsx(list){
-  const org=["المملكة العربية السعودية","وزارة التعليم","الإدارة العامة للتعليم بمنطقة مكة المكرمة","مدرسة سلمة بن الأكوع الابتدائية"];
+  const org=["المملكة العربية السعودية","وزارة التعليم","الإدارة العامة للتعليم بمنطقة مكة المكرمة",SCH];
   const used=new Set();
   const sheets=list.map((k,ki)=>{
     let sn=(k.cls||"").replace(/[\[\]:*?\/\\]/g,"-").trim().slice(0,28)||("فصل "+(ki+1));
@@ -1306,7 +1306,7 @@ function allPages(list,wrap){
 }
 function pageHTML(list,start,pi,pc,last,k){
   const m={year:store.year,term:store.term,cls:k.cls,subject:k.subject}, dots="....................";
-  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>مدرسة سلمة بن الأكوع الابتدائية</span></div>
+  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>${SCH}</span></div>
   <div class="pl">${state.logo?`<img src="${state.logo}" alt="">`:""}</div>
   <div class="pm"><div><b>العام الدراسي:</b> ${esc(m.year)||dots}</div><div><b>الفصل الدراسي:</b> ${esc(m.term)||dots}</div><div><b>الفصل:</b> ${esc(m.cls)||dots}</div><div><b>اسم المادة:</b> ${esc(m.subject)||dots}</div></div></div>`;
   const SUM=isSummary();
@@ -1387,14 +1387,14 @@ function coverHTML(list){
   const total=list.reduce((t,k)=>t+k.students.length,0);
   const o=recordOpts(); const kinds=[o.grades?"الدرجات":"",o.follow?"المتابعة":""].filter(Boolean);
   const title="سجل "+(kinds.length?kinds.join(" و"):"الطلاب");
-  const rows=[["اسم المدرسة","مدرسة سلمة بن الأكوع الابتدائية"],["المادة",subs.join("، ")||dots],["الفصول / الشعب",list.map((k,i)=>clsLabel(k,store.classes.indexOf(k))).join("، ")||dots],
+  const rows=[["اسم المدرسة",SCH],["المادة",subs.join("، ")||dots],["الفصول / الشعب",list.map((k,i)=>clsLabel(k,store.classes.indexOf(k))).join("، ")||dots],
     ["عدد الطلاب",total?String(total):dots],["معلم المادة",store.teacher||dots],["مدير المدرسة",store.principal||dots]];
   return `<div class="pg cover"><div class="cv-frame">
-  <div class="cv-head"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>مدرسة سلمة بن الأكوع الابتدائية</span></div>
+  <div class="cv-head"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>${SCH}</span></div>
   <div class="pl">${state.logo?`<img src="${state.logo}" alt="">`:""}</div>
   <div class="pm"><b>العام الدراسي</b>${esc(store.year)||"............"}<b>الفصل الدراسي</b>${esc(store.term)||"............"}</div></div>
   <div class="cv-mid">
-    <div class="cv-kicker">مدرسة سلمة بن الأكوع الابتدائية</div>
+    <div class="cv-kicker">${SCH}</div>
     <h1 class="cv-title">${esc(title)}</h1>
     <div class="cv-rule"></div>
     ${subs.length?`<div class="cv-subj">مادة ${esc(subs.join(" و"))}</div>`:""}
@@ -1745,6 +1745,8 @@ $("viewBtn").addEventListener("click",()=>{store.view=isSummary()?"detail":"summ
 const WK=17, SP=2, NSS=WK*SP;
 const MARKS=[["✓","أنجز","m-ok"],["✗","لم ينجز","m-no"],["غ","غائب","m-abs"],["م","متأخر/مستأذن","m-late"],["عن بعد","عن بعد","m-rem"]];
 const MCLS=Object.fromEntries(MARKS.map(m=>[m[0],m[2]]));
+const SCH=(MZME&&MZME.r==="teacher")?(MZME.s||""):"مدرسة سلمة بن الأكوع الابتدائية";
+{const e=document.getElementById("schTop");if(e)e.textContent=SCH}
 const DEF_TEACHER=(MZME&&MZME.r==="teacher")?(MZME.n||""):"ماجد أحمد الزهراني", DEF_PRINCIPAL=(MZME&&MZME.r==="teacher")?"":"مطلق خاتم الحصيني";
 function isFollow(){return store.mode==="follow";}
 function fArr(s){if(!Array.isArray(s.f)||s.f.length!==NSS){const a=Array(NSS).fill(null);(Array.isArray(s.f)?s.f:[]).forEach((v,i)=>{if(i<NSS)a[i]=v;});s.f=a;}return s.f;}
@@ -1887,7 +1889,7 @@ function followPages(list,wrap){
 }
 function followPageHTML(list,start,pi,pc,last,k){
   const dots="....................", fd=fDates(k);
-  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>مدرسة سلمة بن الأكوع الابتدائية</span></div>
+  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>${SCH}</span></div>
   <div class="pl">${state.logo?`<img src="${state.logo}" alt="">`:""}</div>
   <div class="pm"><div><b>العام الدراسي:</b> ${esc(store.year)||dots}</div><div><b>الفصل الدراسي:</b> ${esc(store.term)||dots}</div><div><b>الفصل:</b> ${esc(k.cls)||dots}</div><div><b>اسم المادة:</b> ${esc(k.subject)||dots}</div></div></div>`;
   let cols='<colgroup><col style="width:2.4%"><col style="width:15.5%">'+Array(NSS).fill('<col style="width:2.2%">').join("")+'<col style="width:7.3%"></colgroup>';
@@ -1913,7 +1915,7 @@ function followXlsx(list){
     while(used.has(sn)) sn=sn.slice(0,26)+"_"+(ki+1); used.add(sn);
     const dots="........";
     return {name:sn,weeks:WK,per:SP,
-      title:"مدرسة سلمة بن الأكوع الابتدائية  |  كشف المتابعة الأسبوعية (حضور • واجب • مشاركة)",
+      title:SCH+"  |  كشف المتابعة الأسبوعية (حضور • واجب • مشاركة)",
       info:`المادة: ${k.subject||dots}   •   الفصل/الشعبة: ${k.cls||dots}   •   العام الدراسي: ${store.year||dots}   •   الفصل الدراسي: ${store.term||dots}`,
       staff:`معلم المادة: ${store.teacher||dots}   •   مدير المدرسة: ${store.principal||dots}`,
       legend:"الرموز (قائمة منسدلة): ✓ أنجز  •  ✗ لم ينجز  •  غ غائب  •  م متأخر/مستأذن  •  عن بعد   |   لكل أسبوع حصتان (حصة ١ ، حصة ٢)",
