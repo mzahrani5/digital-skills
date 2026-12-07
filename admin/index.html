@@ -716,7 +716,21 @@ async function loadAssign(){
   <button id="asb">إرسال للطلاب</button><div id="asm" class="muted" style="margin:8px 0"></div>
   <h3 style="margin:14px 0 4px">المرسلة</h3>${error?`<span class=err>${esc(error.message)}</span>`:(L||[]).map(x=>`<div class="rec"><span><b>${esc(x.text)}</b><br><span class="muted">${esc((x.classes||[]).join('، '))}${x.until?' · حتى '+esc(x.until):''}</span></span><button class="sec" style="margin:0;padding:6px 12px" data-adel="${x.id}">حذف</button></div>`).join('')||'<span class=muted>لا مشاريع مرسلة.</span>'}`;
   $('asl').onchange=()=>{};
+  const {data:CL}=await sb.from('closed_lessons').select('code');
+  const lt=c=>{const x=ALL_LES.find(y=>(y[0]===4?y[1].replace(/^g4-/,''):y[1])===c);return x?x[2]:c};
+  const cd=document.createElement('div');cd.id='clz';
+  cd.innerHTML=`<h3 style="margin:18px 0 4px">إغلاق مشروع</h3><p class="muted">المشروع المغلق لا يستقبل تسليمات من طلابك. اختره من القائمة أعلاه ثم اضغط إغلاق.</p>
+  <button id="clb" class="sec">إغلاق المشروع المختار</button>
+  ${(CL||[]).length?(CL||[]).map(x=>`<div class="rec"><span><b>${esc(lt(x.code))}</b><br><span class="muted">مغلق</span></span><button class="sec" data-reopen="${esc(x.code)}">فتح</button></div>`).join(''):'<p class="muted">لا توجد مشاريع مغلقة.</p>'}`;
+  el.appendChild(cd);
 }
+$('asp').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-reopen]'),c=e.target.closest('#clb');
+  if(!o&&!c)return;
+  const code=o?o.dataset.reopen:$('asl').value;
+  const {error}=await sb.rpc('set_lesson_closed',{p_code:code,p_closed:!o});
+  if(error){alert('تعذّر: '+error.message);return}
+  loadAssign()});
 $('asp').onclick=async e=>{
   const d=e.target.closest('[data-adel]');
   if(d){await sb.from('assignments').delete().eq('id',Number(d.dataset.adel));return loadAssign()}
