@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#16324f">
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f7fb;color:#12263f;font-size:17px}
 header{background:#0f6b5c;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -183,6 +183,67 @@ tr.r:hover{background:#f1f7fb}
 #tcCard .rec,#tlist .rec{align-items:center}
 @media(prefers-reduced-motion:reduce){.hero .sq i{animation:none}}
 @media(max-width:560px){main{padding:12px 12px 100px}.card{padding:16px}.br{grid-template-columns:96px 1fr 42px}.hk b{font-size:32px}.hero{padding:20px 18px 16px}}
+
+</style>
+<style id="v3">
+/* ===== v3: مستوحى من واجهة المنصة (Tajawal + أزرق/برتقالي + بطاقات زجاجية) ===== */
+:root{--blue:#1d6fb8;--blue-soft:#e6f0fa;--line:#dbe4ec;--fd:Tajawal,Tahoma,sans-serif}
+body{font-family:Tajawal,Tahoma,sans-serif;font-weight:500;font-size:17px;background-color:#f1f5f9}
+h1,h2,h3,.hk b,.br em,.kp b{font-family:Tajawal,Tahoma,sans-serif;font-weight:800}
+/* الشريط العلوي أبيض مثل المنصة */
+#hd{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(22,50,79,.06);padding:10px 18px}
+#hd .brand{color:var(--ink)}#hd .brand b{font-size:19px;font-weight:800;color:var(--ink)}#hd .brand small{color:var(--mut);font-size:12.5px}
+#hd .brand img{background:none;border-radius:0;width:42px;height:42px}
+#who{color:var(--ink);background:#f1f5f9;border:1px solid var(--line);padding:5px 12px;border-radius:99px;font-size:14px;font-weight:700}
+#hd .hl{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:700;padding:6px 14px}
+#hd .hl:hover{border-color:var(--blue);background:#fff}
+/* القائمة الجانبية فاتحة */
+#app .bar{background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(22,50,79,.07);border-radius:22px;padding:10px}
+#tabs button{color:var(--ink);font-weight:700;border-radius:14px;padding:10px 12px}
+#tabs button svg{width:34px;height:34px;padding:7px;border-radius:11px;background:#eef3f8;color:var(--blue);opacity:1;box-sizing:border-box}
+#tabs button:hover{background:#f4f8fc;color:var(--ink)}
+#tabs button.on{background:var(--blue-soft);color:var(--blue)}
+#tabs button.on svg{background:var(--blue);color:#fff}
+#tabs button[data-t=ans] svg{color:#e8692f}#tabs button[data-t=mx] svg{color:#17806f}#tabs button[data-t=pr] svg{color:#7656c4}#tabs button[data-t=rp] svg{color:#d98a0b}#tabs button[data-t=ch] svg{color:#c93b3b}
+#tabs button.on svg{color:#fff!important}
+@media(max-width:899px){#app .bar{background:#fff;border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -8px 26px rgba(22,50,79,.12)}#tabs button{font-size:12px;padding:6px 8px}#tabs button svg{width:30px;height:30px;padding:6px}}
+/* عنوان الصفحة */
+#ph h1{font-weight:800;font-size:clamp(26px,4vw,34px)}
+#ph:before{content:"لوحة المعلم";display:block;color:#17806f;font-weight:800;font-size:14px;margin-bottom:2px}
+.clsw{border-radius:14px;border:1.5px solid var(--line);box-shadow:0 4px 14px rgba(22,50,79,.06);padding:5px 8px 5px 12px;color:var(--ink)}
+.clsw select{background:#f1f5f9;color:var(--blue);font-weight:800}
+/* البطاقات */
+.card,.bx,.todo{border-radius:20px;border:1px solid var(--line);box-shadow:0 6px 22px rgba(22,50,79,.05)}
+.bx{border-radius:18px}
+/* الأزرار */
+button{background:linear-gradient(180deg,#f27c36,#e8692f);border-radius:14px;box-shadow:0 4px 12px rgba(232,105,47,.28);font-weight:800}
+button.sec{background:#fff;box-shadow:none;color:var(--ink);border:1.5px solid var(--line)}
+button.sec:hover{border-color:var(--blue);color:var(--blue)}
+#tabs button{box-shadow:none}
+.todo .st2 button,#tlist button{box-shadow:none}
+.pill{background:var(--blue-soft);color:var(--blue)}.pill.o{background:#fff1dc;color:#9a5a05}.pill.g{background:#eef1f5;color:#566879}
+/* بطل النظرة العامة مثل واجهة المنصة */
+.hero{background:radial-gradient(120% 140% at 85% -10%,#1f9e8a55 0,transparent 55%),linear-gradient(150deg,#0e2a47 0%,#16324f 55%,#14595a 100%);border-radius:26px;padding:26px 24px 22px;box-shadow:0 14px 34px rgba(14,42,71,.25)}
+.hero .kick{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:700;color:#e5edf4;margin-bottom:10px}
+.hero h2{font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.3}
+.hero h2 em{font-style:normal;color:#ffc94a}
+.hero p{font-size:16px;color:#b9cde0}
+.hk{gap:12px;margin-top:20px}
+.hk div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:14px 16px;backdrop-filter:blur(6px)}
+.hk b{font-size:34px;font-weight:800}
+.hk span{color:#c9d9e8;font-size:14px}
+/* الرسوم والجداول */
+.br i u{background:var(--blue)}.br i u.w{background:#e8692f}
+.kp div{border-radius:16px}
+th{background:#f1f5f9;border-bottom:2px solid var(--line)}
+th:first-child{border-radius:0 10px 0 0}th:last-child{border-radius:10px 0 0 0}
+.todo{border-inline-start:6px solid #e8692f}
+.st2.dn i{background:#17806f}
+input,select,textarea{border-radius:12px;background:#f6f9fc}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,111,184,.18)}
+#login:not([hidden]){border-radius:26px}
+.lg-b{background:radial-gradient(120% 140% at 85% -10%,#1f9e8a55 0,transparent 55%),linear-gradient(150deg,#0e2a47,#16324f 55%,#14595a)}
+.lg-b img{background:none;border-radius:0}
 
 </style></head><body>
 <header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a></header>
@@ -494,7 +555,7 @@ function overview(){
   const ncl=[...$('cls').options].filter(o=>o.value&&o.value!=='*').length;
   const ts=[[ncl>0,'أنشئ فصلك الأول'],[studs.length>0,'أضف أسماء طلابك'],[rows.length>0,'أعطِ طلابك الرابط الخاص بهم، وستظهر تسليماتهم هنا']];
   const todo=!isAdm()&&ts.some(x=>!x[0])?`<div class="todo"><h3>ابدأ من هنا</h3><p>ثلاث خطوات وتصبح منصتك جاهزة لطلابك.</p>${ts.map((x,i)=>`<div class="st2 ${x[0]?'dn':''}"><i>✓</i><span>${x[1]}</span>${!x[0]&&(i===0||i===1||i===2)?'<button data-t="people">'+(i===2?'انسخ الرابط':'افتح')+'</button>':''}</div>`).join('')}</div>`:'';
-  $('ov').innerHTML=`${todo}<div class="hero"><div class="sq"><i></i><i></i><i></i><i></i></div><h2>مرحبًا ${esc((me&&me.full_name)||'')}</h2><p>${esc(cn)}</p><div class="hk"><div><b>${AR(rows.length)}</b><span>تسليم</span></div><div><b>${AR(stN)}</b><span>طالب</span></div><div><b>${AR(who.size)}</b><span>سلّموا مرة على الأقل</span><small>${none?'لم يسلّم أي درس: '+AR(none):''}</small></div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b><span>متوسط الدرجات</span></div></div></div>
+  $('ov').innerHTML=`${todo}<div class="hero"><div class="sq"><i></i><i></i><i></i><i></i></div><span class="kick">لوحة المعلم · المهارات الرقمية</span><h2>مرحبًا <em>${esc((me&&me.full_name)||'')}</em></h2><p>${esc(cn)}</p><div class="hk"><div><b>${AR(rows.length)}</b><span>تسليم</span></div><div><b>${AR(stN)}</b><span>طالب</span></div><div><b>${AR(who.size)}</b><span>سلّموا مرة على الأقل</span><small>${none?'لم يسلّم أي درس: '+AR(none):''}</small></div><div><b>${avg==null?'—':AR(avg.toFixed(1))}</b><span>متوسط الدرجات</span></div></div></div>
   <div class="gr"><div class="bx"><h3>عدد الطلاب المسلِّمين لكل درس</h3>${bars(per)}</div>
   <div class="bx"><h3>أقل الدروس متوسطًا للدرجات</h3>${bars(av.map(a=>({l:a.l,v:a.v,t:AR(a.v.toFixed(1))})),true)}</div>
   ${clItems.length>1?`<div class="bx"><h3>نسبة من سلّم في كل فصل</h3>${bars(clItems)}</div>`:''}
