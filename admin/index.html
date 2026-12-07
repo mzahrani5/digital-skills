@@ -160,7 +160,7 @@ async function boot(){
   if(!error&&!p){const cr=await sb.rpc('claim_invite');if(cr&&cr.data===true){const r2=await sb.from('profiles').select('full_name,role,active').eq('id',session.user.id).maybeSingle();p=r2.data;error=r2.error}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;$('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');
-  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
+  $('login').hidden=true;$('app').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('stuCard').hidden=p.role==='admin';$('nyCard').hidden=p.role!=='admin';
   const {data:cs}=await nC(sb.from('classes').select('name')).order('name');
   const mine=cs||[];$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
