@@ -668,7 +668,7 @@ async function loadAssign(){
   const mine=(cs||[]).filter(c=>c.name.indexOf('|')>=0);
   const {data:L,error}=await sb.from('assignments').select('*').order('created_at',{ascending:false});
   const gr={4:'الرابع',5:'الخامس',6:'السادس'};
-  const opts=(window.__grades||[4,5,6]).map(g=>`<optgroup label="الصف ${gr[g]}">${ALL_LES.filter(x=>x[0]===g).map(x=>`<option value="${x[1]}">${esc(x[2])}</option>`).join('')}</optgroup>`).join('');
+  const opts=(window.__grades||[4,5,6]).map(g=>`<optgroup label="الصف ${gr[g]}">${ALL_LES.filter(x=>x[0]===g).map(x=>`<option value="${x[0]===4?x[1].replace(/^g4-/,''):x[1]}">${esc(x[2])}</option>`).join('')}</optgroup>`).join('');
   el.innerHTML=`<h2>المشاريع المطلوبة</h2><p class="muted">ما تضيفه هنا يظهر لطلاب الفصول التي تختارها في قسم «المطلوب» بصفحة رابطك.</p>
   <label>المشروع أو الدرس</label><select id="asl">${opts}</select>
   <label>ما يظهر للطالب (اختياري)</label><input id="ast" placeholder="مثل: مشروع الوحدة الأولى">
