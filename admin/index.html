@@ -384,7 +384,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 #stl .stc>summary:before{content:"◀";font-size:11px;color:#6b7f95;margin-inline-end:8px;transition:transform .2s}#stl .stc[open]>summary:before{transform:rotate(-90deg)}
 #stl .stc>summary b{flex:1}#stl .stn{background:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;color:#16324f;border:1px solid #dbe5ef}
 #stl .stb{padding:4px 12px 12px;background:#fff}</style></head><body>
-<header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
+<header id="hd"><a class="brand" href="#"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/" hidden>المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
 <section id="login" hidden>
 <div class="lg-b"><img src="/icon-192.png" alt="" width="64" height="64"><h1>لوحة المعلم</h1><p>تابع تسليمات طلابك، وأرسل لهم المشاريع، واطبع تقارير الفصول من مكان واحد.</p><div class="sq"><i></i><i></i><i></i><i></i></div></div>
@@ -498,7 +498,7 @@ async function boot(){
       $('lerr').textContent=st==='جديد'?'وصل طلبك وهو قيد المراجعة. سيفعّل المدير حسابك ثم تستطيع الدخول.':st==='مرفوض'?'لم يُقبل طلب الانضمام. تواصل مع المدير.':'هذا الحساب غير مفعّل. اطلب الانضمام من جديد بحساب جديد واكتب اسمك.';return}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;window.__grades=(p.role==='admin'||(!p.grades&&!p.grade))?[4,5,6]:(p.grades&&p.grades.length?p.grades:[p.grade]).map(Number);prG=window.__grades[0];{const sg=$('mcg');if(sg)[...sg.options].forEach(o=>{o.hidden=o.disabled=!window.__grades.includes(Number(o.value))});if(sg&&!window.__grades.includes(Number(sg.value)))sg.value=String(window.__grades[0])}
-  if(p.role==='teacher'){document.querySelectorAll('#hd .hl').forEach(x=>x.hidden=true);const bl=document.querySelector('#hd .brand');if(bl)bl.href='#'}
+  if(p.role==='admin'){document.querySelectorAll('#hd .hl').forEach(x=>x.hidden=false);const bl=document.querySelector('#hd .brand');if(bl)bl.href='/'}
   try{localStorage.setItem('mz:me',JSON.stringify({n:p.full_name,r:p.role,id:session.user.id}))}catch(e){}
   $('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');{const pb=document.querySelector('#tabs button[data-t="people"]');if(pb)pb.querySelector('span').textContent=p.role==='admin'?'المعلمون والنسخ':'فصولي وطلابي'}
   if(p.role==='admin'){$('jrtab').hidden=false;setTimeout(()=>{try{loadJr()}catch(e){}},1500)}
@@ -887,7 +887,7 @@ async function myGrade(){
   try{const uid=(await sb.auth.getSession()).data.session.user.id;
     const {data,error}=await sb.from('profiles').select('slug,school,role,grade').eq('id',uid).maybeSingle();
     if(error||!data||data.role!=='teacher'||!data.slug)return;
-    $('mcCard').hidden=false;window.__slug=data.slug;{const u='/projects/?t='+data.slug;document.querySelectorAll('#hd .hl,#hd .brand').forEach(x=>{x.href=u;x.hidden=false})}if(data.grade)$('mcg').value=String(data.grade);$('astab').hidden=false;
+    $('mcCard').hidden=false;window.__slug=data.slug;{const u='/?t='+data.slug;document.querySelectorAll('#hd .hl,#hd .brand').forEach(x=>{x.href=u;x.hidden=false})}if(data.grade)$('mcg').value=String(data.grade);$('astab').hidden=false;
     $('mlink').textContent='https://m-zahrani.com/projects/?t='+data.slug;$('msch').value=data.school||'';$('mslug').value=data.slug;links()}catch(e){}}
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mlink').textContent);$('mcp').textContent='✓ نُسخ'}catch(x){$('mcp').textContent='انسخه يدويًا'}setTimeout(()=>$('mcp').textContent='نسخ',1500)};
 $('msv').onclick=async()=>{
