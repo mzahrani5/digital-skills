@@ -356,8 +356,8 @@ function log(t){const l=$('log');l.hidden=false;l.textContent+=t+'\n';l.scrollTo
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$('login').hidden=false;$('app').hidden=true;return}
-  let {data:p,error}=await sb.from('profiles').select('full_name,role,active,grade,grades').eq('id',session.user.id).maybeSingle();
-  if(!error&&!p){const cr=await sb.rpc('claim_invite');if(cr&&cr.data===true){const r2=await sb.from('profiles').select('full_name,role,active,grade,grades').eq('id',session.user.id).maybeSingle();p=r2.data;error=r2.error}}
+  let {data:p,error}=await sb.from('profiles').select('full_name,role,active,grade,grades,school').eq('id',session.user.id).maybeSingle();
+  if(!error&&!p){const cr=await sb.rpc('claim_invite');if(cr&&cr.data===true){const r2=await sb.from('profiles').select('full_name,role,active,grade,grades,school').eq('id',session.user.id).maybeSingle();p=r2.data;error=r2.error}}
   if(error||!p||!p.active){await sb.auth.signOut();$('login').hidden=false;$('lerr').textContent=error?('تعذّر قراءة الحساب: '+error.message):'هذا الحساب غير مفعّل كمعلم.';return}
   me=p;window.__grades=(p.role==='admin'||(!p.grades&&!p.grade))?[4,5,6]:(p.grades&&p.grades.length?p.grades:[p.grade]).map(Number);prG=window.__grades[0];{const sg=$('mcg');if(sg)[...sg.options].forEach(o=>{o.hidden=o.disabled=!window.__grades.includes(Number(o.value))});if(sg&&!window.__grades.includes(Number(sg.value)))sg.value=String(window.__grades[0])}
   $('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');{const pb=document.querySelector('#tabs button[data-t="people"]');if(pb)pb.querySelector('span').textContent=p.role==='admin'?'المعلمون والنسخ':'فصولي وطلابي'}
@@ -726,7 +726,8 @@ $('fmp').onclick=async e=>{
   if(g('#pcv')){const c=$('pcc').value;if(!c)return;const {data,error}=await sb.rpc('teacher_codes',{p_class:c});
     $('pcl').innerHTML=error?esc(error.message):(data||[]).length?`<button class="sec" id="pcall">نسخ رسائل الفصل كلها</button>`+(data||[]).map((x,i)=>`<div class="rec"><span>${esc(x.name)}<br><b dir="ltr">${esc(x.code)}</b></span><button class="sec" data-pm="${i}">نسخ الرسالة</button></div>`).join(''):'<p class="muted">لا رموز بعد. اضغط «إنشاء الرموز الناقصة».</p>';return}
   if(g('[data-pm]')||g('#pcall')){const c=$('pcc').value,{data}=await sb.rpc('teacher_codes',{p_class:c});
-    const msg=x=>'ولي أمر الطالب: '+x.name+'\nالفصل: '+dn(c)+'\n\nرمز التقرير: '+x.code+'\n\nافتح: https://m-zahrani.com/'+(window.__slug?'?t='+window.__slug:'')+'#report\nثم اكتب الرمز لترى تقرير ابنك في المهارات الرقمية.\n— '+(me&&me.full_name||'المعلم');
+    const U='https://m-zahrani.com/'+(window.__slug?'?t='+window.__slug:'')+'#report';
+    const msg=x=>['المكرم ولي أمر الطالب/ '+x.name+' — فصل '+dn(c)+'    حفظه الله','','السلام عليكم ورحمة الله وبركاته،','','يسرّني إبلاغك بإتاحة «التقرير المفصل للطالب» في مادة المهارات الرقمية، لمتابعة دروس ابنك ودرجاته وشهاداته أولًا بأول.','','طريقة الاطلاع على التقرير:','١. افتح الرابط: '+U,'٢. اكتب رمز الطالب:','      \u2066'+x.code+'\u2069','٣. اضغط «اعرض التقرير».','','هذا الرمز خاص بابنك، ولا يظهر به إلا تقريره؛ آمل الاحتفاظ به وعدم مشاركته.','عند أول دخول ستُطلب موافقتك على سياسة الخصوصية: https://m-zahrani.com/#privacy','','شاكرًا تعاونك واهتمامك،','معلم المهارات الرقمية: '+(me&&me.full_name||''),(me&&me.school)||''].join('\n');
     const b=g('[data-pm]'),t=b?msg(data[+b.dataset.pm]):data.map(msg).join('\n\n————————\n\n');
     try{await navigator.clipboard.writeText(t);(b||g('#pcall')).textContent='✓ نُسخت'}catch(x){prompt('انسخ الرسالة:',t)}return}
   if(g('#anb')){const t=$('ant').value.trim();if(!t){$('anm').textContent='اكتب نص الإعلان.';return}
