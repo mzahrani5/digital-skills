@@ -346,6 +346,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 #dp .ds{gap:4px!important}#dp .ds li{padding:5px 8px!important;font-size:14px}#dp .ds li i{width:20px!important;height:20px!important;font-size:12px!important}
 #dp .dfoot{padding-top:10px!important;margin-top:2px!important;gap:6px}#dp .dfoot button{padding:9px 10px!important;font-size:14px;flex:1 1 110px!important}
 #dx{top:8px!important;padding:6px 12px!important;font-size:13px}
+</style><style id="dprint">
+@page{size:A4;margin:8mm}
+@media print{
+ html,body{background:#fff!important}
+ body>*:not(#dm){display:none!important}
+ #dm{position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important}
+ #dm:not(.on){display:none!important}
+ #dp{margin:0 auto!important;max-width:none!important;width:718px;box-shadow:none!important;border-radius:0!important;background:#e9f0f8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #dp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #dx,#dp .dfoot,.noprint{display:none!important}
+ #dp .dc2,#dp .dstu,#dp .dhd,#dp .dsb{break-inside:avoid}
+ #dp details.dc2 .pre{display:block}
+}
 </style></head><body>
 <header id="hd"><a class="brand" href="/"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/">المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
@@ -540,6 +553,12 @@ $('imp').onclick=async()=>{
   log('انتهى. حدّث الصفحة لرؤية النتائج.');await load()};
 $('mx').onclick=e=>{const c=e.target.closest('td.sn');if(c)openStudent(c.dataset.n,c.dataset.c)};
 $('tb').onclick=e=>{const tr=e.target.closest('tr.r');if(tr)openDetail(tr.dataset.id)};
+
+function fitPrint(){const d=document.getElementById('dp');if(!d)return;d.style.zoom='';d.style.width='718px';d.style.maxWidth='none';
+  document.querySelectorAll('#dp details').forEach(x=>x.open=true);
+  const h=d.scrollHeight;d.style.zoom=Math.min(1,1000/h)}
+function unfitPrint(){const d=document.getElementById('dp');if(!d)return;d.style.zoom='';d.style.width='';d.style.maxWidth=''}
+window.addEventListener('beforeprint',fitPrint);window.addEventListener('afterprint',unfitPrint);
 $('dm').onclick=e=>{if(e.target.id==='dm'||e.target.id==='dx')$('dm').classList.remove('on')};
 async function openStudent(name,cls){
   const c=cls||$('cls').value;
