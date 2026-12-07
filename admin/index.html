@@ -919,8 +919,37 @@ async function loadFm(){
   <button id="anb">نشر الإعلان</button><div id="anm" class="muted"></div>
   ${(A||[]).map(x=>`<div class="rec"><span><b>${esc(x.text)}</b><br><span class="muted">${x.until?'حتى '+esc(x.until):'بدون موعد'}</span></span><button class="sec" data-andel="${x.id}">حذف</button></div>`).join('')}
   <h2 style="margin-top:22px">كشف الدرجات</h2><p class="muted">كشفك الخاص لمتابعة درجات طلابك، يُحفظ في حسابك.</p>
-  <a class="btn" href="/projects/kashf.html" target="_blank">فتح كشف الدرجات</a>`;
+  <a class="btn" href="/projects/kashf.html" target="_blank">فتح كشف الدرجات</a>
+  <h2 style="margin-top:22px">إشعارات تيليجرام</h2><p class="muted">يصلك على جوالك إشعار عند ورود طلب فرصة أخرى${isAdm()?' أو رد جديد على «شاركنا رأيك»':''}.</p>
+  <div id="tgs" class="muted">جارٍ التحميل…</div>
+  ${isAdm()?'<h2 style="margin-top:22px">ردود «شاركنا رأيك»</h2><div id="svl" class="muted">جارٍ التحميل…</div>':''}`;
+  loadTg();if(isAdm())loadSv();
 }
+async function loadTg(){
+  const el=$('tgs');if(!el)return;const {data}=await sb.rpc('get_telegram');const on=data&&data.has;
+  el.className='';el.innerHTML=(on?`<div class="rec"><span><b>مفعّل ✓</b><br><span class="muted">المحادثة: ${esc(data.chat)}${data.on?'':' · موقوف'}</span></span><span style="display:flex;gap:6px"><button class="sec" id="tgt">إرسال تجربة</button><button class="sec" id="tgx" style="color:#b02f2f">إلغاء</button></span></div>`:'')+
+  `<details ${on?'':'open'}><summary class="muted" style="cursor:pointer;margin:8px 0">${on?'تغيير البوت':'إعداد الإشعارات (مرة واحدة)'}</summary>
+  <ol class="muted" style="line-height:1.9;padding-inline-start:20px;margin:6px 0"><li>في تيليجرام افتح <b dir="ltr">@BotFather</b> ← <b dir="ltr">/newbot</b> وأنشئ بوتًا، وانسخ الرمز الذي يعطيك.</li><li>افتح بوتك الجديد واضغط <b>Start</b> وأرسل له أي رسالة.</li><li>الصق الرمز هنا واضغط «اكتشاف المعرّف» ثم «حفظ».</li></ol>
+  <label>رمز البوت</label><input id="tgk" dir="ltr" placeholder="123456789:AA..."><label>معرّف المحادثة</label><input id="tgc" dir="ltr" placeholder="يُملأ تلقائيًا">
+  <button class="sec" id="tgd">اكتشاف المعرّف</button> <button id="tgv">حفظ</button><div id="tgm" class="muted" style="margin-top:8px"></div></details>`}
+async function loadSv(){
+  const el=$('svl');if(!el)return;const {data,error}=await sb.from('survey_replies').select('*').order('created_at',{ascending:false}).limit(30);
+  el.className='';el.innerHTML=error?esc(error.message):(data||[]).map(x=>`<div class="rec"><span><b>${esc(x.role||'')} · ${AR(x.ease||'')} من ٥</b><br><span class="muted">${esc([x.useful,x.problem&&('مشكلة: '+x.problem),x.suggest&&('اقتراح: '+x.suggest),x.contact&&('للتواصل: '+x.contact)].filter(Boolean).join(' · '))}</span></span><span class="muted" style="flex:none">${AR(new Date(x.created_at).toLocaleDateString('en-GB'))}</span></div>`).join('')||'<span class="muted">لا ردود بعد.</span>'}
+document.addEventListener('click',async e=>{
+  const g=q=>e.target.closest(q);if(!g('#tgd,#tgv,#tgt,#tgx'))return;const m=$('tgm');
+  if(g('#tgd')){const k=$('tgk').value.trim();if(!k){m.textContent='الصق رمز البوت أولًا.';return}m.textContent='جارٍ البحث…';
+    try{const j=await (await fetch('https://api.telegram.org/bot'+k+'/getUpdates')).json();
+      const u=(j.result||[]).reverse().find(x=>x.message&&x.message.chat);
+      if(!j.ok){m.textContent='رمز البوت غير صحيح.';return}
+      if(!u){m.textContent='لم أجد رسالة. افتح البوت في تيليجرام واضغط Start وأرسل له كلمة، ثم اضغط هنا مرة أخرى.';return}
+      $('tgc').value=u.message.chat.id;m.textContent='وجدت المحادثة: '+(u.message.chat.first_name||u.message.chat.title||'')+'. اضغط «حفظ».'}catch(x){m.textContent='تعذّر الاتصال بتيليجرام من هذا المتصفح.'}return}
+  if(g('#tgv')){const {data,error}=await sb.rpc('set_telegram',{p_token:$('tgk').value.trim(),p_chat:$('tgc').value.trim(),p_on:true});
+    if(error||!data||!data.ok){m.textContent=(data&&data.message)||('تعذّر الحفظ'+(error?': '+error.message:''));return}
+    try{await fetch('https://api.telegram.org/bot'+$('tgk').value.trim()+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:$('tgc').value.trim(),text:'🔔 تم تفعيل إشعارات لوحة المعلم. سيصلك هنا طلبات الفرصة الأخرى.'})})}catch(x){}
+    return loadTg()}
+  if(g('#tgt')){await sb.rpc('test_telegram');alert('أُرسلت رسالة تجربة. تحقق من تيليجرام بعد ثوانٍ.');return}
+  if(g('#tgx')){if(!confirm('إلغاء الإشعارات؟'))return;await sb.rpc('clear_telegram');loadTg()}
+});
 $('fmp').onclick=async e=>{
   const g=id=>e.target.closest(id);
   if(g('#pcm')){const {data,error}=await sb.rpc('teacher_make_codes');$('pcs').textContent=error?error.message:'أُنشئ '+data+' رمزًا جديدًا.';return}
