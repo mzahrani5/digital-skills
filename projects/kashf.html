@@ -313,7 +313,7 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
       <div class="org">
         <span>المملكة العربية السعودية</span>
         <span>وزارة التعليم</span>
-        <span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span>
+        <span id="regTop">الإدارة العامة للتعليم بمنطقة مكة المكرمة</span>
         <span id="schTop">مدرسة سلمة بن الأكوع الابتدائية</span>
       </div>
       <button class="logo" id="logoBtn" type="button" aria-label="رفع شعار وزارة التعليم">
@@ -459,6 +459,7 @@ td.fnote input:focus{outline:none;border-bottom:1.5px solid var(--accent)}
     <div class="sign">
       <label>معلم المادة: <input id="m_teacher" placeholder="اكتب الاسم"></label>
       <label>مدير المدرسة: <input id="m_principal" placeholder="اكتب الاسم"></label>
+      <label>الإدارة التعليمية: <input id="m_region" placeholder="مثال: الإدارة العامة للتعليم بمنطقة ..."></label>
     </div>
   </div>
 
@@ -1239,7 +1240,7 @@ function fileBase(list){
 }
 const safeName=s=>s.replace(/[\\/:*?"<>|]/g,"-");
 async function liteXlsx(list){
-  const org=["المملكة العربية السعودية","وزارة التعليم","الإدارة العامة للتعليم بمنطقة مكة المكرمة",SCH];
+  const org=["المملكة العربية السعودية","وزارة التعليم",REG(),SCH];
   const used=new Set();
   const sheets=list.map((k,ki)=>{
     let sn=(k.cls||"").replace(/[\[\]:*?\/\\]/g,"-").trim().slice(0,28)||("فصل "+(ki+1));
@@ -1306,7 +1307,7 @@ function allPages(list,wrap){
 }
 function pageHTML(list,start,pi,pc,last,k){
   const m={year:store.year,term:store.term,cls:k.cls,subject:k.subject}, dots="....................";
-  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>${SCH}</span></div>
+  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>${REG()}</span><span>${SCH}</span></div>
   <div class="pl">${state.logo?`<img src="${state.logo}" alt="">`:""}</div>
   <div class="pm"><div><b>العام الدراسي:</b> ${esc(m.year)||dots}</div><div><b>الفصل الدراسي:</b> ${esc(m.term)||dots}</div><div><b>الفصل:</b> ${esc(m.cls)||dots}</div><div><b>اسم المادة:</b> ${esc(m.subject)||dots}</div></div></div>`;
   const SUM=isSummary();
@@ -1390,7 +1391,7 @@ function coverHTML(list){
   const rows=[["اسم المدرسة",SCH],["المادة",subs.join("، ")||dots],["الفصول / الشعب",list.map((k,i)=>clsLabel(k,store.classes.indexOf(k))).join("، ")||dots],
     ["عدد الطلاب",total?String(total):dots],["معلم المادة",store.teacher||dots],["مدير المدرسة",store.principal||dots]];
   return `<div class="pg cover"><div class="cv-frame">
-  <div class="cv-head"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>${SCH}</span></div>
+  <div class="cv-head"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>${REG()}</span><span>${SCH}</span></div>
   <div class="pl">${state.logo?`<img src="${state.logo}" alt="">`:""}</div>
   <div class="pm"><b>العام الدراسي</b>${esc(store.year)||"............"}<b>الفصل الدراسي</b>${esc(store.term)||"............"}</div></div>
   <div class="cv-mid">
@@ -1747,6 +1748,7 @@ const MARKS=[["✓","أنجز","m-ok"],["✗","لم ينجز","m-no"],["غ","غ�
 const MCLS=Object.fromEntries(MARKS.map(m=>[m[0],m[2]]));
 const SCH=(MZME&&MZME.r==="teacher")?(MZME.s||""):"مدرسة سلمة بن الأكوع الابتدائية";
 {const e=document.getElementById("schTop");if(e)e.textContent=SCH}
+const REG=()=>{const r=(typeof store!=="undefined"&&store&&store.region!==undefined)?store.region:((MZME&&MZME.r==="teacher")?"":"الإدارة العامة للتعليم بمنطقة مكة المكرمة");return r};
 const DEF_TEACHER=(MZME&&MZME.r==="teacher")?(MZME.n||""):"ماجد أحمد الزهراني", DEF_PRINCIPAL=(MZME&&MZME.r==="teacher")?"":"مطلق خاتم الحصيني";
 function isFollow(){return store.mode==="follow";}
 function fArr(s){if(!Array.isArray(s.f)||s.f.length!==NSS){const a=Array(NSS).fill(null);(Array.isArray(s.f)?s.f:[]).forEach((v,i)=>{if(i<NSS)a[i]=v;});s.f=a;}return s.f;}
@@ -1878,7 +1880,8 @@ window.renderFollowLater=()=>renderFollow();
 /* teacher / principal */
 if(store.teacher===undefined){store.teacher=DEF_TEACHER;store.principal=DEF_PRINCIPAL;}
 [["m_teacher","teacher"],["m_principal","principal"]].forEach(([id,k])=>{const el=$(id);el.value=store[k]||"";el.addEventListener("input",()=>{store[k]=el.value;save();});});
-window.syncStaffLater=()=>{if(store.teacher===undefined){store.teacher=DEF_TEACHER;store.principal=DEF_PRINCIPAL;}$("m_teacher").value=store.teacher||"";$("m_principal").value=store.principal||"";};
+{const el=$("m_region");el.value=REG();el.addEventListener("input",()=>{store.region=el.value;save();const t=$("regTop");if(t)t.textContent=el.value;});const t=$("regTop");if(t)t.textContent=REG()}
+window.syncStaffLater=()=>{if(store.teacher===undefined){store.teacher=DEF_TEACHER;store.principal=DEF_PRINCIPAL;}$("m_teacher").value=store.teacher||"";$("m_principal").value=store.principal||"";const rg=$("m_region");if(rg)rg.value=REG();};
 /* follow print pages */
 const PERF=30;
 function followPages(list,wrap){
@@ -1889,7 +1892,7 @@ function followPages(list,wrap){
 }
 function followPageHTML(list,start,pi,pc,last,k){
   const dots="....................", fd=fDates(k);
-  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>الإدارة العامة للتعليم بمنطقة مكة المكرمة</span><span>${SCH}</span></div>
+  const head=`<div class="ph"><div class="po"><span>المملكة العربية السعودية</span><span>وزارة التعليم</span><span>${REG()}</span><span>${SCH}</span></div>
   <div class="pl">${state.logo?`<img src="${state.logo}" alt="">`:""}</div>
   <div class="pm"><div><b>العام الدراسي:</b> ${esc(store.year)||dots}</div><div><b>الفصل الدراسي:</b> ${esc(store.term)||dots}</div><div><b>الفصل:</b> ${esc(k.cls)||dots}</div><div><b>اسم المادة:</b> ${esc(k.subject)||dots}</div></div></div>`;
   let cols='<colgroup><col style="width:2.4%"><col style="width:15.5%">'+Array(NSS).fill('<col style="width:2.2%">').join("")+'<col style="width:7.3%"></colgroup>';
