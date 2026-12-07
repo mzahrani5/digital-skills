@@ -293,7 +293,7 @@ async function loadTeachers(){
   const classes=(cl.data||[]).map(c=>c.name).filter(c=>c.indexOf('|')<0);
   $('tcl').innerHTML=classes.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(c)}" style="width:auto"> ${esc(c)}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا.</span>';
   const mine={};(tc.data||[]).forEach(x=>(mine[x.teacher_id]=mine[x.teacher_id]||[]).push(x.class_name));
-  const T=(pr.data||[]).map(p=>`<div style="border:1px solid #e3eaf2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${esc(p.full_name)}</b> <span class="muted">${p.active?'مفعّل':'موقوف'}</span><div>${classes.map(c=>`<span class="chip ${(mine[p.id]||[]).includes(c)?'g':''}" style="cursor:pointer;${(mine[p.id]||[]).includes(c)?'':'background:#eef3f8;color:#5d7188'}" data-t="${p.id}" data-c="${esc(c)}" data-on="${(mine[p.id]||[]).includes(c)?1:0}">${esc(c)}</span>`).join('')}</div><button class="sec" data-act="${p.id}" data-v="${p.active?0:1}" style="margin-top:6px">${p.active?'إيقاف الحساب':'تفعيل الحساب'}</button></div>`).join('');
+  const T=(pr.data||[]).map(p=>`<div style="border:1px solid #e3eaf2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${esc(p.full_name)}</b> <span class="muted">${p.active?'مفعّل':'موقوف'}</span><div>${classes.map(c=>`<span class="chip ${(mine[p.id]||[]).includes(c)?'g':''}" style="cursor:pointer;${(mine[p.id]||[]).includes(c)?'':'background:#eef3f8;color:#5d7188'}" data-t="${p.id}" data-c="${esc(c)}" data-on="${(mine[p.id]||[]).includes(c)?1:0}">${esc(c)}</span>`).join('')}</div><button class="sec" data-act="${p.id}" data-v="${p.active?0:1}" style="margin-top:6px">${p.active?'إيقاف الحساب':'تفعيل الحساب'}</button> <button class="sec" data-del="${p.id}" data-n="${esc(p.full_name)}" style="margin-top:6px;color:#b3261e">🗑️ حذف نهائي</button></div>`).join('');
   const I=(iv.data||[]).map(i=>`<div class="st">دعوة: ${esc(i.full_name)} — <span dir="ltr">${esc(i.email)}</span> — ${esc((i.classes||[]).join('، ')||'بلا فصول')} <a href="#" data-di="${esc(i.email)}">حذف</a></div>`).join('');
   $('tlist').innerHTML=(T?'<b>المعلمون</b>'+T:'')+(I?'<b style="display:block;margin-top:8px">دعوات لم تُستخدم بعد</b>'+I:'')||'<span class=muted>لا معلمين بعد.</span>'}
 $('tlist').onclick=async e=>{
@@ -460,6 +460,16 @@ $('asp').onclick=async e=>{
   const {error}=await sb.from('assignments').insert({slug:window.__slug,text:title,lesson:les,classes:cls,until:$('asu').value||null});
   if(error){$('asm').textContent='تعذّر: '+error.message;return}
   await loadAssign();$('asm').textContent='أُرسل المشروع لطلاب الفصول المختارة.'};
+
+$('tlist').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  const n=b.dataset.n;
+  if(!confirm('⚠️ حذف نهائي للمعلم «'+n+'»\n\nسيُحذف حسابه وجميع فصوله وطلابه وتسليماته ومشاريعه، ولا يمكن التراجع.\n\nهل أنت متأكد؟'))return;
+  if(prompt('للتأكيد اكتب اسم المعلم كما هو:\n'+n)!==n){alert('الاسم غير مطابق، لم يُحذف شيء.');return}
+  const {data,error}=await sb.rpc('admin_delete_teacher',{p_id:b.dataset.del});
+  if(error){alert('تعذّر الحذف: '+error.message);return}
+  await loadTeachers();
+  alert(data&&data.auth_deleted===false?'حُذفت بيانات المعلم. تعذّر حذف حساب الدخول نفسه، احذفه من Supabase ثم Authentication ثم Users.':'تم حذف المعلم نهائيًا.')});
 
 boot();
 </script></body></html>
