@@ -30,6 +30,12 @@ function get(u){
 window.fetch=function(u,o){
   try{var url=typeof u==='string'?u:(u&&u.url)||'';
     if(url.indexOf('sb://')===0)return (o&&o.method==='POST'?post(url,o):get(url));
+    if(url.indexOf(MAIN)===0&&o&&o.method==='POST'){var pb={};try{pb=JSON.parse(o.body||'{}')}catch(e){}
+      if(pb.report&&pb.code!=null&&!pb.lessonId&&!pb.exam){
+        return rpc('parent_report',{p_code:String(pb.code),p_consent:!!pb.consent},10000).then(function(r){
+          if(r&&r.ok){r.missing=[];r.exams=[];r.badges=[];r.starHist=[];r.stars=false;r.starsOn=false;(r.lessons||[]).forEach(function(l){l.task=l.task||'';l.quiz=l.quiz||'';l.answers=l.answers||'';l.late=false;l.steps=[]})}
+          if(r&&(r.ok||r.status==='consent'))return J(r);
+          return of(u,o)})}}
     if(url.indexOf(MAIN+'?action=teacher&t=')===0){var s=decodeURIComponent(url.split('&t=')[1]||'').toLowerCase();
       return rpc('t_info',{p_slug:s},6000).then(function(r){
         if(r&&r.ok)return J({ok:true,teacher:{url:'sb://'+s,name:r.name,school:r.school||'',region:''}});

@@ -1548,7 +1548,19 @@ async function cloudInit(){
 /* ---------- Site sync: teacher's Google Sheet (Apps Script) ---------- */
 const SITE_API=(()=>{try{if(window.parent!==window&&window.parent.MZ_KASHF_URL)return window.parent.MZ_KASHF_URL;}catch(e){}return "https://script.google.com/macros/s/AKfycbwYD8X8v-Y0SwcVPAi4j_paxV9BNukDY_JsdzI0AoU_zqdz5Hn-idz-1wHiHayqb8jZJA/exec";})();
 const sitePin=()=>{try{return sessionStorage.getItem("rqm4:tp")||""}catch(e){return ""}};
+const SBU='https://vmexqibomkusfghgavmz.supabase.co',SBK='sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs';
+function sbTok(){try{const j=JSON.parse(localStorage.getItem('sb-vmexqibomkusfghgavmz-auth-token')||'null');return j&&j.access_token&&(!j.expires_at||j.expires_at*1000>Date.now())?j.access_token:''}catch(e){return ''}}
+async function sbCall(op,x){
+  const fn=op==='kashfGet'?'kashf_get':'kashf_set',body=op==='kashfGet'?{p_since:x.since||0,p_logo_since:x.logoSince||0}:{p_data:x.data==null?null:x.data,p_saved_at:x.savedAt||0,p_logo:x.logo==null?null:x.logo,p_logo_at:x.logoAt||0};
+  const r=await fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+sbTok(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('sb '+r.status);return r.json();
+}
 async function siteCall(op,extra){
+  if((op==='kashfGet'||op==='kashfSet')&&sbTok()){
+    const j=await sbCall(op,extra||{});
+    if(j&&j.ok===false){const e=new Error(j.message||'error');e.msg=j.message||'';e.code=j.status==='pin'?'pin':'server';throw e;}
+    return j;
+  }
   const r=await fetch(SITE_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({admin:1,pin:sitePin(),op},extra||{}))});
   const j=await r.json();
   if(j&&j.ok===false){const e=new Error(j.message||"error");e.msg=j.message||"";
@@ -1594,7 +1606,7 @@ function siteGate(msg){
 }
 async function siteInit(){
   cloud.state="connecting"; refreshSaveState();
-  if(!sitePin()){cloud.state="locked";refreshSaveState();siteGate("");return;}
+  if(!sitePin()&&!sbTok()){cloud.state="locked";refreshSaveState();siteGate("");return;}
   cloud.ref={set:async o=>{const j=await siteCall("kashfSet",{savedAt:o.savedAt,data:o.data});if(j.stale)setTimeout(()=>sitePoll(false).catch(siteSoft),50);}};
   cloud.logoRef={set:async o=>{await siteCall("kashfSet",{logoAt:o.logoAt,logo:o.logo});}};
   try{await sitePoll(true);}catch(e){siteFail(e);return;}
