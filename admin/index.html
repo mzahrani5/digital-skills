@@ -1075,12 +1075,16 @@ function present(){
   const list=DECKS.filter(d=>d[0].startsWith('g'+prG+'-')&&(!q||d[1].includes(q)));
   const kind=i=>/-p$/.test(i)?'مشروع':/-x$/.test(i)?'إثرائي':'درس';
   const grp={};list.forEach(d=>{const m=/^g\d-t(\d)-u(\d)/.exec(d[0]);const k=m?'الفصل '+AR(m[1])+' · الوحدة '+AR(m[2]):'أخرى';(grp[k]=grp[k]||[]).push(d)});
-  $('prp').innerHTML=`<h2>العروض التقديمية</h2><p class="muted">عرض لكل درس جاهز للشاشة، وفيه عجلة الطلاب. يُفتح في صفحة جديدة، وتعرضه من حاسوبك.</p>
+  $('prp').innerHTML=`<h2>العروض التقديمية</h2><p class="muted">عرض لكل درس جاهز للشاشة، وفيه عجلة الطلاب، وبجانبه ورقة عمل جاهزة للطباعة. تُفتح في صفحة جديدة.</p>
   <div id="prg" style="display:flex;gap:8px;margin:8px 0">${GR().map(g=>`<button class="${g===prG?'':'sec'}" data-g="${g}" style="margin:0;padding:8px 18px">${{4:'الرابع',5:'الخامس',6:'السادس'}[g]}</button>`).join('')}</div>
   <input id="prq" placeholder="ابحث باسم الدرس" value="${esc(q)}" style="margin:6px 0 12px">
-  ${Object.keys(grp).map(k=>`<div class="bx" style="margin-bottom:10px"><h3>${esc(k)}</h3>${grp[k].map(d=>`<div class="rec"><span>${esc(d[1])} <span class="pill ${kind(d[0])==='درس'?'':'o'}">${kind(d[0])}</span></span><a href="/decks/${d[0]}.html" target="_blank" rel="noopener"><button style="margin:0;padding:6px 14px">فتح العرض</button></a></div>`).join('')}</div>`).join('')||'<span class=muted>لا نتائج.</span>'}`;
+  ${Object.keys(grp).map(k=>`<div class="bx" style="margin-bottom:10px"><h3>${esc(k)}</h3>${grp[k].map(d=>`<div class="rec"><span>${esc(d[1])} <span class="pill ${kind(d[0])==='درس'?'':'o'}">${kind(d[0])}</span></span><a href="/decks/${d[0]}.html" target="_blank" rel="noopener"><button style="margin:0;padding:6px 14px">فتح العرض</button></a> <button class="sec" data-ws="${d[0]}" style="margin:0;padding:6px 14px">ورقة عمل</button></div>`).join('')}</div>`).join('')||'<span class=muted>لا نتائج.</span>'}`;
   const qi=$('prq');if(q){qi.focus();qi.setSelectionRange(q.length,q.length)}
   $('prq').oninput=present;
+  $('prp').onclick=async e=>{const b=e.target.closest('[data-ws]');if(!b)return;
+    try{localStorage.setItem('mz:tp',String(Date.now()));
+      if(!isAdm()){const sch=await schoolName();localStorage.setItem('mz:wsh',JSON.stringify({school:sch||'',teacher:me.full_name||'',region:''}))}}catch(x){}
+    window.open('/#ws/'+b.dataset.ws,'_blank')};
   $('prg').onclick=e=>{const b=e.target.closest('[data-g]');if(b){prG=Number(b.dataset.g);present()}}}
 
 async function schoolName(){
