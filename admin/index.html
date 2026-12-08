@@ -383,7 +383,37 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 #stl .stc>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-size:16px}#stl .stc>summary::-webkit-details-marker{display:none}
 #stl .stc>summary:before{content:"◀";font-size:11px;color:#6b7f95;margin-inline-end:8px;transition:transform .2s}#stl .stc[open]>summary:before{transform:rotate(-90deg)}
 #stl .stc>summary b{flex:1}#stl .stn{background:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;color:#16324f;border:1px solid #dbe5ef}
-#stl .stb{padding:4px 12px 12px;background:#fff}</style></head><body>
+#stl .stb{padding:4px 12px 12px;background:#fff}</style><style id="navfx">
+/* صفوف العروض */
+.prr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e8eef4;flex-wrap:wrap}.prr:last-child{border:0}
+.prr .pt{flex:1 1 160px;min-width:0;font-weight:700;line-height:1.5}.prr .pt .pill{margin-inline-start:6px;vertical-align:middle}
+.prr .pa{display:flex;gap:8px;flex:none}
+.prr .pa button,.prr .pa a button{margin:0;width:auto;min-height:40px;padding:8px 16px;font-size:14px;white-space:nowrap;border-radius:12px;box-shadow:none}
+.prr .pa .sec{background:#fff;color:#16324f;border:1.5px solid #cfdae6}
+@media(max-width:560px){.prr .pt{flex:1 1 100%}.prr .pa{width:100%}.prr .pa>*{flex:1}.prr .pa a{display:block}.prr .pa button{width:100%}}
+/* القائمة السفلية */
+#bdrop{display:none}
+@media(max-width:899px){
+ #app .bar{inset:auto 10px calc(10px + env(safe-area-inset-bottom,0px)) 10px;border:0;border-radius:26px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:6px;box-shadow:0 12px 34px rgba(15,35,60,.24),0 0 0 1px rgba(20,40,70,.06);z-index:60;transition:border-radius .2s}
+ #tabs{display:flex;gap:2px;align-items:stretch}
+ #tabs button{margin:0;min-height:58px;border-radius:20px;background:transparent;box-shadow:none;border:0;font-size:11.5px;font-weight:700;line-height:1.25;gap:4px;padding:6px 2px;color:#51657a;justify-content:center}
+ #tabs button svg{width:30px;height:30px;padding:6px;border-radius:10px;background:#eef3f8}
+ #tabs button.on{background:#e8f1fb;color:#2c6fb7}
+ #tabs button.on svg{background:#2c6fb7;color:#fff}
+ .bar.open{padding:12px 10px 10px;border-radius:28px}
+ .bar.open::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:#cfd8e2;margin:0 auto 10px}
+ .bar.open #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 4px;max-height:66vh;overflow-y:auto;overscroll-behavior:contain}
+ .bar.open #tabs .tg{grid-column:1/-1;display:block!important;padding:10px 8px 2px;font-size:12.5px;color:#7b8ea3}
+ .bar.open #tabs .tg:first-child{display:none!important}
+ .bar.open #tabs button:not(#mbtn):not([hidden]){display:flex!important;flex:none}
+ .bar.open #mbtn{flex:none}
+ .bar.open #mbtn svg{background:#2c6fb7;color:#fff}
+ .bar.open+#bdrop{display:block;position:fixed;inset:0;background:rgba(10,25,40,.45);z-index:55}
+ main{padding-bottom:112px}
+}
+@media(min-width:900px){#tabs button{transition:background .15s}#tabs button:hover:not(.on){background:#f1f5f9}}
+</style>
+</head><body>
 <header id="hd"><a class="brand" href="#"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>لوحة المعلم</b><small>المهارات الرقمية</small></span></a><span class="hsp"></span><span id="who"></span><a class="hl" href="/" hidden>المنصة ↩</a><button id="out2" class="hl" hidden>خروج</button></header>
 <main>
 <section id="login" hidden>
@@ -400,6 +430,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <section id="app" hidden>
 <div class="bar"><nav id="tabs" aria-label="أقسام اللوحة"><button data-main="1" data-t="ov" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>نظرة عامة</span></button><div class="tg">متابعة الطلاب</div><button data-main="1" data-t="ans"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg><span>التسليمات</span></button><button data-t="mx"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>كشف التسليم</span></button><button data-t="ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-2L4 8M4 4v4h4M4 16a8 8 0 0 0 14 2l2-2M20 20v-4h-4"/></svg><span>المحاولات</span></button><button data-t="rp"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>التقارير</span></button><div class="tg">مع طلابي</div><button data-main="1" data-t="as" id="astab" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3H8z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 12h6M9 16h4"/></svg><span>المشاريع المطلوبة</span></button><button data-main="1" data-t="pr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg><span>العروض</span></button><button data-t="fm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>الأولياء والإعلانات</span></button><div class="tg">الإدارة</div><button data-t="people"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>الطلاب والمعلمون</span></button><button data-t="jr" id="jrtab" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg><span>طلبات الانضمام</span></button><button data-t="more" id="mbtn" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>المزيد</span></button></nav>
 </div>
+<div id="bdrop"></div>
 <div id="ct"><div id="phw"><div id="ph"></div><div class="clsw"><span>الفصل</span><select id="cls"></select></div></div>
 <div class="card" data-p="ov" id="myLink" hidden style="border:2px solid #1f9d63;background:#f2fbf6"><div style="font-size:19px;font-weight:800;margin:0 0 4px;color:#0b6b43">🔗 رابط موقعك لطلابك</div><p class="muted" style="margin:0 0 8px">شارك هذا الرابط مع طلابك، فيفتحونه ويختارون فصلهم واسمهم ثم يسلّمون مشاريعهم. لا يحتاجون حسابًا.</p><div class="rec"><span id="mlink2" dir="ltr" style="word-break:break-all;font-weight:700"></span></div><div class="row" style="margin-top:8px"><button id="mcp2">نسخ الرابط</button><a id="mwa" class="sec" target="_blank" rel="noopener" style="padding:10px 14px;border-radius:12px;text-decoration:none;display:inline-block">إرسال بالواتساب</a></div></div>
 <div class="card" data-p="ov" id="ov"></div>
@@ -810,7 +841,10 @@ function tab(t){phead(t);if(t==='ans')setTimeout(seenNow,1500);document.querySel
   try{sessionStorage.setItem('mz:admtab',t)}catch(e){}
   if(t==='as')loadAssign();if(t==='pr')present();if(t==='rp')reportPane();if(t==='ch')loadChances();if(t==='qz')loadQuizzes();if(t==='fm')loadFm();if(t==='jr')loadJr();window.scrollTo({top:0})}
 $('ov').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)tab(b.dataset.t)};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const bar=document.querySelector('.bar');if(b.id==='mbtn'){bar.classList.toggle('open');return}bar.classList.remove('open');tab(b.dataset.t)};
+const moreLbl=o=>{const n=$('mbtn').querySelector('span');if(n)n.textContent=o?'إغلاق':'المزيد'};
+function closeMore(){document.querySelector('.bar').classList.remove('open');moreLbl(false)}
+$('bdrop').onclick=closeMore;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const bar=document.querySelector('.bar');if(b.id==='mbtn'){bar.classList.toggle('open');moreLbl(bar.classList.contains('open'));return}closeMore();tab(b.dataset.t)};
 const isAdm=()=>!!me&&me.role==='admin';
 const nT=q=>isAdm()?q.not('class_name','like','%|%'):q;
 const nC=q=>isAdm()?q.not('name','like','%|%'):q;
@@ -1078,7 +1112,7 @@ function present(){
   $('prp').innerHTML=`<h2>العروض التقديمية</h2><p class="muted">عرض لكل درس جاهز للشاشة، وفيه عجلة الطلاب، وبجانبه ورقة عمل جاهزة للطباعة. تُفتح في صفحة جديدة.</p>
   <div id="prg" style="display:flex;gap:8px;margin:8px 0">${GR().map(g=>`<button class="${g===prG?'':'sec'}" data-g="${g}" style="margin:0;padding:8px 18px">${{4:'الرابع',5:'الخامس',6:'السادس'}[g]}</button>`).join('')}</div>
   <input id="prq" placeholder="ابحث باسم الدرس" value="${esc(q)}" style="margin:6px 0 12px">
-  ${Object.keys(grp).map(k=>`<div class="bx" style="margin-bottom:10px"><h3>${esc(k)}</h3>${grp[k].map(d=>`<div class="rec"><span>${esc(d[1])} <span class="pill ${kind(d[0])==='درس'?'':'o'}">${kind(d[0])}</span></span><a href="/decks/${d[0]}.html" target="_blank" rel="noopener"><button style="margin:0;padding:6px 14px">فتح العرض</button></a> <button class="sec" data-ws="${d[0]}" style="margin:0;padding:6px 14px">ورقة عمل</button></div>`).join('')}</div>`).join('')||'<span class=muted>لا نتائج.</span>'}`;
+  ${Object.keys(grp).map(k=>`<div class="bx" style="margin-bottom:10px"><h3>${esc(k)}</h3>${grp[k].map(d=>`<div class="prr"><div class="pt">${esc(d[1])} <span class="pill ${kind(d[0])==='درس'?'':'o'}">${kind(d[0])}</span></div><div class="pa"><a href="/decks/${d[0]}.html" target="_blank" rel="noopener"><button>فتح العرض</button></a><button class="sec" data-ws="${d[0]}">ورقة عمل</button></div></div>`).join('')}</div>`).join('')||'<span class=muted>لا نتائج.</span>'}`;
   const qi=$('prq');if(q){qi.focus();qi.setSelectionRange(q.length,q.length)}
   $('prq').oninput=present;
   $('prp').onclick=async e=>{const b=e.target.closest('[data-ws]');if(!b)return;
