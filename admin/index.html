@@ -555,7 +555,7 @@ function render(){
   const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
   $('s1').textContent=AR(v.length);
   const sc=v.map(x=>x.score).filter(x=>x!=null);$('s2').textContent=sc.length?AR((sc.reduce((a,b)=>a+Number(b),0)/sc.length).toFixed(1)):'—';
-  $('tb').innerHTML=v.map(x=>`<tr class="r" data-id="${x.id}"><td>${esc(x.student_name)}${$('cls').value==='*'?` <span class="muted">${esc(dn(x.class_name))}</span>`:''}</td><td>${esc(short(x))}</td><td>${x.score==null?'—':AR(x.score)}</td><td>${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4 class=muted>لا توجد تسليمات</td></tr>';
+  $('tb').innerHTML=v.map(x=>`<tr class="r" data-id="${x.id}"><td>${esc(x.student_name)}<div class="muted" style="font-size:12px">${esc(dn(x.class_name))}</div></td><td>${esc(short(x))}</td><td>${x.score==null?'—':AR(x.score)}</td><td>${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4 class=muted>لا توجد تسليمات</td></tr>';
 }
 function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 $('go').onclick=async()=>{
@@ -567,7 +567,7 @@ $('cls').onchange=()=>{try{localStorage.setItem('mz:admcls',$('cls').value)}catc
 $('csv').onclick=()=>{
   const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const t='﻿'+['الطالب,الدرس,الدرجة,التاريخ'].concat(v.map(x=>[x.student_name,x.lesson_code,x.score,x.completed_at].map(q).join(','))).join('\n');
+  const t='﻿'+['الطالب,الفصل,الدرس,الدرجة,التاريخ'].concat(v.map(x=>[x.student_name,dn(x.class_name),x.lesson_code,x.score,x.completed_at].map(q).join(','))).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='answers-'+$('cls').value+'.csv';a.click()};
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -827,7 +827,7 @@ function overview(){
   who.forEach(k=>{const c=k.split('|')[0];if(cl[c])cl[c].d++});
   const clItems=Object.keys(cl).map(c=>({l:c,v:cl[c].n?Math.round(cl[c].d/cl[c].n*100):0,t:AR(cl[c].n?Math.round(cl[c].d/cl[c].n*100):0)+'٪'}));
   const none=studs.filter(s=>!who.has(s.c+'|'+s.n)).length;
-  const last=rows.slice(0,6).map(x=>`<div class="rec"><span>${esc(x.student_name)} <span class="muted">· ${esc(short(x))}</span></span><b>${x.score==null?'—':AR(x.score)}</b></div>`).join('');
+  const last=rows.slice(0,6).map(x=>`<div class="rec"><span>${esc(x.student_name)} <span class="muted">· ${esc(dn(x.class_name))} · ${esc(short(x))}</span></span><b>${x.score==null?'—':AR(x.score)}</b></div>`).join('');
   const cn=(()=>{const o=$('cls').selectedOptions[0];return o&&o.value&&o.value!=='*'?o.textContent:'كل الفصول'})();
   const ncl=[...$('cls').options].filter(o=>o.value&&o.value!=='*').length;
   const ts=[[ncl>0,'أنشئ فصلك الأول'],[studs.length>0,'أضف أسماء طلابك'],[rows.length>0,'أعطِ طلابك الرابط الخاص بهم، وستظهر تسليماتهم هنا']];
