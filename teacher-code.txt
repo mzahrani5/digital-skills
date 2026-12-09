@@ -122,7 +122,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-12-09a';
+const CODE_VER = '2026-12-09b';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -1069,7 +1069,7 @@ function admin_(ss, d) {
       if (row) { promoSheet_(ss).appendRow(row); audit_(ss, 'إعلان تلقائي في الموقع', row[4] + ' ' + row[5]); }
     }
     let tgm = '';
-    if (d.tg) {
+    if (d.tg && !stuN.length) {
       const exam = d.pkind === 'exam', who = cl.length ? ' لفصل ' + cl.join('، ') : '';
       const r = tgSend_((exam ? '📝 اختبار جديد' : '📌 مشروع جديد') + who + '\n\n' + text.replace(/^(مشروع|مشاريع|اختبار):\s*/, '') + (until ? '\n⏰ آخر موعد: ' + until : ''), link, exam ? 'ابدأ الاختبار' : 'ابدأ الحل');
       tgm = r.ok ? '، ونُشر في قناة التلجرام' : ' (لم يُنشر في التلجرام: ' + r.message + ')';
@@ -2225,7 +2225,7 @@ function tgSpecial_(kind, bank) {
     return done(tgPost_(tgRich_(o.L, o), '', '', o.img), 'مناسبة «' + o.L + '»' + (o.d !== today ? ' (موعدها الأصلي ' + o.d + ')' : '') + '.');
   }
   if (kind === 'lessons') {
-    const N = newsList_(ss, false).filter(n => /[?&](lesson|exam)=/.test(String(n.link || '')));
+    const N = newsList_(ss, false).filter(n => !(n.students && n.students.length) && /[?&](lesson|exam)=/.test(String(n.link || '')));
     if (!N.length) return { ok: false, message: 'لا توجد مشاريع حالية في «المطلوب هذا الأسبوع».' };
     const G = { 4: 'الرابع', 5: 'الخامس', 6: 'السادس' };
     const fd = x => { const [y, m, d] = String(x).split('-').map(Number); return d + '/' + m; };
@@ -2394,7 +2394,7 @@ function dueItems_(ss, test) {
   const resp = respSheet_(ss).getDataRange().getValues().slice(1);
   const exSh = ss.getSheetByName(SHEET_EXAM), exv = exSh && exSh.getLastRow() > 1 ? exSh.getRange(2, 1, exSh.getLastRow() - 1, 4).getValues() : [];
   const out = [];
-  newsList_(ss, false).forEach(n => {
+  newsList_(ss, false).filter(n => !(n.students && n.students.length)).forEach(n => {
     if (!n.until || n.until <= today || n.until > last) return;
     const m = String(n.link || '').match(/[?&](lesson|exam)=([^&#]+)/); if (!m) return;
     const id = decodeURIComponent(m[2]), rows = (m[1] === 'exam' ? exv : resp).filter(r => String(r[3]) === id && r[1]);
