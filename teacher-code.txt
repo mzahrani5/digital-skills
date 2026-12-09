@@ -1055,8 +1055,9 @@ function admin_(ss, d) {
     const g = cl.length ? cl.join('، ') : (['4', '5', '6'].indexOf(String(d.grade)) >= 0 ? String(d.grade) : 'الكل');
     const link = /^https?:\/\/|^#/.test(String(d.link || '')) ? String(d.link).slice(0, 300) : '';
     const until = /^\d{4}-\d{2}-\d{2}$/.test(String(d.until || '')) ? String(d.until) : '';
-    newsSheet_(ss).appendRow([new Date(), g, text, link, until]);
-    if (d.promo && link) {
+    const stuN = Array.isArray(d.students) ? d.students.map(x => String(x).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 60) : [];
+    newsSheet_(ss).appendRow([new Date(), g, text, link, until, stuN.join('، ')]);
+    if (d.promo && link && !stuN.length) {
       const exam = d.pkind === 'exam';
       const who = cl.length ? ' لفصل ' + cl.join('، ') : (g === 'الكل' ? '' : ' للصف ' + ({ '4': 'الرابع', '5': 'الخامس', '6': 'السادس' })[g]);
       const show = PROMO_KINDS[d.pshow] ? d.pshow : 'bar';
@@ -1703,7 +1704,7 @@ function newsSheet_(ss) {
   let sh = ss.getSheetByName(SHEET_NEWS);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NEWS);
-    sh.getRange(1, 1, 1, 5).setValues([['وقت النشر', 'الصف أو الفصول (4 أو 5 أو 6 أو أسماء الفصول أو الكل)', 'النص', 'رابط (اختياري)', 'يظهر حتى (yyyy-mm-dd)']]);
+    sh.getRange(1, 1, 1, 6).setValues([['وقت النشر', 'الصف أو الفصول (4 أو 5 أو 6 أو أسماء الفصول أو الكل)', 'النص', 'رابط (اختياري)', 'يظهر حتى (yyyy-mm-dd)', 'طلاب محددون (اختياري)']]);
     sh.setRightToLeft(true); sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, 5).setFontWeight('bold').setFontColor('#ffffff').setBackground(NAVY);
     sh.setColumnWidth(1, 140); sh.setColumnWidth(2, 170); sh.setColumnWidth(3, 420); sh.setColumnWidth(4, 260); sh.setColumnWidth(5, 170);
@@ -1714,13 +1715,13 @@ function newsList_(ss, all) {
   const sh = ss.getSheetByName(SHEET_NEWS);
   if (!sh || sh.getLastRow() < 2) return [];
   const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Riyadh', 'yyyy-MM-dd');
-  return sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().map((r, i) => {
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().map((r, i) => {
     const until = r[4] instanceof Date ? Utilities.formatDate(r[4], Session.getScriptTimeZone() || 'Asia/Riyadh', 'yyyy-MM-dd') : String(r[4] || '').trim();
     const g = String(r[1] || 'الكل').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).trim() || 'الكل';
     const classes = /^(4|5|6|الكل)$/.test(g) ? [] : g.split(/[،,]/).map(x => x.trim()).filter(Boolean);
-    return { row: i + 2, at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), grade: classes.length ? '' : g, classes: classes, text: String(r[2] || ''), link: String(r[3] || ''), until: until };
+    return { row: i + 2, at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), grade: classes.length ? '' : g, classes: classes, text: String(r[2] || ''), link: String(r[3] || ''), until: until, students: String(r[5] || '').split(/[،,]/).map(x => x.trim()).filter(Boolean) };
   }).filter(n => n.text && (all || !n.until || n.until >= today)).reverse().slice(0, all ? 50 : 12)
-    .map(n => all ? n : { grade: n.grade, classes: n.classes, text: n.text, link: n.link, until: n.until });
+    .map(n => all ? n : { grade: n.grade, classes: n.classes, students: n.students, text: n.text, link: n.link, until: n.until });
 }
 
 
