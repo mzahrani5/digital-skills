@@ -1,5 +1,5 @@
 /* عامل الخدمة: الشبكة أولًا دائمًا (لتصل التحديثات فورًا)، والنسخة المحفوظة عند انقطاع الإنترنت فقط */
-const CACHE = 'mz-v50', ASSETS = 'mz-assets';
+const CACHE = 'mz-v51', ASSETS = 'mz-assets';
 const CORE = ['/', '/projects/', '/manifest.webmanifest', '/icon-192.png', '/og.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== ASSETS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
