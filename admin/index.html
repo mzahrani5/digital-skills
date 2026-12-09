@@ -1061,9 +1061,22 @@ async function loadAssign(){
   <label>المشروع أو الدرس</label><select id="asl">${opts}</select>
   <label>ما يظهر للطالب (اختياري)</label><input id="ast" placeholder="مثل: مشروع الوحدة الأولى">
   <label>الفصول</label><div id="asc">${mine.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(dn(c.name))}" style="width:auto" checked> ${esc(dn(c.name))}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا من «الطلاب والمعلمون».</span>'}</div>
+  <label>الإرسال إلى</label><select id="asw"><option value="">كل طلاب الفصول المختارة</option><option value="s">طلاب محددين</option></select>
+  <div id="ass" style="display:none"><select id="asf"></select><div id="asx" class="muted"></div></div>
   <label>آخر موعد للتسليم (اختياري)</label><input id="asu" type="date">
   <button id="asb">إرسال للطلاب</button><div id="asm" class="muted" style="margin:8px 0"></div>
-  <h3 style="margin:14px 0 4px">المرسلة</h3>${error?`<span class=err>${esc(error.message)}</span>`:(L||[]).map(x=>`<div class="rec"><span><b>${esc(x.text)}</b><br><span class="muted">${esc((x.classes||[]).join('، '))}${x.until?' · حتى '+esc(x.until):''}</span></span><button class="sec" style="margin:0;padding:6px 12px" data-adel="${x.id}">حذف</button></div>`).join('')||'<span class=muted>لا مشاريع مرسلة.</span>'}`;
+  <h3 style="margin:14px 0 4px">المرسلة</h3>${error?`<span class=err>${esc(error.message)}</span>`:(L||[]).map(x=>`<div class="rec"><span><b>${esc(x.text)}</b><br><span class="muted">${esc((x.classes||[]).join('، '))}${x.until?' · حتى '+esc(x.until):''}${(x.students||[]).length?'<br>🎯 مسند لـ: '+esc(x.students.join('، ')):''}</span></span><button class="sec" style="margin:0;padding:6px 12px" data-adel="${x.id}">حذف</button></div>`).join('')||'<span class=muted>لا مشاريع مرسلة.</span>'}`;
+  const STU=[];let PICK=[];
+  const fillStu=async()=>{const cl=[...document.querySelectorAll('#asc input:checked')].map(x=>x.value);
+    const {data}=await sb.from('students').select('class_name,full_name').order('full_name');
+    STU.length=0;(data||[]).filter(r=>cl.includes(dn(r.class_name))).forEach(r=>STU.push(r.full_name));
+    $('asf').innerHTML='<option value="">+ أضف طالبًا</option>'+STU.filter(n=>!PICK.includes(n)).map(n=>`<option>${esc(n)}</option>`).join('');
+    $('asx').innerHTML=PICK.map(n=>`<span class="pill" data-rm="${esc(n)}" style="cursor:pointer;margin:2px">${esc(n)} ✕</span>`).join('')||'لم تختر طلابًا بعد.'};
+  window.__asPick=()=>PICK;
+  $('asw').onchange=()=>{$('ass').style.display=$('asw').value?'block':'none';PICK=[];fillStu()};
+  $('asc').onchange=()=>{PICK=[];if($('asw').value)fillStu()};
+  $('asf').onchange=()=>{if($('asf').value)PICK.push($('asf').value);fillStu()};
+  $('asx').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){PICK=PICK.filter(n=>n!==r.dataset.rm);fillStu()}};
   $('asl').onchange=()=>{};
   const {data:CL}=await sb.from('closed_lessons').select('code');
   const lt=c=>{const x=ALL_LES.find(y=>(y[0]===4?y[1].replace(/^g4-/,''):y[1])===c);return x?x[2]:c};
@@ -1087,9 +1100,11 @@ $('asp').onclick=async e=>{
   const sel=$('asl'),les=sel.value,title=$('ast').value.trim()||sel.options[sel.selectedIndex].textContent;
   const cls=[...document.querySelectorAll('#asc input:checked')].map(x=>x.value);
   if(!cls.length){$('asm').textContent='اختر فصلًا واحدًا على الأقل.';return}
-  const {error}=await sb.from('assignments').insert({slug:window.__slug,text:title,lesson:les,classes:cls,until:$('asu').value||null});
+  const pk=$('asw')&&$('asw').value?window.__asPick():[];
+  if($('asw')&&$('asw').value&&!pk.length){$('asm').textContent='اختر طالبًا واحدًا على الأقل.';return}
+  const {error}=await sb.from('assignments').insert({slug:window.__slug,text:title,lesson:les,classes:cls,students:pk.length?pk:null,until:$('asu').value||null});
   if(error){$('asm').textContent='تعذّر: '+error.message;return}
-  await loadAssign();$('asm').textContent='أُرسل المشروع لطلاب الفصول المختارة.'};
+  await loadAssign();$('asm').textContent=(pk.length?'أُسند المشروع للطلاب المحددين فقط.':'أُرسل المشروع لطلاب الفصول المختارة.')};
 
 $('tlist').addEventListener('click',async e=>{
   const b=e.target.closest('[data-del]');if(!b)return;
