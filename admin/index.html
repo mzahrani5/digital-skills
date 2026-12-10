@@ -1237,7 +1237,20 @@ async function reportPane(){
   $('rpp').innerHTML=`<h2>التقارير</h2><p class="muted">تُطبع أو تُحفظ PDF. الفصل المختار من القائمة في الأعلى.</p>
   <div class="bx" style="margin-bottom:12px"><h3>تقرير الفصل للإدارة</h3><p class="muted">كل طلاب الفصل: عدد الدروس المسلّمة ومتوسط الدرجات ومن لم يسلّم.</p><button id="rpc">إنشاء تقرير الفصل</button></div>
   <div class="bx"><h3>تقرير طالب</h3><select id="rps">${st.map(s=>`<option value="${esc(s.n)}|${esc(s.c)}">${esc(s.n)}</option>`).join('')||'<option>لا طلاب</option>'}</select><button id="rpb">إنشاء تقرير الطالب</button></div>`;
-  $('rpc').onclick=classReport;$('rpb').onclick=studentReport}
+  $('rpc').onclick=classReport;$('rpb').onclick=studentReport;weekBox()}
+function weekBox(){
+  const d=new Date(Date.now()+3*36e5),dow=d.getUTCDay(),back=(dow+1)%7,f=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-back)),t=new Date(f.getTime()+5*864e5),ymd=x=>x.toISOString().slice(0,10),F=ymd(f),T=ymd(t);
+  const inW=r=>{if(!r.completed_at)return false;const z=ymd(new Date(new Date(r.completed_at).getTime()+3*36e5));return z>=F&&z<=T};
+  const W=rows.filter(inW),C={};
+  studs.forEach(s=>{(C[s.c]=C[s.c]||{all:[],sent:new Set()}).all.push(s.n)});
+  W.forEach(r=>{if(C[r.class_name])C[r.class_name].sent.add(r.student_name)});
+  const ks=Object.keys(C).sort((a,b)=>String(a).localeCompare(String(b),'ar'));
+  const txt='ملخص الأسبوع ('+F+' إلى '+T+')\n'+ks.map(k=>{const c=C[k],m=c.all.filter(n=>!c.sent.has(n));return '• '+dn(k)+': سلّم '+c.sent.size+' من '+c.all.length+(m.length?' — لم يسلّم: '+m.join('، '):'')}).join('\n');
+  const box=document.createElement('div');box.className='bx';box.style.marginBottom='12px';
+  box.innerHTML=`<h3>ملخص الأسبوع</h3><p class="muted">من ${esc(F)} إلى ${esc(T)} · ${AR(W.length)} مشروعًا مُسلَّمًا</p>`+(ks.length?ks.map(k=>{const c=C[k],m=c.all.filter(n=>!c.sent.has(n)),pc=c.all.length?Math.round(c.sent.size/c.all.length*100):0;
+    return `<div style="margin:10px 0"><b>${esc(dn(k))}</b> · سلّم ${AR(c.sent.size)} من ${AR(c.all.length)} (${AR(pc)}٪)${m.length?`<details><summary class="muted" style="cursor:pointer">لم يسلّم (${AR(m.length)})</summary><div class="muted" style="line-height:1.9">${m.map(esc).join('، ')}</div></details>`:' ✓'}</div>`}).join(''):'<p class="muted">لا طلاب بعد.</p>')+`<button id="wkc" class="ghost">نسخ الملخص</button> <span id="wkm" class="muted"></span>`;
+  $('rpp').insertBefore(box,$('rpp').children[1]);
+  $('wkc').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('wkm').textContent='تم النسخ'}catch(e){$('wkm').textContent='تعذّر النسخ'}}}
 async function classReport(){
   const c=$('cls').value;if(!c||c==='*'){alert('اختر فصلًا واحدًا من القائمة في الأعلى.');return}
   const sch=await schoolName();const B=bestRows(rows.filter(x=>x.class_name===c));
