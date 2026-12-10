@@ -122,7 +122,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-12-09b';
+const CODE_VER = '2026-12-10a';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -2496,7 +2496,7 @@ function tgSend_(text, link, btn, chatId) {
 function authorizeTelegram() { UrlFetchApp.fetch('https://api.telegram.org', { muteHttpExceptions: true }); Logger.log('تم منح الإذن.'); }
 
 /* ===================== نجوم الأسبوع =====================
-   - يُحسب الأسبوع الدراسي من الأحد إلى الخميس (وفي الجمعة والسبت: الأسبوع المنتهي).
+   - يُحسب الأسبوع الدراسي من السبت إلى الخميس (والجمعة: الأسبوع المنتهي).
    - فئتان: «المتميزون» (متوسط ٩ فأكثر) و«الأكثر تحسّنًا» (ارتفع متوسطه درجتين فأكثر عمّا قبل الأسبوع).
    - المعلم يراجع المرشحين ويعتمدهم (ويضيف من يشاء)، ثم تظهر النسخة المعتمدة فقط في الموقع.
    - يظهر اسم الطالب كاملًا باعتماد المعلم، ولولي الأمر أن يطلب إخفاء اسم ابنه من صفحة التقرير المفصل (STARS_OK: -1). */
@@ -2527,10 +2527,11 @@ function starOpt_(ss, code, on) {
 }
 function starsName_(name) { return String(name).replace(/\s+/g, ' ').trim(); } // الاسم كاملًا كما في كشف الفصل
 function schoolWeek_() {
-  // الأسبوع الدراسي بتوقيت الرياض: من الأحد إلى الخميس (وفي الجمعة والسبت: الأسبوع المنتهي)
+  // الأسبوع الدراسي بتوقيت الرياض: من السبت إلى الخميس (الجمعة تعرض الأسبوع المنتهي، والسبت يبدأ أسبوعًا جديدًا)
   const ymdR = Utilities.formatDate(new Date(), 'Asia/Riyadh', 'yyyy-MM-dd');
-  const noon = new Date(ymdR + 'T12:00:00Z'); const dow = noon.getUTCDay(); // الأحد = 0
-  const f = new Date(noon.getTime() - dow * 864e5), t = new Date(f.getTime() + 4 * 864e5);
+  const noon = new Date(ymdR + 'T12:00:00Z'); const dow = noon.getUTCDay(); // الأحد = 0 ... السبت = 6
+  const back = (dow + 1) % 7; // عدد الأيام منذ آخر سبت
+  const f = new Date(noon.getTime() - back * 864e5), t = new Date(f.getTime() + 5 * 864e5);
   const ymd = d => d.toISOString().slice(0, 10), from = ymd(f), to = ymd(t);
   return { from: from, to: to, t0: new Date(from + 'T00:00:00+03:00').getTime(), t1: new Date(to + 'T23:59:59+03:00').getTime() };
 }
