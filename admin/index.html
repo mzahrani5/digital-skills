@@ -536,7 +536,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </main>
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٧٤<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٧٥<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>
 const SB_URL='https://vmexqibomkusfghgavmz.supabase.co',SB_KEY='sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs';
 const $=id=>document.getElementById(id);
@@ -583,8 +583,9 @@ async function load(){
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
-  render();matrix();ovSafe();links();badges();
+  {const E=[];[['render',render],['matrix',matrix],['ov',ovSafe],['links',links],['badges',badges]].forEach(([n,f])=>{try{f()}catch(e){E.push(n+': '+(e&&e.message||e))}});window.__errs=E}
   tab((()=>{try{const t=sessionStorage.getItem('mz:admtab');return t&&document.querySelector('#tabs button[data-t="'+t+'"]')?t:'ov'}catch(e){return 'ov'}})());
+  if(window.__errs&&window.__errs.length){const d=document.createElement('div');d.className='card';d.style.cssText='border:2px solid #b3261e';d.innerHTML='<b class="err">تنبيه تقني (أرسله للأستاذ ماجد):</b><p dir="ltr" style="font-size:13px">'+window.__errs.map(esc).join('<br>')+'</p>';document.querySelector('main').prepend(d)}
 }
 function matrix(){
   const best={};
