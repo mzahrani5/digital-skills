@@ -17,6 +17,7 @@ function post(u,o){
   if(b.checkName)return rpc('t_check_name',{p_slug:s,p_cls:nm(b.cls),p_name:nm(b.name)}).then(function(r){return J(r||{ok:false,status:'busy'})});
   if(b.sentCheck)return rpc('sent_check',{p_name:nm(b.n),p_class:pre(s,b.c),p_lesson:b.l},8000).then(function(r){return J(r||{sent:false})});
   if(b.retryCheck)return rpc('retry_check',{p_name:nm(b.n),p_class:pre(s,b.c),p_lesson:b.l},8000).then(function(r){return J(r||{retry:false})});
+  if(b.exam&&b.examId&&b.name)return rpc('exam_submit',{p_name:nm(b.name),p_class:pre(s,cl(b.cls)),p_exam:String(b.examId),p_lessons:b.lessons||'',p_score:Number(b.score)||0,p_total:Number(b.total)||0,p_pct:Number(b.pct)||0,p_tasks:b.tasks||'',p_report:b.report||'',p_late:!!b.late,p_steps:b.steps||[]},20000).then(function(r){return J(r&&r.status?r:{status:'error',message:'تعذّر الحفظ، حاول بعد قليل.'})});
   if(b.retryReq)return rpc('retry_request',{p_name:nm(b.n),p_class:pre(s,b.c),p_lesson:b.l,p_note:b.note||''},10000).then(function(r){return J(r||{ok:false,message:'تعذّر الإرسال، حاول بعد قليل.'})});
   if(b.lessonId&&b.name)return rpc('submit_result2',{p_name:nm(b.name),p_class:pre(s,cl(b.cls)),p_lesson_code:b.lessonId,p_lesson_title:b.lesson,p_score:b.score,p_task:b.task,p_questions:b.quiz,p_sim_rating:b.reflect||null,p_answers:b.answers,p_report:b.report,p_due:b.late?'متأخر':'في الموعد',p_steps:b.steps||null},25000)
      .then(function(r){return J(r&&r.status?r:{status:'error',message:'تعذّر الحفظ، حاول بعد قليل.'})});
@@ -35,7 +36,8 @@ window.fetch=function(u,o){
       if(pb.report&&pb.code!=null&&!pb.lessonId&&!pb.exam){
         return rpc('parent_report',{p_code:String(pb.code),p_consent:!!pb.consent},10000).then(function(r){
           if(r&&r.ok){r.missing=[];r.exams=[];r.badges=[];r.starHist=[];r.stars=false;r.starsOn=false;(r.lessons||[]).forEach(function(l){l.task=l.task||'';l.quiz=l.quiz||'';l.answers=l.answers||'';l.late=false;l.steps=[]})}
-          if(r&&(r.ok||r.status==='consent'))return J(r);
+          if(r&&r.ok)return rpc('parent_exams',{p_code:String(pb.code)},8000).then(function(ex){if(ex&&ex.length)r.exams=ex;return J(r)});
+          if(r&&r.status==='consent')return J(r);
           return of(u,o)})}}
     if(url.indexOf(MAIN+'?action=teacher&t=')===0){var s=decodeURIComponent(url.split('&t=')[1]||'').toLowerCase();
       return rpc('t_info',{p_slug:s},6000).then(function(r){
