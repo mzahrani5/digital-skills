@@ -536,7 +536,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </main>
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٧٤<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>
 const SB_URL='https://vmexqibomkusfghgavmz.supabase.co',SB_KEY='sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs';
 const $=id=>document.getElementById(id);
@@ -583,7 +583,7 @@ async function load(){
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
-  render();matrix();overview();links();badges();
+  render();matrix();ovSafe();links();badges();
   tab((()=>{try{const t=sessionStorage.getItem('mz:admtab');return t&&document.querySelector('#tabs button[data-t="'+t+'"]')?t:'ov'}catch(e){return 'ov'}})());
 }
 function matrix(){
@@ -857,7 +857,7 @@ async function badges(){
   if(!seen){try{localStorage.setItem(k,Date.now())}catch(e){}seen=Date.now()}
   const nw=rows.filter(x=>x.completed_at&&Date.parse(x.completed_at)>seen).length;
   let pend=0;try{const {data}=await clsq(sb.from('chance_requests').select('id').eq('status','جديد'));pend=(data||[]).length}catch(e){}
-  window.__nw=nw;window.__pend=pend;setBdg('ans',nw);setBdg('ch',pend);if($('ov'))overview()}
+  window.__nw=nw;window.__pend=pend;setBdg('ans',nw);setBdg('ch',pend);if($('ov'))ovSafe()}
 function seenNow(){try{localStorage.setItem('mz:seen:'+(me&&me.full_name||''),Date.now())}catch(e){}window.__nw=0;setBdg('ans',0)}
 const PH={ex:['الاختبار النهائي','نتائج طلابك في الاختبار النهائي. احذف نتيجة طالب إن أردت أن يعيده.'],stars:['نجوم الأسبوع','راجع المرشحين من تسليمات هذا الأسبوع (السبت إلى الخميس)، ثم اعتمد من تريد ليظهروا في صفحتك.'],jr:['طلبات الانضمام','معلمون سجّلوا ويطلبون استخدام المنصة. اقبل من تعرفه، وحدّد الصفوف المسموحة له.'],fm:['أولياء الأمور والإعلانات','رموز تقارير الأولياء، وإعلانات تظهر لطلابك، وكشف الدرجات.'],ov:['نظرة عامة','ملخص سريع لما سلّمه طلابك وأين يحتاجون مساعدة.'],ans:['التسليمات','إجابات الطلاب كلها. اضغط على أي صف لترى الإجابات وتمنح الطالب فرصة أخرى.'],mx:['كشف التسليم','جدول الطلاب في مقابل الدروس. الشرطة «—» تعني أن الطالب لم يسلّم.'],as:['المشاريع المطلوبة','أرسل لطلابك مشروعًا أو درسًا برابط يفتح لهم مباشرة.'],pr:['العروض','عروض الدروس جاهزة لعرضها على الشاشة في الحصة.'],rp:['التقارير','تقرير للفصل أو لطالب بعينه، جاهز للطباعة أو الحفظ بصيغة PDF.'],ch:['المحاولات الإضافية','طلبات الطلاب لإعادة الدرس، والفرص التي مُنحت لهم.']};
 function phead(t){let a=PH[t];if(t==='people')a=isAdm()?['المعلمون والنسخ الاحتياطي','ادعُ معلمين، وأنزل نسخة احتياطية، وابدأ عامًا دراسيًا جديدًا.']:['فصولي وطلابي','أنشئ فصولك، وأضف أسماء طلابك، وخذ الرابط الذي تعطيه لهم.'];
@@ -878,6 +878,7 @@ const nC=q=>isAdm()?q.not('name','like','%|%'):q;
 const dn=c=>String(c==null?'':c).replace(/^[a-z][a-z0-9-]*\|/,'');
 const clsq=q=>{const c=$('cls').value;return c&&c!=='*'?q.eq('class_name',c):nT(q)};
 function bars(items,warn){const mx=Math.max(1,...items.map(i=>i.v));return items.map(i=>`<div class="br"><span title="${esc(i.l)}">${esc(i.l)}</span><i><u class="${warn?'w':''}" style="width:${Math.round(i.v/mx*100)}%"></u></i><em>${i.t??AR(i.v)}</em></div>`).join('')||'<span class=muted>لا بيانات</span>'}
+function ovSafe(){try{overview()}catch(e){$('ov').innerHTML='<div class="card"><b class="err">تعذّر عرض النظرة العامة:</b><p dir="ltr">'+esc(e.message||String(e))+'</p></div>'}}
 function overview(){
   const stN=studs.length||new Set(rows.map(x=>x.student_name)).size;
   const who=new Set(rows.map(x=>x.class_name+'|'+x.student_name));
