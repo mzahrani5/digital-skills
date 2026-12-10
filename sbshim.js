@@ -25,7 +25,7 @@ function get(u){
   var s=slugOf(u),a=(/[?&]action=([a-zA-Z]+)/.exec(u)||[])[1];
   if(a==='classes')return rpc('t_classes',{p_slug:s},8000).then(function(r){return J(r&&r.ok?{ok:true,classes:r.classes,closed:r.closed||[],maint:null,videos:[]}:{ok:false})});
   if(a==='prof')return rpc('t_info',{p_slug:s},8000).then(function(r){return J(r&&r.ok?{ok:true,prof:{name:r.name,school:r.school||'',region:''}}:{ok:true,prof:null})});
-  if(a==='news')return rpc('t_news',{p_slug:s},8000).then(function(r){return J(r&&r.ok?{ok:true,news:(r.news||[]).map(function(n){if(n&&n.link)n.link=String(n.link).replace(/([?&]lesson=)g4-/,'$1').replace('m-zahrani.com/?t=','m-zahrani.com/projects/?t=');return n})}:{ok:true,news:[]})});
+  if(a==='news')return Promise.all([rpc('t_news',{p_slug:s},8000),rpc('t_stars',{p_slug:s},6000)]).then(function(z){var r=z[0],st=z[1];return J(r&&r.ok?{ok:true,stars:(st&&st.top)?st:null,news:(r.news||[]).map(function(n){if(n&&n.link)n.link=String(n.link).replace(/([?&]lesson=)g4-/,'$1').replace('m-zahrani.com/?t=','m-zahrani.com/projects/?t=');return n})}:{ok:true,news:[]})});
   return Promise.resolve(J({ok:false,status:'unsupported'}))}
 window.fetch=function(u,o){
   try{var url=typeof u==='string'?u:(u&&u.url)||'';
