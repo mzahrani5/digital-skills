@@ -33,3 +33,4 @@ language sql security definer stable set search_path=public as $$
     from students s join exam_results e on e.class_name=s.class_name and e.student_name=s.full_name
     where replace(s.parent_code,'-','')=upper(regexp_replace(coalesce(p_code,''),'[^A-Za-z0-9]','','g'))),'[]'::jsonb) $$;
 grant execute on function parent_exams to anon, authenticated;
+notify pgrst, 'reload schema';

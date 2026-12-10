@@ -961,7 +961,7 @@ async function loadStars(){
 async function loadExams(){
   const el=$('exp');el.innerHTML='<p class="muted">جارٍ التحميل…</p>';
   const {data,error}=await sb.from('exam_results').select('id,class_name,student_name,lessons,score,total,pct,late,at').order('at',{ascending:false}).limit(500);
-  if(error){el.innerHTML='<p class="muted">شغّل سكربت SQL رقم 24 في Supabase ثم أعد المحاولة.</p>';return}
+  if(error){el.innerHTML='<p class="muted">تعذّر التحميل. إن لم تُشغّل سكربت 24 فشغّله ثم أعد المحاولة.</p><p dir="ltr" class="err" style="font-size:13px">'+esc(error.message||'')+'</p>';return}
   const R=data||[];
   el.innerHTML='<h2>الاختبار النهائي</h2>'+(R.length?`<p class="muted">${AR(R.length)} نتيجة</p><div class="wrap"><table><thead><tr><th>الطالب</th><th>الفصل</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th><th></th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(x.student_name)}</td><td>${esc(dn(x.class_name))}</td><td>${AR(x.score)} / ${AR(x.total)}</td><td>${AR(Math.round(Number(x.pct||0)*100))}٪</td><td>${esc(String(x.at).slice(0,10))}${x.late?' · متأخر':''}</td><td><button class="ghost" data-xd="${x.id}">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">لا توجد نتائج بعد. ستظهر هنا حين يسلّم طلابك الاختبار النهائي من رابطك.</p>');
   el.onclick=async e=>{const b=e.target.closest('[data-xd]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف'}},3500);return}
