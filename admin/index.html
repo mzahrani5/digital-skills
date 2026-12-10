@@ -486,7 +486,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div class="card" id="bkCard" data-p="people" hidden>
 <h2>نسخة احتياطية كاملة</h2>
 <p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
-<button id="bk">تنزيل نسخة احتياطية</button><div id="bkm" class="muted" style="margin-top:8px"></div>
+<button id="bk">تنزيل نسخة احتياطية</button> <button id="bkx" class="ghost">تصدير Excel</button><div id="bkm" class="muted" style="margin-top:8px"></div>
 </div>
 <div class="card" id="nyCard" data-p="people" hidden>
 <h2>بداية عام جديد</h2>
@@ -542,7 +542,7 @@ async function boot(){
   $('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');{const pb=document.querySelector('#tabs button[data-t="people"]');if(pb)pb.querySelector('span').textContent=p.role==='admin'?'المعلمون والنسخ':'فصولي وطلابي'}
   if(p.role==='admin'){$('jrtab').hidden=false;setTimeout(()=>{try{loadJr()}catch(e){}},1500)}
   setTimeout(()=>{try{chatBadge();setInterval(chatBadge,60000)}catch(e){}},2500);
-  $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
+  $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=false;$('bk').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
   window.__mine=null;if(p.role!=='admin'){const {data:tc}=await sb.from('teacher_classes').select('class_name').eq('teacher_id',session.user.id);window.__mine=new Set((tc||[]).map(x=>x.class_name))}
   const {data:cs}=await nC(sb.from('classes').select('name')).order('name');
   const mine=mineOnly(cs||[]);$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');
@@ -928,6 +928,22 @@ async function doBackup(){
   catch(e){$('bkm').textContent='تعذّر: '+e.message}
   $('bk').disabled=false;return ok}
 $('bk').onclick=doBackup;
+
+$('bkx').onclick=async()=>{
+  const m=$('bkm'),b=$('bkx');b.disabled=true;
+  const NM={classes:'الفصول',students:'الطلاب',submissions:'التسليمات',attempts:'المحاولات',extra_chances:'فرص إضافية',quizzes:'الاختبارات',quiz_results:'نتائج الاختبارات',assignments:'المشاريع المطلوبة',announcements:'الإعلانات'};
+  try{m.textContent='جارٍ تجهيز الملف…';const X=await loadXL(),wb=X.utils.book_new();let tot=0;
+    for(const t of Object.keys(NM)){m.textContent='جارٍ تحميل '+NM[t]+'…';let all=[],i=0;
+      for(;;){let q=sb.from(t).select('*');if(isAdm()&&['classes','students','submissions','attempts','extra_chances','quiz_results'].includes(t))q=q.not(t==='classes'?'name':'class_name','like','%|%');
+        const {data,error}=await q.range(i,i+999);if(error){if(i===0){all=null;break}throw new Error(t+': '+error.message)}all=all.concat(data||[]);if(!data||data.length<1000)break;i+=1000}
+      if(!all||!all.length)continue;tot+=all.length;
+      const rows=all.map(r=>{const o={};Object.keys(r).forEach(k=>{const v=r[k];o[k]=v&&typeof v==='object'?JSON.stringify(v):v});return o});
+      const ws=X.utils.json_to_sheet(rows);if(!ws['!views'])ws['!views']=[{RTL:true}];X.utils.book_append_sheet(wb,ws,NM[t].slice(0,31))}
+    if(!wb.SheetNames.length)throw new Error('لا توجد بيانات للتصدير');
+    X.writeFile(wb,'بيانات-المنصة-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    m.textContent='تم تصدير '+AR(tot)+' سجلًا في ملف Excel: '+wb.SheetNames.join('، ')}
+  catch(e){m.textContent='تعذّر التصدير: '+e.message}
+  b.disabled=false};
 $('nyb').onclick=async()=>{
   const lb=$('nyl').value.trim();
   if(!lb){$('nym').textContent='اكتب اسم العام، مثل: ١٤٤٧-١٤٤٨.';return}
