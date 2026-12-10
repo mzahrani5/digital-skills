@@ -1012,11 +1012,11 @@ function lkRow(t,u){return `<div class="rec" style="padding:8px 12px;align-items
 function links(){
   const B='https://m-zahrani.com/'+(window.__slug?'?t='+window.__slug:'');
   const g=[['الصف الرابع',B+'#lessons/4'],['الصف الخامس',B+'#lessons/5'],['الصف السادس',B+'#lessons/6']];
-  $('lkp').innerHTML=`<h2>روابط الدروس</h2><p class="muted">أرسل لطلابك رابط صف كامل، أو رابط درس واحد ليفتح عليه مباشرة.</p>
+  $('lkp').innerHTML=`<details><summary style="cursor:pointer;font-weight:700;font-size:15px">روابط مباشرة لدرس أو صف (اختياري)</summary><p class="muted" style="margin-top:8px">طلابك يصلون لكل الدروس من رابط موقعك في الأعلى. استخدم هذه فقط لإرسال درس بعينه.</p>
   <div class="bx" style="margin-bottom:10px"><h3 style="margin:0 0 6px;font-size:15px">روابط الصفوف</h3>${g.map(x=>lkRow(x[0],x[1])).join('')}</div>
   <div class="bx"><h3 style="margin:0 0 6px;font-size:15px">رابط درس بعينه</h3>
   <select id="lksel" style="margin-bottom:8px">${LES.map(l=>`<option value="${esc(B+'#l/g4-'+l[0])}" data-t="${esc(l[1])}">${esc(l[1])}</option>`).join('')}</select>
-  <div style="display:flex;gap:8px"><button id="lkcp" style="flex:1;margin:0">نسخ رابط الدرس</button><button id="lkwa" class="sec" style="flex:1;margin:0">واتساب</button></div></div>`;
+  <div style="display:flex;gap:8px"><button id="lkcp" style="flex:1;margin:0">نسخ رابط الدرس</button><button id="lkwa" class="sec" style="flex:1;margin:0">واتساب</button></div></div></details>`;
   const cur=()=>{const o=$('lksel').selectedOptions[0];return [o.dataset.t,o.value]};
   $('lkcp').onclick=async()=>{const b=$('lkcp');try{await navigator.clipboard.writeText(cur()[1]);b.textContent='✓ نُسخ'}catch(x){b.textContent='انسخه يدويًا'}setTimeout(()=>b.textContent='نسخ رابط الدرس',1500)};
   $('lkwa').onclick=()=>{const [t,u]=cur();window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank','noopener')}}
