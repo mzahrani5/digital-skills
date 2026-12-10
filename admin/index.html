@@ -64,7 +64,12 @@ th{background:#f0f5fa;color:var(--mut);font-weight:700;font-size:14px}tr.r:hover
 .mx th,.mx td{font-size:13px;padding:6px 4px;text-align:center;min-width:64px}.mx th:first-child,.mx td:first-child{text-align:right;min-width:150px;position:sticky;right:0;background:#fff}
 .mx th:first-child{background:#eef3f8}.d{background:#e3f4ee;color:#0b5a4c;font-weight:700}.n{background:#fdeceb;color:#b3261e}
 .und{margin-top:10px;font-size:15px}.und b{display:block;margin:6px 0 2px}.chip{display:inline-block;background:#fdeceb;color:#8a1f18;border-radius:16px;padding:3px 10px;margin:2px}.chip.g{background:#e3f4ee;color:#0b5a4c}
-.qat{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:12px 6px;background:#fff;border:1px solid #e3eaf2;border-radius:14px;color:#14263F;box-shadow:none;min-height:0}.qat b{font-size:24px;line-height:1.1}.qat span{font-size:12px;color:#64748b;font-weight:500;line-height:1.35;text-align:center}</style>
+.qat{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:12px 6px;background:#fff;border:1px solid #e3eaf2;border-radius:14px;color:#14263F;box-shadow:none;min-height:0}.qat b{font-size:24px;line-height:1.1}.qat span{font-size:12px;color:#64748b;font-weight:500;line-height:1.35;text-align:center}.fold{border:1px solid #dbe5ef;border-radius:12px;padding:0 14px;margin:14px 0 0;background:#fbfdff}
+.fold>summary{cursor:pointer;font-weight:800;padding:14px 0;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold[open]>summary{border-bottom:1px solid #e3eaf2;margin-bottom:10px}
+.fold[open]{padding-bottom:14px}
+</style>
 <style id="v2">
 /* ===== v2: هوية المنصة (أزرق داكن + برتقالي + أخضر + مربعات رقمي) ===== */
 :root{--navy:#16324f;--navy2:#0f2539;--or:#e8692f;--sun:#f6c445;--teal:#17806f;--p:#17806f;--p2:#1f9a86;--ink:#14283d;--mut:#596b7d;--line:#d3dde6;--bg:#edf2f6;--fd:Cairo,Tajawal,Tahoma,sans-serif}
@@ -446,12 +451,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div class="card" data-p="stars" id="starp"></div>
 <div class="card" data-p="ex" id="exp"></div>
 <div class="card" id="impCard" data-p="people" hidden>
-<h2>استيراد البيانات من الجدول القديم</h2>
+<details class="fold" style="border:0;margin:0"><summary>📥 استيراد البيانات من الجدول القديم</summary>
 <p class="muted">اختر ملف import.json الذي أرسلته لك. الاستيراد يتخطى أي جدول فيه بيانات مسبقًا، فلا يتكرر شيء.</p>
 <input id="file" type="file" accept=".json,application/json">
 <button id="imp" disabled>ابدأ الاستيراد</button>
 <div id="log" hidden></div>
-</div>
+</details></div>
 <div class="card" data-p="mx">
 <h2>كشف التسليم</h2>
 <p class="muted">لكل طالب درجته في كل درس، و«—» تعني لم يسلّم. اختر درسًا من القائمة أدناه لترى من لم يسلّم فيه.</p>
@@ -465,24 +470,30 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div class="row"><button class="sec" id="csv">تصدير CSV</button><button class="sec" id="out">تسجيل الخروج</button></div>
 </div>
 <div class="card" id="stuCard" data-p="people">
-<h2>إضافة طلاب لفصل</h2>
+<h2>طلاب فصولي</h2>
+<p class="muted" style="margin-top:0">اضغط على الفصل لعرض أسمائه.</p>
+<div id="stl" class="clist"></div>
+<details class="fold" id="addFold"><summary>➕ إضافة طلاب لفصل</summary>
 <p class="muted">اكتب أسماء الطلاب كما هي في كشف المدرسة، اسم في كل سطر. الأسماء الموجودة لا تتكرر. يمكنك نسخها من عمود في Excel ولصقها هنا.</p>
 <label>الفصل</label><select id="sc"></select>
 <label>رفع ملف Excel بالأسماء</label><input id="sx" type="file" accept=".xlsx,.xls,.csv" style="padding:10px;background:#fff"><div id="sxm" class="muted" style="margin:4px 0 8px">اختر ملفًا فتظهر الأسماء في الخانة التالية لتراجعها قبل الإضافة.</div>
 <label>الأسماء</label><textarea id="sn" rows="6" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6"></textarea>
 <button id="sadd">إضافة الطلاب</button><div id="smsg" class="muted" style="margin-top:8px"></div>
-<h3 style="margin:18px 0 4px">طلاب فصولي <span class="muted" style="font-weight:500;font-size:13px">(اضغط على الفصل لعرض أسمائه)</span></h3><div id="stl" class="clist"></div>
+</details>
 </div>
 <div class="card" id="mcCard" data-p="people" hidden>
-<h2>مساحتي</h2>
+<h2>فصولي</h2>
+<div id="mclist" class="clist"></div>
+<details class="fold"><summary>➕ إضافة فصل</summary>
+<div class="row"><div><label>اسم الفصل كما تريده</label><input id="mcn" placeholder="مثل: خامس أ"></div><div><label>الصف</label><select id="mcg"><option value="4">رابع</option><option value="5" selected>خامس</option><option value="6">سادس</option></select></div></div>
+<button id="mcb">إضافة الفصل</button><div id="mcm" class="muted" style="margin-top:8px"></div>
+</details>
+<details class="fold"><summary>⚙️ اسم المدرسة والرابط</summary>
 <span id="mlink" hidden></span><button id="mcp" hidden></button>
 <label>اسم مدرستي</label><input id="msch" placeholder="يظهر في تقارير طلابي">
 <details style="margin:8px 0"><summary class="muted">تغيير اسم الرابط (قبل إنشاء أول فصل فقط)</summary><input id="mslug" dir="ltr" placeholder="حروف إنجليزية صغيرة وأرقام"></details>
 <button id="msv" class="sec">حفظ</button>
-<h3 style="margin:16px 0 4px">إضافة فصل</h3>
-<div class="row"><div><label>اسم الفصل كما تريده</label><input id="mcn" placeholder="مثل: خامس أ"></div><div><label>الصف</label><select id="mcg"><option value="4">رابع</option><option value="5" selected>خامس</option><option value="6">سادس</option></select></div></div>
-<button id="mcb">إضافة الفصل</button><div id="mcm" class="muted" style="margin-top:8px"></div>
-<h3 style="margin:16px 0 4px">فصولي</h3><div id="mclist" class="clist"></div>
+</details>
 </div>
 <div class="card" id="bkCard" data-p="people" hidden>
 <h2>نسخة احتياطية كاملة</h2>
