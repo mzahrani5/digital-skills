@@ -516,8 +516,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <hr style="border:0;border-top:2px solid #e3eaf2;margin:22px 0 14px">
 <h3 style="margin:0 0 4px">دعوة معلم جديد</h3>
 <label>اسم المعلم</label><input id="tn"><label>بريده الإلكتروني</label><input id="te" type="email" dir="ltr" inputmode="email">
-<label>الصف الذي يدرّسه</label><select id="tg"><option value="4">رابع</option><option value="5">خامس</option><option value="6">سادس</option></select>
-<p class="muted">يكفي الصف: بعد دخوله ينشئ المعلم فصوله وطلابه بنفسه ويحصل على رابط خاص لطلابه.</p><div id="tcl" hidden></div>
+<label>الصفوف المسموحة</label><div id="tg" style="display:flex;gap:16px;flex-wrap:wrap;margin:6px 0"><label><input type="checkbox" value="4" checked> الرابع</label><label><input type="checkbox" value="5" checked> الخامس</label><label><input type="checkbox" value="6" checked> السادس</label></div>
+<p class="muted">كل الصفوف محددة تلقائيًا. بعد دخوله ينشئ المعلم فصوله وطلابه بنفسه ويحصل على رابط خاص لطلابه.</p><div id="tcl" hidden></div>
 <button id="tadd">دعوة المعلم</button><div id="tmsg" class="muted" style="margin-top:8px"></div>
 <div id="tlist" style="margin-top:14px"></div>
 </div>
@@ -832,10 +832,11 @@ $('tadd').onclick=async()=>{
   const name=$('tn').value.trim(),email=$('te').value.trim().toLowerCase();
   const cls=[...document.querySelectorAll('#tcl input:checked')].map(i=>i.value);
   if(!name||!email){$('tmsg').textContent='اكتب اسم المعلم وبريده.';return}
-  const inv={email,full_name:name,classes:[],grade:Number($('tg').value)};
+  const gs=[...document.querySelectorAll('#tg input:checked')].map(i=>Number(i.value));if(!gs.length){$('tmsg').textContent='اختر صفًا واحدًا على الأقل.';return}
+  const inv={email,full_name:name,classes:[],grade:gs.length===3?null:gs[0]};
   const {error}=await sb.from('teacher_invites').upsert(inv);
   if(error){$('tmsg').textContent='تعذّرت الدعوة: '+error.message;return}
-  $('tmsg').textContent='تمت الدعوة. يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
+  $('tmsg').textContent=(gs.length===2?'تمت الدعوة بالصف الأول فقط؛ بعد دخوله عدّل الصفوف من ⚙️ تعديل الصلاحيات. ':'تمت الدعوة. ')+'يفتح المعلم هذه الصفحة، ويضغط «معلم جديد؟ أنشئ حسابك» ببريده نفسه.';$('tn').value='';$('te').value='';await loadTeachers()};
 
 
 function setBdg(t,n){const b=document.querySelector('#tabs button[data-t="'+t+'"]');if(!b)return;let x=b.querySelector('.bdg');
