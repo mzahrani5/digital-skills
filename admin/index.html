@@ -475,8 +475,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </div>
 <div class="card" id="mcCard" data-p="people" hidden>
 <h2>مساحتي</h2>
-<label>رابط طلابي (أعطه لطلابك فيسلّمون عليه)</label>
-<div class="rec"><span id="mlink" dir="ltr" class="muted" style="word-break:break-all"></span><button id="mcp" style="margin:0;padding:6px 12px;flex:none">نسخ</button></div>
+<span id="mlink" hidden></span><button id="mcp" hidden></button>
 <label>اسم مدرستي</label><input id="msch" placeholder="يظهر في تقارير طلابي">
 <details style="margin:8px 0"><summary class="muted">تغيير اسم الرابط (قبل إنشاء أول فصل فقط)</summary><input id="mslug" dir="ltr" placeholder="حروف إنجليزية صغيرة وأرقام"></details>
 <button id="msv" class="sec">حفظ</button>
@@ -1009,13 +1008,18 @@ $('mcb').onclick=async()=>{
   if(!data||!data.ok){$('mcm').textContent=(data&&data.message)||'تعذّر.';return}
   $('mcm').textContent='أُضيف الفصل «'+n+'». أضف طلابه من بطاقة «إضافة طلاب».';$('mcn').value='';await boot()};
 
-function lkRow(t,u){return `<div class="rec"><span><b>${esc(t)}</b><br><span class="muted" dir="ltr" style="word-break:break-all">${esc(u)}</span></span><span style="display:flex;gap:6px;flex:none"><button style="margin:0;padding:6px 12px" data-cp="${esc(u)}">نسخ</button><a href="https://wa.me/?text=${encodeURIComponent(t+'\n'+u)}" target="_blank" rel="noopener"><button class="sec" style="margin:0;padding:6px 12px">واتساب</button></a></span></div>`}
+function lkRow(t,u){return `<div class="rec" style="padding:8px 12px;align-items:center"><b style="font-size:14.5px">${esc(t)}</b><span style="display:flex;gap:6px;flex:none"><button style="margin:0;padding:5px 12px;font-size:13px" data-cp="${esc(u)}">نسخ</button><a href="https://wa.me/?text=${encodeURIComponent(t+'\n'+u)}" target="_blank" rel="noopener"><button class="sec" style="margin:0;padding:5px 12px;font-size:13px">واتساب</button></a></span></div>`}
 function links(){
   const B='https://m-zahrani.com/'+(window.__slug?'?t='+window.__slug:'');
   const g=[['الصف الرابع',B+'#lessons/4'],['الصف الخامس',B+'#lessons/5'],['الصف السادس',B+'#lessons/6']];
-  $('lkp').innerHTML=`<h2>روابط للطلاب</h2><p class="muted">أرسل الرابط لطلابك، فيفتحه الطالب ويختار فصله واسمه ثم يسلّم. لا يحتاج حسابًا.</p>
-  <div class="bx" style="margin-bottom:12px"><h3>الموقع ودروس كل صف</h3>${lkRow('موقع المهارات الرقمية',B)}${g.map(x=>lkRow(x[0],x[1])).join('')}</div>
-  <div class="bx"><h3>دروس الصف الرابع (رابط مباشر لكل درس)</h3>${LES.map(l=>lkRow(l[1],B+'#l/g4-'+l[0])).join('')}</div>`}
+  $('lkp').innerHTML=`<h2>روابط الدروس</h2><p class="muted">أرسل لطلابك رابط صف كامل، أو رابط درس واحد ليفتح عليه مباشرة.</p>
+  <div class="bx" style="margin-bottom:10px"><h3 style="margin:0 0 6px;font-size:15px">روابط الصفوف</h3>${g.map(x=>lkRow(x[0],x[1])).join('')}</div>
+  <div class="bx"><h3 style="margin:0 0 6px;font-size:15px">رابط درس بعينه</h3>
+  <select id="lksel" style="margin-bottom:8px">${LES.map(l=>`<option value="${esc(B+'#l/g4-'+l[0])}" data-t="${esc(l[1])}">${esc(l[1])}</option>`).join('')}</select>
+  <div style="display:flex;gap:8px"><button id="lkcp" style="flex:1;margin:0">نسخ رابط الدرس</button><button id="lkwa" class="sec" style="flex:1;margin:0">واتساب</button></div></div>`;
+  const cur=()=>{const o=$('lksel').selectedOptions[0];return [o.dataset.t,o.value]};
+  $('lkcp').onclick=async()=>{const b=$('lkcp');try{await navigator.clipboard.writeText(cur()[1]);b.textContent='✓ نُسخ'}catch(x){b.textContent='انسخه يدويًا'}setTimeout(()=>b.textContent='نسخ رابط الدرس',1500)};
+  $('lkwa').onclick=()=>{const [t,u]=cur();window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank','noopener')}}
 $('lkp').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='✓ نُسخ'}catch(x){b.textContent='انسخه يدويًا'}setTimeout(()=>b.textContent='نسخ',1500)};
 
