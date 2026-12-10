@@ -536,7 +536,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </main>
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٧٧<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٧٨<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -575,8 +575,13 @@ async function boot(){
   await loadStuClasses();myGrade();if(p.role!=='admin')renderCls();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
   await load();
 }
+function finLoad(){
+  {const E=[];[['render',render],['matrix',matrix],['ov',ovSafe],['links',links],['badges',badges]].forEach(([n,f])=>{try{f()}catch(e){E.push(n+': '+(e&&e.message||e))}});window.__errs=E}
+  tab((()=>{try{const t=sessionStorage.getItem('mz:admtab');return t&&document.querySelector('#tabs button[data-t="'+t+'"]')?t:'ov'}catch(e){return 'ov'}})());
+  if(window.__errs&&window.__errs.length){const d=document.createElement('div');d.className='card';d.style.cssText='border:2px solid #b3261e';d.innerHTML='<b class="err">تنبيه تقني (أرسله للأستاذ ماجد):</b><p dir="ltr" style="font-size:13px">'+window.__errs.map(esc).join('<br>')+'</p>';document.querySelector('main').prepend(d)}
+}
 async function load(){
-  const c=$('cls').value;if(!c)return;
+  const c=$('cls').value;if(!c){rows=[];studs=[];finLoad();return}
   let q=sb.from('submissions').select('id,class_name,student_name,lesson_code,lesson_title,score,completed_at');
   q=c!=='*'?q.eq('class_name',c):nT(q);
   const {data:r,error}=await q.order('completed_at',{ascending:false}).limit(1000);
@@ -585,9 +590,7 @@ async function load(){
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
-  {const E=[];[['render',render],['matrix',matrix],['ov',ovSafe],['links',links],['badges',badges]].forEach(([n,f])=>{try{f()}catch(e){E.push(n+': '+(e&&e.message||e))}});window.__errs=E}
-  tab((()=>{try{const t=sessionStorage.getItem('mz:admtab');return t&&document.querySelector('#tabs button[data-t="'+t+'"]')?t:'ov'}catch(e){return 'ov'}})());
-  if(window.__errs&&window.__errs.length){const d=document.createElement('div');d.className='card';d.style.cssText='border:2px solid #b3261e';d.innerHTML='<b class="err">تنبيه تقني (أرسله للأستاذ ماجد):</b><p dir="ltr" style="font-size:13px">'+window.__errs.map(esc).join('<br>')+'</p>';document.querySelector('main').prepend(d)}
+  finLoad()
 }
 function matrix(){
   const best={};
