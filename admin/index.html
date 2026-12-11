@@ -536,7 +536,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </main>
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٧٨<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٠<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -906,17 +906,11 @@ function overview(){
   <div class="bx"><h3>أقل الدروس متوسطًا للدرجات</h3>${bars(av.map(a=>({l:a.l,v:a.v,t:AR(a.v.toFixed(1))})),true)}</div>
   ${clItems.length>1?`<div class="bx"><h3>نسبة من سلّم في كل فصل</h3>${bars(clItems)}</div>`:''}
   <div class="bx"><h3>آخر التسليمات</h3>${last||'<span class=muted>لا تسليمات</span>'}</div></div>`;
-  if(!isAdm()){const h=$('ov').querySelector('.hero');if(h)h.outerHTML=teacherHome(cn);
-    const g=$('ov').querySelector('.gr');if(g){const bs=[...g.children],lastB=bs.pop();const d=document.createElement('details');d.className='fold';d.innerHTML='<summary>📊 إحصاءات الدروس والفصول</summary><div class="gr" style="margin-top:6px"></div>';bs.forEach(b=>d.querySelector('.gr').appendChild(b));g.parentNode.insertBefore(d,g);g.replaceWith(lastB)}}}
+  if(!isAdm()){const h=$('ov').querySelector('.hero');if(h)h.insertAdjacentHTML('beforebegin',teacherHome(cn))}}
 function teacherHome(cn){
-  const nm=((me&&me.full_name)||'').replace(/^(الأستاذ|أ\.|المعلم)\s+/,'').split(' ').slice(0,2).join(' ');
-  const T=(t,i,l,c)=>`<button class="tl" data-t="${t}" style="--c:${c}"><i>${i}</i><span>${l}</span></button>`;
-  return `<div class="hi"><div><small>${esc(cn)}</small><h2>مرحبًا ${esc(nm)} 👋</h2></div><button class="sec" id="qcl" style="margin:0;width:auto">🔗 انسخ رابط طلابي</button></div>
+  return `<div style="margin:0 0 10px"><button class="sec" id="qcl" style="margin:0;width:auto;padding:8px 14px;font-size:14px">🔗 انسخ رابط طلابي</button></div>
   ${qaBar()}
-  <div class="sech">كل ما تحتاجه</div>
-  <div class="tls">${T('as','📤','أرسل مشروعًا','#f26b21')}${T('ans','📝','التسليمات','#1f6fb2')}${T('mx','📋','كشف التسليم','#0f8a6d')}${T('rp','📈','التقارير','#b8860b')}
-  ${T('stars','⭐','نجوم الأسبوع','#d99a00')}${T('ex','🎓','الاختبار النهائي','#7a4bc4')}${T('fm','💬','الأولياء والإعلانات','#0e7c9b')}${T('chat','🗨️','المحادثات','#c2410c')}
-  ${T('pr','🖥️','العروض','#5b5bd6')}${T('people','👥','فصولي وطلابي','#1e8e3e')}</div>`}
+  `}
 function qaBar(){
   if(isAdm())return '';
   const d=new Date(Date.now()+3*36e5),back=(d.getUTCDay()+1)%7,f=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-back)),t=new Date(f.getTime()+5*864e5),ymd=x=>x.toISOString().slice(0,10),F=ymd(f),T=ymd(t);
