@@ -122,7 +122,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-12-10b';
+const CODE_VER = '2026-12-11a';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -1054,7 +1054,8 @@ function admin_(ss, d) {
     const cl = Array.isArray(d.classes) ? d.classes.map(x => String(x).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 30) : [];
     const g = cl.length ? cl.join('، ') : (['4', '5', '6'].indexOf(String(d.grade)) >= 0 ? String(d.grade) : 'الكل');
     const link = /^https?:\/\/|^#/.test(String(d.link || '')) ? String(d.link).slice(0, 300) : '';
-    const until = /^\d{4}-\d{2}-\d{2}$/.test(String(d.until || '')) ? String(d.until) : '';
+    let until = /^\d{4}-\d{2}-\d{2}$/.test(String(d.until || '')) ? String(d.until) : '';
+    if (!until && d.pkind !== 'exam' && /^(مشروع|مشاريع)\s*:/.test(text)) until = fridayYmd_(); // بلا موعد محدد: يستمر المشروع حتى جمعة الأسبوع ثم يُخفى تلقائيًا
     const stuN = Array.isArray(d.students) ? d.students.map(x => String(x).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 60) : [];
     newsSheet_(ss).appendRow([new Date(), g, text, link, until, stuN.join('، ')]);
     if (d.promo && link && !stuN.length) {
@@ -1071,7 +1072,7 @@ function admin_(ss, d) {
     let tgm = '';
     if (d.tg && !stuN.length) {
       const exam = d.pkind === 'exam', who = cl.length ? ' لفصل ' + cl.join('، ') : '';
-      const r = tgSend_((exam ? '📝 اختبار جديد' : '📌 مشروع جديد') + who + '\n\n' + text.replace(/^(مشروع|مشاريع|اختبار):\s*/, '') + (until ? '\n⏰ آخر موعد: ' + until : ''), link, exam ? 'ابدأ الاختبار' : 'ابدأ الحل');
+      const r = tgSend_((exam ? '📝 اختبار جديد' : '📌 مشروع جديد') + who + '\n\n' + text.replace(/^(مشروع|مشاريع|اختبار):\s*/, '') + (until ? '\n⏰ آخر موعد: ' + dueDay_(until) + ' ' + until : ''), link, exam ? 'ابدأ الاختبار' : 'ابدأ الحل');
       tgm = r.ok ? '، ونُشر في قناة التلجرام' : ' (لم يُنشر في التلجرام: ' + r.message + ')';
     }
     return { ok: true, message: 'نُشر الإعلان في الموقع' + tgm + '.', news: newsList_(ss, true) };
@@ -2701,6 +2702,7 @@ function promoSheet_(ss) {
   }
   return sh;
 }
+function fridayYmd_() { const tz = 'Asia/Riyadh', dow = Number(Utilities.formatDate(new Date(), tz, 'u')) % 7; let n = (5 - dow + 7) % 7; if (n === 0) n = 7; return Utilities.formatDate(new Date(Date.now() + n * 86400000), tz, 'yyyy-MM-dd'); }
 function ymd_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone() || 'Asia/Riyadh', 'yyyy-MM-dd') : String(v || '').trim().slice(0, 10); }
 function promoRow_(d) {
   const t = (v, n) => String(v || '').replace(/[ \t]+/g, ' ').trim().slice(0, n);

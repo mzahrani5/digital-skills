@@ -579,6 +579,7 @@ async function boot(){
 }
 async function loadChatCfg(){try{const {data}=await sb.rpc('my_chat_cfg');if(data){$('mchon').checked=data.on!==false;$('mchlb').value=data.label||''}const rg=await sb.rpc('my_region');if(typeof rg.data==='string'){$('mreg').value=rg.data;window.__reg=rg.data;try{localStorage.setItem('mz:reg',rg.data)}catch(e){}}}catch(e){}}
 $('mchsv').onclick=async()=>{const m=$('mchm');m.textContent='جارٍ الحفظ…';let {error}=await sb.rpc('set_chat_cfg',{p_on:$('mchon').checked,p_label:$('mchlb').value});if(!error){const r2=await sb.rpc('set_region',{p_region:$('mreg').value});error=r2.error;if(!error){window.__reg=$('mreg').value.trim();try{localStorage.setItem('mz:reg',window.__reg)}catch(e){}}}m.textContent=error?'شغّل سكربت SQL رقم 26 أولًا. '+error.message:'✓ حُفظ. يظهر التغيير للطلاب خلال دقائق.'};
+function friYmd(){const d=new Date();let n=(5-d.getDay()+7)%7;if(n===0)n=7;d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function finLoad(){
   {const E=[];[['render',render],['matrix',matrix],['ov',ovSafe],['links',links],['badges',badges]].forEach(([n,f])=>{try{f()}catch(e){E.push(n+': '+(e&&e.message||e))}});window.__errs=E;if(me&&me.role!=='admin')loadChatCfg()}
   tab((()=>{try{const t=sessionStorage.getItem('mz:admtab');return t&&document.querySelector('#tabs button[data-t="'+t+'"]')?t:'ov'}catch(e){return 'ov'}})());
@@ -1189,7 +1190,7 @@ async function loadAssign(){
   <label>الفصول</label><div id="asc">${mine.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(dn(c.name))}" style="width:auto" checked> ${esc(dn(c.name))}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا من «الطلاب والمعلمون».</span>'}</div>
   <label>الإرسال إلى</label><select id="asw"><option value="">كل طلاب الفصول المختارة</option><option value="s">طلاب محددين</option></select>
   <div id="ass" style="display:none"><select id="asf"></select><div id="asx" class="muted"></div></div>
-  <label>آخر موعد للتسليم (اختياري)</label><input id="asu" type="date">
+  <label>آخر موعد للتسليم</label><input id="asu" type="date" value="${friYmd()}"><div class="muted" style="font-size:13px">يُملأ تلقائيًا بجمعة هذا الأسبوع، ثم يُغلق المشروع ويختفي عن الطلاب بعدها. يمكنك تغيير اليوم.</div>
   <button id="asb">إرسال للطلاب</button><div id="asm" class="muted" style="margin:8px 0"></div>
   <h3 style="margin:14px 0 4px">المرسلة</h3>${error?`<span class=err>${esc(error.message)}</span>`:(L||[]).map(x=>`<div class="rec"><span><b>${esc(x.text)}</b><br><span class="muted">${esc((x.classes||[]).join('، '))}${x.until?' · حتى '+esc(x.until):''}${(x.students||[]).length?'<br>🎯 مسند لـ: '+esc(x.students.join('، ')):''}</span></span><button class="sec" style="margin:0;padding:6px 12px" data-adel="${x.id}">حذف</button></div>`).join('')||'<span class=muted>لا مشاريع مرسلة.</span>'}`;
   const STU=[];let PICK=[];
@@ -1228,7 +1229,7 @@ $('asp').onclick=async e=>{
   if(!cls.length){$('asm').textContent='اختر فصلًا واحدًا على الأقل.';return}
   const pk=$('asw')&&$('asw').value?window.__asPick():[];
   if($('asw')&&$('asw').value&&!pk.length){$('asm').textContent='اختر طالبًا واحدًا على الأقل.';return}
-  const {error}=await sb.from('assignments').insert({slug:window.__slug,text:title,lesson:les,classes:cls,students:pk.length?pk:null,until:$('asu').value||null});
+  const {error}=await sb.from('assignments').insert({slug:window.__slug,text:title,lesson:les,classes:cls,students:pk.length?pk:null,until:$('asu').value||friYmd()});
   if(error){$('asm').textContent='تعذّر: '+error.message;return}
   await loadAssign();$('asm').textContent=(pk.length?'أُسند المشروع للطلاب المحددين فقط.':'أُرسل المشروع لطلاب الفصول المختارة.')};
 
