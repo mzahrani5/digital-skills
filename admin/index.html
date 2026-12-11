@@ -541,7 +541,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٣<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٤<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -992,9 +992,9 @@ function certPrint(){const ch=[...$('certp').querySelectorAll('#clist input:chec
   const imgs=ch.map(n=>`<img class="cpg" src="${certCanvas(n).toDataURL('image/jpeg',.92)}">`).join('');
   certShow(`<style>@page{size:A4 landscape;margin:0}.cpg{display:block;width:100%;margin:0 0 12px;border:1px solid #ccd}@media print{.cpg{width:297mm;height:210mm;margin:0;border:0;page-break-after:always;break-after:page}}</style><div class="row noprint" style="gap:8px;margin-bottom:10px"><button type="button" onclick="window.print()">🖨️ طباعة / حفظ PDF (${AR(ch.length)} شهادة)</button></div>${imgs}`)}
 function certGeneral(){const c=dn($('cls').value);
-  const gr=/الرابع|الخامس|السادس/.exec(c);const l1=gr?'طلاب الصف '+gr[0]:'طلاب '+c;
+  const l1='طلاب المهارات الرقمية';
   const s=cState(),cv=drawGeneral({l1,l2:'بإنهاء '+s.term,teacher:me.full_name||''}),u=cv.toDataURL('image/png');
-  const cap='🎉 مبارك ل'+l1+' إنهاء '+s.term+'!\nأنجزتم مشاريعكم وتعلّمتم مهارات جديدة، وكنتم عند حسن الظن. وشكرًا لكل ولي أمر داعم 💙\n— معلمكم '+(me.full_name||'')+' · المهارات الرقمية';
+  const cap='🎉 مبارك لكم إنهاء '+s.term+'!\nأنجزتم مشاريعكم وتعلّمتم مهارات جديدة، وكنتم عند حسن الظن. وشكرًا لكل ولي أمر داعم 💙\n— معلمكم '+(me.full_name||'')+' · المهارات الرقمية';
   certShow(`<div class="noprint" style="text-align:center"><h3 style="margin:0 0 8px">الشهادة العامة للتلجرام</h3><img src="${u}" style="max-width:100%;width:420px;border-radius:14px"><label style="display:block;text-align:right;margin-top:10px;font-weight:700">الرسالة المرافقة (عدّلها إن أردت)<textarea id="ccap" rows="4" style="width:100%;font:inherit;direction:rtl;line-height:1.8">${esc(cap)}</textarea></label><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button type="button" id="ctg" style="background:#229ed9">✈️ إرسال إلى التلجرام</button><a style="display:inline-block;padding:12px 18px;border-radius:12px;background:#e8692f;color:#fff;font-weight:800;text-decoration:none" download="شهادة-عامة.png" href="${u}">⬇️ تنزيل الصورة</a></div><p class="muted" id="ctm2" style="margin-top:8px"></p></div>`);
   $('ctg').onclick=()=>{const t=$('ccap').value;cv.toBlob(async b=>{const f=new File([b],'شهادة-عامة.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
