@@ -1748,7 +1748,7 @@ const MARKS=[["✓","أنجز","m-ok"],["✗","لم ينجز","m-no"],["غ","غ�
 const MCLS=Object.fromEntries(MARKS.map(m=>[m[0],m[2]]));
 const SCH=(MZME&&MZME.r==="teacher")?(MZME.s||""):"مدرسة سلمة بن الأكوع الابتدائية";
 {const e=document.getElementById("schTop");if(e)e.textContent=SCH}
-const REG=()=>{const r=(typeof store!=="undefined"&&store&&store.region!==undefined)?store.region:((MZME&&MZME.r==="teacher")?"":"الإدارة العامة للتعليم بمنطقة مكة المكرمة");return r};
+const REG=()=>{const r=(typeof store!=="undefined"&&store&&store.region!==undefined)?store.region:((MZME&&MZME.r==="teacher")?(()=>{try{return localStorage.getItem("mz:reg")||""}catch{return""}})():"الإدارة العامة للتعليم بمنطقة مكة المكرمة");return r};
 const DEF_TEACHER=(MZME&&MZME.r==="teacher")?(MZME.n||""):"ماجد أحمد الزهراني", DEF_PRINCIPAL=(MZME&&MZME.r==="teacher")?"":"مطلق خاتم الحصيني";
 function isFollow(){return store.mode==="follow";}
 function fArr(s){if(!Array.isArray(s.f)||s.f.length!==NSS){const a=Array(NSS).fill(null);(Array.isArray(s.f)?s.f:[]).forEach((v,i)=>{if(i<NSS)a[i]=v;});s.f=a;}return s.f;}
