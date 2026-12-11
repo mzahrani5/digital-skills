@@ -504,6 +504,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <label>اسم مدرستي</label><input id="msch" placeholder="يظهر في تقارير طلابي">
 <details style="margin:8px 0"><summary class="muted">تغيير اسم الرابط (قبل إنشاء أول فصل فقط)</summary><input id="mslug" dir="ltr" placeholder="حروف إنجليزية صغيرة وأرقام"></details>
 <button id="msv" class="sec">حفظ</button>
+<div style="border-top:1px solid #e3eaf2;margin:14px 0 0;padding-top:12px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="mchon" type="checkbox" checked style="width:auto"> إظهار زر الأسئلة للطلاب في موقعي</label><label>نص الزر (اختياري)</label><input id="mchlb" maxlength="30" placeholder="لديك سؤال؟"><button id="mchsv" class="sec">حفظ إعداد الزر</button><div id="mchm" class="muted" style="margin-top:6px"></div></div>
 </details>
 </div>
 <div class="card" id="bkCard" data-p="people" hidden>
@@ -575,8 +576,10 @@ async function boot(){
   await loadStuClasses();myGrade();if(p.role!=='admin')renderCls();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
   await load();
 }
+async function loadChatCfg(){try{const {data}=await sb.rpc('my_chat_cfg');if(data){$('mchon').checked=data.on!==false;$('mchlb').value=data.label||''}}catch(e){}}
+$('mchsv').onclick=async()=>{const m=$('mchm');m.textContent='جارٍ الحفظ…';const {error}=await sb.rpc('set_chat_cfg',{p_on:$('mchon').checked,p_label:$('mchlb').value});m.textContent=error?'شغّل سكربت SQL رقم 26 أولًا. '+error.message:'✓ حُفظ. يظهر التغيير للطلاب خلال دقائق.'};
 function finLoad(){
-  {const E=[];[['render',render],['matrix',matrix],['ov',ovSafe],['links',links],['badges',badges]].forEach(([n,f])=>{try{f()}catch(e){E.push(n+': '+(e&&e.message||e))}});window.__errs=E}
+  {const E=[];[['render',render],['matrix',matrix],['ov',ovSafe],['links',links],['badges',badges]].forEach(([n,f])=>{try{f()}catch(e){E.push(n+': '+(e&&e.message||e))}});window.__errs=E;if(me&&me.role!=='admin')loadChatCfg()}
   tab((()=>{try{const t=sessionStorage.getItem('mz:admtab');return t&&document.querySelector('#tabs button[data-t="'+t+'"]')?t:'ov'}catch(e){return 'ov'}})());
   if(window.__errs&&window.__errs.length){const d=document.createElement('div');d.className='card';d.style.cssText='border:2px solid #b3261e';d.innerHTML='<b class="err">تنبيه تقني (أرسله للأستاذ ماجد):</b><p dir="ltr" style="font-size:13px">'+window.__errs.map(esc).join('<br>')+'</p>';document.querySelector('main').prepend(d)}
 }
