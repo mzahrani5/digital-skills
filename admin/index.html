@@ -1190,7 +1190,7 @@ async function loadAssign(){
   <label>الفصول</label><div id="asc">${mine.map(c=>`<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" value="${esc(dn(c.name))}" style="width:auto" checked> ${esc(dn(c.name))}</label>`).join('')||'<span class=muted>أضف فصلًا أولًا من «الطلاب والمعلمون».</span>'}</div>
   <label>الإرسال إلى</label><select id="asw"><option value="">كل طلاب الفصول المختارة</option><option value="s">طلاب محددين</option></select>
   <div id="ass" style="display:none"><select id="asf"></select><div id="asx" class="muted"></div></div>
-  <label>آخر موعد للتسليم</label><input id="asu" type="date" value="${friYmd()}"><div class="muted" style="font-size:13px">يُملأ تلقائيًا بجمعة هذا الأسبوع، ثم يُغلق المشروع ويختفي عن الطلاب بعدها. يمكنك تغيير اليوم.</div>
+  <label>آخر موعد للتسليم</label><input id="asu" type="date" value="${friYmd()}"><div class="muted" style="font-size:13px">يُملأ تلقائيًا بجمعة هذا الأسبوع: التسليم حتى الخميس، ويوم الجمعة يُقبل ويُعلَّم «متأخر»، وبعده يُغلق ويختفي. اختر تاريخًا آخر إن أردت.</div>
   <button id="asb">إرسال للطلاب</button><div id="asm" class="muted" style="margin:8px 0"></div>
   <h3 style="margin:14px 0 4px">المرسلة</h3>${error?`<span class=err>${esc(error.message)}</span>`:(L||[]).map(x=>`<div class="rec"><span><b>${esc(x.text)}</b><br><span class="muted">${esc((x.classes||[]).join('، '))}${x.until?' · حتى '+esc(x.until):''}${(x.students||[]).length?'<br>🎯 مسند لـ: '+esc(x.students.join('، ')):''}</span></span><button class="sec" style="margin:0;padding:6px 12px" data-adel="${x.id}">حذف</button></div>`).join('')||'<span class=muted>لا مشاريع مرسلة.</span>'}`;
   const STU=[];let PICK=[];
