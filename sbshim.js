@@ -11,15 +11,16 @@ function rpc(fn,body,ms){var c=new AbortController(),t=setTimeout(function(){c.a
   return of(U+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify(body)})
    .then(function(r){clearTimeout(t);return r.ok?r.json():null}).catch(function(){clearTimeout(t);return null})}
 function slugOf(u){var m=/^sb:\/\/([a-z][a-z0-9-]{1,24})/.exec(u);return m?m[1]:''}
+function canon(s,b){return rpc('t_check_name',{p_slug:s,p_cls:nm(b.cls),p_name:nm(b.name)},8000).then(function(r){return r&&r.ok&&r.name?{n:r.name,c:r.cls||nm(b.cls)}:{n:nm(b.name),c:nm(b.cls)}})}
 function pre(s,c){return s+'|'+nm(c)}
 function post(u,o){
   var s=slugOf(u),b={};try{b=JSON.parse((o&&o.body)||'{}')}catch(e){}
   if(b.checkName)return rpc('t_check_name',{p_slug:s,p_cls:nm(b.cls),p_name:nm(b.name)}).then(function(r){return J(r||{ok:false,status:'busy'})});
   if(b.sentCheck)return rpc('sent_check',{p_name:nm(b.n),p_class:pre(s,b.c),p_lesson:b.l},8000).then(function(r){return J(r||{sent:false})});
   if(b.retryCheck)return rpc('retry_check',{p_name:nm(b.n),p_class:pre(s,b.c),p_lesson:b.l},8000).then(function(r){return J(r||{retry:false})});
-  if(b.exam&&b.examId&&b.name)return rpc('exam_submit',{p_name:nm(b.name),p_class:pre(s,nm(b.cls)),p_exam:String(b.examId),p_lessons:b.lessons||'',p_score:Number(b.score)||0,p_total:Number(b.total)||0,p_pct:Number(b.pct)||0,p_tasks:b.tasks||'',p_report:b.report||'',p_late:!!b.late,p_steps:b.steps||[]},20000).then(function(r){return J(r&&r.status?r:{status:'error',message:'تعذّر الحفظ، حاول بعد قليل.'})});
+  if(b.exam&&b.examId&&b.name)return canon(s,b).then(function(k){return rpc('exam_submit',{p_name:k.n,p_class:pre(s,k.c),p_exam:String(b.examId),p_lessons:b.lessons||'',p_score:Number(b.score)||0,p_total:Number(b.total)||0,p_pct:Number(b.pct)||0,p_tasks:b.tasks||'',p_report:b.report||'',p_late:!!b.late,p_steps:b.steps||[]},20000)}).then(function(r){return J(r&&r.status?r:{status:'error',message:'تعذّر الحفظ، حاول بعد قليل.'})});
   if(b.retryReq)return rpc('retry_request',{p_name:nm(b.n),p_class:pre(s,b.c),p_lesson:b.l,p_note:b.note||''},10000).then(function(r){return J(r||{ok:false,message:'تعذّر الإرسال، حاول بعد قليل.'})});
-  if(b.lessonId&&b.name)return rpc('submit_result2',{p_name:nm(b.name),p_class:pre(s,nm(b.cls)),p_lesson_code:b.lessonId,p_lesson_title:b.lesson,p_score:b.score,p_task:b.task,p_questions:b.quiz,p_sim_rating:b.reflect||null,p_answers:b.answers,p_report:b.report,p_due:b.late?'متأخر':'في الموعد',p_steps:b.steps||null},25000)
+  if(b.lessonId&&b.name)return canon(s,b).then(function(k){return rpc('submit_result2',{p_name:k.n,p_class:pre(s,k.c),p_lesson_code:b.lessonId,p_lesson_title:b.lesson,p_score:b.score,p_task:b.task,p_questions:b.quiz,p_sim_rating:b.reflect||null,p_answers:b.answers,p_report:b.report,p_due:b.late?'متأخر':'في الموعد',p_steps:b.steps||null},25000)})
      .then(function(r){return J(r&&r.status?r:{status:'error',message:'تعذّر الحفظ، حاول بعد قليل.'})});
   return Promise.resolve(J({ok:false,status:'unsupported'}))}
 function get(u){
