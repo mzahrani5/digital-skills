@@ -504,7 +504,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <label>اسم مدرستي</label><input id="msch" placeholder="يظهر في تقارير طلابي">
 <details style="margin:8px 0"><summary class="muted">تغيير اسم الرابط (قبل إنشاء أول فصل فقط)</summary><input id="mslug" dir="ltr" placeholder="حروف إنجليزية صغيرة وأرقام"></details>
 <button id="msv" class="sec">حفظ</button>
-<div style="border-top:1px solid #e3eaf2;margin:14px 0 0;padding-top:12px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="mchon" type="checkbox" checked style="width:auto"> إظهار زر الأسئلة للطلاب في موقعي</label><label>الإدارة التعليمية (تظهر في التقارير والشهادات)</label><input id="mreg" maxlength="120" placeholder="مثل: الإدارة العامة للتعليم بمنطقة ...">
+<div style="border-top:1px solid #e3eaf2;margin:14px 0 0;padding-top:12px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="mchon" type="checkbox" checked style="width:auto"> إظهار زر الأسئلة للطلاب في موقعي</label><label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px"><input id="mmail" type="checkbox" checked style="width:auto"> أرسل لي بريدًا عند وصول سؤال جديد من طالب</label>
+<label>الإدارة التعليمية (تظهر في التقارير والشهادات)</label><input id="mreg" maxlength="120" placeholder="مثل: الإدارة العامة للتعليم بمنطقة ...">
 <label>نص الزر (اختياري)</label><input id="mchlb" maxlength="30" placeholder="لديك سؤال؟"><button id="mchsv" class="sec">حفظ</button><div id="mchm" class="muted" style="margin-top:6px"></div></div>
 </details>
 </div>
@@ -577,8 +578,8 @@ async function boot(){
   await loadStuClasses();myGrade();if(p.role!=='admin')renderCls();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
   await load();
 }
-async function loadChatCfg(){try{const {data}=await sb.rpc('my_chat_cfg');if(data){$('mchon').checked=data.on!==false;$('mchlb').value=data.label||''}const rg=await sb.rpc('my_region');if(typeof rg.data==='string'){$('mreg').value=rg.data;window.__reg=rg.data;try{localStorage.setItem('mz:reg',rg.data)}catch(e){}}}catch(e){}}
-$('mchsv').onclick=async()=>{const m=$('mchm');m.textContent='جارٍ الحفظ…';let {error}=await sb.rpc('set_chat_cfg',{p_on:$('mchon').checked,p_label:$('mchlb').value});if(!error){const r2=await sb.rpc('set_region',{p_region:$('mreg').value});error=r2.error;if(!error){window.__reg=$('mreg').value.trim();try{localStorage.setItem('mz:reg',window.__reg)}catch(e){}}}m.textContent=error?'شغّل سكربت SQL رقم 26 أولًا. '+error.message:'✓ حُفظ. يظهر التغيير للطلاب خلال دقائق.'};
+async function loadChatCfg(){try{const {data}=await sb.rpc('my_chat_cfg');if(data){$('mchon').checked=data.on!==false;$('mchlb').value=data.label||''}try{const mn=await sb.rpc('my_mail_notify');if(typeof mn.data==='boolean')$('mmail').checked=mn.data}catch(e){}const rg=await sb.rpc('my_region');if(typeof rg.data==='string'){$('mreg').value=rg.data;window.__reg=rg.data;try{localStorage.setItem('mz:reg',rg.data)}catch(e){}}}catch(e){}}
+$('mchsv').onclick=async()=>{const m=$('mchm');m.textContent='جارٍ الحفظ…';let {error}=await sb.rpc('set_chat_cfg',{p_on:$('mchon').checked,p_label:$('mchlb').value});if(!error){await sb.rpc('set_mail_notify',{p_on:$('mmail').checked})}if(!error){const r2=await sb.rpc('set_region',{p_region:$('mreg').value});error=r2.error;if(!error){window.__reg=$('mreg').value.trim();try{localStorage.setItem('mz:reg',window.__reg)}catch(e){}}}m.textContent=error?'شغّل سكربت SQL رقم 26 أولًا. '+error.message:'✓ حُفظ. يظهر التغيير للطلاب خلال دقائق.'};
 function friYmd(){const d=new Date();let n=(5-d.getDay()+7)%7;if(n===0)n=7;d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function finLoad(){
   {const E=[];[['render',render],['matrix',matrix],['ov',ovSafe],['links',links],['badges',badges]].forEach(([n,f])=>{try{f()}catch(e){E.push(n+': '+(e&&e.message||e))}});window.__errs=E;if(me&&me.role!=='admin')loadChatCfg()}
