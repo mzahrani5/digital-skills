@@ -472,6 +472,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div class="card" data-p="mx">
 <h2>كشف التسليم</h2>
 <p class="muted">لكل طالب درجته في كل درس، و«—» تعني لم يسلّم. اختر درسًا من القائمة أدناه لترى من لم يسلّم فيه.</p>
+<div class="row" style="margin:6px 0"><button class="sec" id="mxs">💾 حفظ الكشف (Excel)</button><button class="sec" id="mxp">🖨️ طباعة الكشف</button></div>
 <div class="wrap"><table class="mx" id="mx"></table></div><div class="und" id="und"></div>
 </div>
 <div class="card" data-p="ans">
@@ -673,6 +674,11 @@ $('imp').onclick=async()=>{
       ok+=Math.min(n,list.length-i)}
     log((ok===list.length?'✓ ':'⚠ ')+t+': '+ok+' من '+list.length)}
   log('انتهى. حدّث الصفحة لرؤية النتائج.');await load()};
+$('mxs').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const L=[];document.querySelectorAll('#mx tr').forEach(tr=>{const c=[...tr.children];if(c.length===1&&c[0].colSpan>1){L.push(q(c[0].textContent));return}L.push(c.map(x=>q(x.textContent.trim())).join(','))});
+  const b=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='كشف-التسليم-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
+$('mxp').onclick=()=>{const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return}
+  w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كشف التسليم</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Tahoma,Arial,sans-serif;margin:0}h2{font-size:15px;margin:0 0 6px}table{border-collapse:collapse;width:100%;font-size:9px}th,td{border:1px solid #888;padding:2px 3px;text-align:center}th{background:#e8eef2}td:first-child,th:first-child{text-align:right;white-space:nowrap}tr:nth-child(even) td{background:#fafafa}.n{color:#b00}</style><h2>كشف التسليم — '+new Date().toLocaleDateString('ar-SA-u-ca-gregory')+'</h2><table>'+$('mx').innerHTML+'</table>');
+  w.document.close();w.focus();setTimeout(()=>w.print(),400)};
 $('mx').onclick=e=>{const c=e.target.closest('td.sn');if(c)openStudent(c.dataset.n,c.dataset.c)};
 $('tb').onclick=e=>{const sn=e.target.closest('.stn');if(sn){$('stf').value=sn.dataset.n;render();$('stl').scrollIntoView({block:'nearest'});return}const tr=e.target.closest('tr.r');if(tr)openDetail(tr.dataset.id)};
 
