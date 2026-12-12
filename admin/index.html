@@ -596,7 +596,11 @@ async function load(){
   if(error){$('tb').innerHTML='<tr><td colspan=4 class=err>'+error.message+'</td></tr>';return}
   let sq=sb.from('students').select('class_name,full_name');sq=c!=='*'?sq.eq('class_name',c):nT(sq);
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
-  rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
+  rows=r||[];
+  {const have=new Set(LES.map(l=>l[0]));[['t1-u4-3','التكرارات في سكراتش'],['t1-u4-4','الرسم بواسطة سكراتش']].forEach(x=>{if(!have.has(x[0])){LES.push(x);have.add(x[0])}});
+   rows.forEach(x=>{if(x.lesson_code&&!have.has(x.lesson_code)){have.add(x.lesson_code);LES.push([x.lesson_code,(x.lesson_title||x.lesson_code).replace(/^الدرس\s\S+\s/,'')])}});
+   try{const ix=c=>{const i=ALL_LES.findIndex(a=>a[1]===c||a[1]==='g4-'+c);return i<0?9999:i};LES.sort((x,y)=>ix(x[0])-ix(y[0]))}catch(e){}}
+  const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   {const sv=$('stf').value,nm=[...new Set(rows.map(x=>x.student_name))].sort((x,y)=>x.localeCompare(y,'ar'));$('stf').innerHTML='<option value="">كل الطلاب</option>'+nm.map(n=>`<option value="${esc(n)}" ${n===sv?'selected':''}>${esc(n)}</option>`).join('')}const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
   finLoad()
 }
