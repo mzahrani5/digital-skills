@@ -44,4 +44,4 @@ document.getElementById('f').onclick=()=>{if(document.fullscreenElement)document
 const z=document.getElementById('z');document.querySelectorAll('.fig').forEach(f=>f.onclick=()=>{z.querySelector('img').src=f.querySelector('img').src;z.classList.add('on')});z.onclick=()=>z.classList.remove('on');
 function srt(b,v){const c=b.closest('.card');const ok=c.dataset.a===v;c.classList.remove('good','bad');c.classList.add(ok?'good':'bad');c.dataset.d=ok?'1':'0';const all=document.querySelectorAll('[data-d]');const g=[...all].filter(x=>x.dataset.d==='1').length;document.getElementById('sc').textContent='الصحيح: '+g+' من 6'}
 function ans(b,i){const q=b.closest('.qz');q.querySelectorAll('.opt').forEach((o,j)=>{o.classList.remove('ok','no');if(j==q.dataset.ok)o.classList.add('ok');else if(o===b)o.classList.add('no')})}
-document.querySelectorAll('.fig').forEach(()=>0);</script><script src="/decks/wheel.js" defer></script></body></html>
+document.querySelectorAll('.fig').forEach(()=>0);</script><script src="/decks/wheel.js" defer></script><script src="/decks/student.js"></script></body></html>
