@@ -597,6 +597,14 @@ async function load(){
   let sq=sb.from('students').select('class_name,full_name');sq=c!=='*'?sq.eq('class_name',c):nT(sq);
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];
+  if(!window.__pub){window.__pub=[];try{
+    const [A,B]=await Promise.all([
+      me&&me.role==='admin'?Promise.race([fetch('https://script.google.com/macros/s/AKfycbwYD8X8v-Y0SwcVPAi4j_paxV9BNukDY_JsdzI0AoU_zqdz5Hn-idz-1wHiHayqb8jZJA/exec?action=news').then(r=>r.json()),new Promise((_,j)=>setTimeout(j,7000))]).catch(()=>null):null,
+      sb.from('assignments').select('lesson').then(r=>r.data||[]).catch(()=>[])]);
+    ((A&&A.news)||[]).forEach(n=>{const m=/[?&]lesson=([^&]+)/.exec(n.link||'');if(m)decodeURIComponent(m[1]).split(',').forEach(x=>window.__pub.push(x.trim()))});
+    B.forEach(r=>String(r.lesson||'').split(',').forEach(x=>x.trim()&&window.__pub.push(x.trim())));
+  }catch(e){}}
+  {const have0=new Set(LES.map(l=>l[0]));window.__pub.forEach(id=>{if(id&&!have0.has(id)){const k=ALL_LES.find(a=>a[1]===id||a[1]==='g4-'+id);if(k){have0.add(id);LES.push([id,k[2].replace(/^(الدرس|مشروع الوحدة)\s+\S+\s+/,'').replace(/\s+(برمجة سكراتش|برمجة|رسم بالبرمجة|مشروع سكراتش|تصنيف|بحث عملي|تنسيق|تحرير نص)$/,'')])}}})}
   {const have=new Set(LES.map(l=>l[0]));[['t1-u4-3','التكرارات في سكراتش'],['t1-u4-4','الرسم بواسطة سكراتش']].forEach(x=>{if(!have.has(x[0])){LES.push(x);have.add(x[0])}});
    rows.forEach(x=>{if(x.lesson_code&&!have.has(x.lesson_code)){have.add(x.lesson_code);LES.push([x.lesson_code,(x.lesson_title||x.lesson_code).replace(/^الدرس\s\S+\s/,'')])}});
    try{const ix=c=>{const i=ALL_LES.findIndex(a=>a[1]===c||a[1]==='g4-'+c);return i<0?9999:i};LES.sort((x,y)=>ix(x[0])-ix(y[0]))}catch(e){}}
