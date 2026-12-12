@@ -541,7 +541,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٥<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٦<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -1153,9 +1153,16 @@ async function loadChat(){
   CHTM=setInterval(()=>{if(document.querySelector('[data-p="chat"]:not(.off)')&&!CHT)loadChat()},30000)}
 async function openChat(id){
   CHT=id;clearInterval(CHTM);const el=$('chatp');
-  const draw=async(keep)=>{const {data}=await sb.rpc('chat_thread',{p_tid:id});if(!data||!data.ok){loadChat();return}
+  const MH=d=>(d.msgs||[]).map(m=>`<div style="max-width:84%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-break:break-word;${m.me?'align-self:flex-start;background:#1f5fbf;color:#fff':'align-self:flex-end;background:#eef2f8'}">${esc(m.body)}</div>`).join('');
+  const draw=async(keep)=>{const {data,error}=await sb.rpc('chat_thread',{p_tid:id});
+    if(keep){/* تحديث تلقائي: لا نمسّ مربع الكتابة ولا نخرج من المحادثة */
+      if(error||!data||!data.ok||!$('chm'))return;
+      const sig=(data.msgs||[]).length+'|'+((data.msgs||[]).slice(-1)[0]||{}).body;if(sig===window.__chsig)return;window.__chsig=sig;
+      const bx=$('chm'),near=bx.scrollHeight-bx.scrollTop-bx.clientHeight<80;bx.innerHTML=MH(data);if(near)bx.scrollTop=bx.scrollHeight;chatBadge();return}
+    if(!data||!data.ok){loadChat();return}
+    window.__chsig=(data.msgs||[]).length+'|'+((data.msgs||[]).slice(-1)[0]||{}).body;
     const ta=$('cht')?$('cht').value:'';
-    el.innerHTML=`<button class="sec" id="chback" style="margin:0 0 10px">→ رجوع</button> <button class="sec" id="chdel" style="margin:0 0 10px;color:#b02f2f">حذف المحادثة</button><h2>${esc(data.name)}</h2>${data.contact?'<p><a href="https://wa.me/'+wl(data.contact)+'" target="_blank" rel="noopener" dir="ltr" style="font-weight:700">📞 '+esc(data.contact)+' — واتساب</a></p>':''}<div id="chm" style="display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;padding:4px 0">${(data.msgs||[]).map(m=>`<div style="max-width:84%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-break:break-word;${m.me?'align-self:flex-start;background:#1f5fbf;color:#fff':'align-self:flex-end;background:#eef2f8'}">${esc(m.body)}</div>`).join('')}</div><textarea id="cht" rows="3" placeholder="اكتب ردك…" style="margin-top:10px">${esc(ta)}</textarea><button id="chsend">إرسال الرد</button>`;
+    el.innerHTML=`<button class="sec" id="chback" style="margin:0 0 10px">→ رجوع</button> <button class="sec" id="chdel" style="margin:0 0 10px;color:#b02f2f">حذف المحادثة</button><h2>${esc(data.name)}</h2>${data.contact?'<p><a href="https://wa.me/'+wl(data.contact)+'" target="_blank" rel="noopener" dir="ltr" style="font-weight:700">📞 '+esc(data.contact)+' — واتساب</a></p>':''}<div id="chm" style="display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;padding:4px 0">${MH(data)}</div><textarea id="cht" rows="3" placeholder="اكتب ردك…" style="margin-top:10px">${esc(ta)}</textarea><button id="chsend">إرسال الرد</button>`;
     const bx=$('chm');if(bx&&!keep)bx.scrollTop=bx.scrollHeight;chatBadge()};
   await draw();CHTM=setInterval(()=>{if(CHT&&document.querySelector('[data-p="chat"]:not(.off)'))draw(true)},12000)}
 $('chatp').addEventListener('click',async e=>{
