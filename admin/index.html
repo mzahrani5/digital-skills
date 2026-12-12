@@ -476,7 +476,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </div>
 <div class="card" data-p="ans">
 <h2>إجابات الطلاب</h2>
-<div class="row"><div><label>الدرس</label><select id="les"><option value="">كل الدروس</option></select></div></div>
+<div class="row"><div><label>الطالب</label><select id="stf"><option value="">كل الطلاب</option></select></div><div><label>الدرس</label><select id="les"><option value="">كل الدروس</option></select></div></div><div class="muted" id="stl" style="margin:6px 0"></div>
 <div class="stat"><div><span class="muted">التسليمات</span><b id="s1">—</b></div><div><span class="muted">المتوسط</span><b id="s2">—</b></div></div>
 <div class="wrap"><table><thead><tr><th>الطالب</th><th>الدرس</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="row"><button class="sec" id="csv">تصدير CSV</button><button class="sec" id="out">تسجيل الخروج</button></div>
@@ -541,7 +541,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٤<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٥<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -597,7 +597,7 @@ async function load(){
   let sq=sb.from('students').select('class_name,full_name');sq=c!=='*'?sq.eq('class_name',c):nT(sq);
   const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
   rows=r||[];const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
-  const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
+  {const sv=$('stf').value,nm=[...new Set(rows.map(x=>x.student_name))].sort((x,y)=>x.localeCompare(y,'ar'));$('stf').innerHTML='<option value="">كل الطلاب</option>'+nm.map(n=>`<option value="${esc(n)}" ${n===sv?'selected':''}>${esc(n)}</option>`).join('')}const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
   finLoad()
 }
 function matrix(){
@@ -622,10 +622,11 @@ function matrix(){
     return `<b>${multi?esc(dn(c))+' — ':''}لم يسلّم (${AR(no.length)})</b>`+(no.map(s=>`<span class=chip>${esc(s.n)}</span>`).join('')||'<span class=muted>الكل سلّم</span>')+`<b>${multi?esc(dn(c))+' — ':''}سلّم (${AR(yes.length)})</b>`+yes.map(s=>`<span class="chip g">${esc(s.n)}</span>`).join('')}).join('');
 }
 function render(){
-  const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
+  const l=$('les').value,sn=$('stf').value;const v=rows.filter(x=>(!l||x.lesson_code===l)&&(!sn||x.student_name===sn)).sort((x,y)=>new Date(y.completed_at||0)-new Date(x.completed_at||0));
+  $('stl').innerHTML=sn?`📂 كل تسليمات <b>${esc(sn)}</b>، من الأحدث إلى الأقدم. <a href="#" id="stx" style="font-weight:800">عرض كل الطلاب</a>`:'اضغط على اسم أي طالب لترى كل تسليماته مرتبة من الأحدث.';const sx=$('stx');if(sx)sx.onclick=e=>{e.preventDefault();$('stf').value='';render()};
   $('s1').textContent=AR(v.length);
   const sc=v.map(x=>x.score).filter(x=>x!=null);$('s2').textContent=sc.length?AR((sc.reduce((a,b)=>a+Number(b),0)/sc.length).toFixed(1)):'—';
-  $('tb').innerHTML=v.map(x=>`<tr class="r" data-id="${x.id}"><td>${esc(x.student_name)}<div class="muted" style="font-size:12px">${esc(dn(x.class_name))}</div></td><td>${esc(short(x))}</td><td>${x.score==null?'—':AR(x.score)}</td><td>${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4 class=muted>لا توجد تسليمات</td></tr>';
+  $('tb').innerHTML=v.map(x=>`<tr class="r" data-id="${x.id}"><td><b class="stn" data-n="${esc(x.student_name)}" style="color:#2f6fbd;text-decoration:underline;cursor:pointer">${esc(x.student_name)}</b><div class="muted" style="font-size:12px">${esc(dn(x.class_name))}</div></td><td>${esc(short(x))}</td><td>${x.score==null?'—':AR(x.score)}</td><td>${x.completed_at?AR(new Date(x.completed_at).toLocaleDateString('en-GB')):''}</td></tr>`).join('')||'<tr><td colspan=4 class=muted>لا توجد تسليمات</td></tr>';
 }
 function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 $('go').onclick=async()=>{
@@ -633,9 +634,9 @@ $('go').onclick=async()=>{
   if(error){$('lerr').textContent='تعذّر الدخول: تأكد من البريد وكلمة المرور.';return}
   $('pw').value='';boot()};
 $('out2').onclick=$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
-$('cls').onchange=()=>{try{localStorage.setItem('mz:admcls',$('cls').value)}catch(e){}load()};$('les').onchange=()=>{render();matrix()};
+$('cls').onchange=()=>{try{localStorage.setItem('mz:admcls',$('cls').value)}catch(e){}load()};$('les').onchange=()=>{render();matrix()};$('stf').onchange=()=>render();
 $('csv').onclick=()=>{
-  const l=$('les').value;const v=rows.filter(x=>!l||x.lesson_code===l);
+  const l=$('les').value,sn=$('stf').value;const v=rows.filter(x=>(!l||x.lesson_code===l)&&(!sn||x.student_name===sn));
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   const t='﻿'+['الطالب,الفصل,الدرس,الدرجة,التاريخ'].concat(v.map(x=>[x.student_name,dn(x.class_name),x.lesson_code,x.score,x.completed_at].map(q).join(','))).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='answers-'+$('cls').value+'.csv';a.click()};
@@ -661,7 +662,7 @@ $('imp').onclick=async()=>{
     log((ok===list.length?'✓ ':'⚠ ')+t+': '+ok+' من '+list.length)}
   log('انتهى. حدّث الصفحة لرؤية النتائج.');await load()};
 $('mx').onclick=e=>{const c=e.target.closest('td.sn');if(c)openStudent(c.dataset.n,c.dataset.c)};
-$('tb').onclick=e=>{const tr=e.target.closest('tr.r');if(tr)openDetail(tr.dataset.id)};
+$('tb').onclick=e=>{const sn=e.target.closest('.stn');if(sn){$('stf').value=sn.dataset.n;render();$('stl').scrollIntoView({block:'nearest'});return}const tr=e.target.closest('tr.r');if(tr)openDetail(tr.dataset.id)};
 
 function fitPrint(){const d=document.getElementById('dp');if(!d)return;d.style.zoom='';d.style.width='716px';d.style.maxWidth='none';d.style.margin='0';
   document.querySelectorAll('#dp details').forEach(x=>x.open=true);
