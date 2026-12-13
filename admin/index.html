@@ -1031,7 +1031,11 @@ async function loadCerts(){
   $('cprint').onclick=()=>certPrint();$('cpub').onclick=()=>certPub(true);$('cunp').onclick=()=>certPub(false);certStatus();$('cgen').onclick=()=>certGeneral()}
 
 async function certStatus(){try{const c=$('cls').value;const {data}=await sb.rpc('cert_status',{p_class:c});const st=cState(),k=new Set((data||[]).filter(x=>x.term===st.term&&x.year===st.year).map(x=>x.name));window.__cpub=k;const cur=(data||[]).filter(x=>x.term===st.term&&x.year===st.year),vm=new Map(cur.map(x=>[x.name,x]));let sv=$('cvw');if(!sv){sv=document.createElement('div');sv.id='cvw';sv.style.cssText='margin:8px 0;padding:10px 12px;border-radius:12px;background:#eef6f3;border:1px solid #bfe0d4;font-weight:700';$('clist').before(sv)}sv.textContent=cur.length?'👁 فتح الشهادة '+AR(cur.filter(x=>x.opens>0).length)+' من '+AR(cur.length)+' · ظهرت لـ '+AR(cur.filter(x=>x.banners>0).length)+' ولم يفتحوا: '+AR(cur.filter(x=>!x.opens&&x.banners>0).length):'';document.querySelectorAll('#clist [data-i]').forEach(i=>{const n=window.__cs[i.dataset.i].n,sm=i.closest('label').querySelector('small');if(sm){sm.querySelector('.cpb')?.remove();if(k.has(n)){const e=document.createElement('b');e.className='cpb';e.style.cssText='color:#17844e;margin-inline-start:8px';const v=vm.get(n),tm=d=>{try{return new Date(d).toLocaleString('ar-SA-u-ca-gregory',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
-      e.textContent='✓ منشورة'+(v&&v.opens?' · 👁 فتحها '+AR(v.opens)+(v.opens>1?' مرات':' مرة')+' (آخرها '+tm(v.last_open)+')':v&&v.banners?' · ظهرت له ولم يفتحها':' · لم يدخل بعد');sm.appendChild(e)}}})}catch(e){}}
+      e.textContent='✓ منشورة';sm.appendChild(e);const w=document.createElement('b');w.className='cpb';w.style.cssText='margin-inline-start:8px;padding:1px 8px;border-radius:99px;font-size:12px;';
+      if(v&&v.opens){w.textContent='👁✓ شاهدها'+(v.opens>1?' ×'+AR(v.opens):'');w.title='آخر فتح: '+tm(v.last_open);w.style.background='#d9f2e4';w.style.color='#0f6b3c'}
+      else if(v&&v.banners){w.textContent='👁 لم يفتحها';w.style.background='#fff1c9';w.style.color='#8a5a00'}
+      else{w.textContent='👁 لم يدخل';w.style.background='#eceff1';w.style.color='#667'}
+      sm.appendChild(w)}}})}catch(e){}}
 async function certPub(on){const ch=[...$('certp').querySelectorAll('#clist input:checked')].map(i=>window.__cs[i.dataset.i].n),m=$('cmsg');
   if(!ch.length){m.textContent='حدّد طالبًا واحدًا على الأقل.';return}
   const st=cState(),c=$('cls').value;
