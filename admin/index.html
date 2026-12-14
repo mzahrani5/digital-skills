@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#16324f">
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f7fb;color:#12263f;font-size:17px}
 header{background:#0f6b5c;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -543,7 +543,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٨<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٨٩<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -575,12 +575,13 @@ async function boot(){
   setTimeout(certNotify,2500);if(p.role==='admin'){$('sitab').hidden=false;$('jrtab').hidden=false;setTimeout(()=>{try{loadJr()}catch(e){}},1500)}
   setTimeout(()=>{try{chatBadge();setInterval(chatBadge,60000)}catch(e){}},2500);
   $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=false;$('bk').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
-  window.__mine=null;if(p.role!=='admin'){const {data:tc}=await sb.from('teacher_classes').select('class_name').eq('teacher_id',session.user.id);window.__mine=new Set((tc||[]).map(x=>x.class_name))}
-  const {data:cs}=await nC(sb.from('classes').select('name')).order('name');
+  window.__mine=null;const pcs=nC(sb.from('classes').select('name')).order('name');
+  if(p.role!=='admin'){const {data:tc}=await sb.from('teacher_classes').select('class_name').eq('teacher_id',session.user.id);window.__mine=new Set((tc||[]).map(x=>x.class_name))}
+  const {data:cs}=await pcs;
   const mine=mineOnly(cs||[]);$('cls').innerHTML=(mine.length>1?'<option value="*">كل الفصول</option>':'')+mine.map(c=>`<option value="${esc(c.name)}">${esc(dn(c.name))}</option>`).join('');
   try{const sv=localStorage.getItem('mz:admcls');const ok=[...$('cls').options].some(o=>o.value===sv);$('cls').value=ok?sv:(mine[0]?mine[0].name:'')}catch(e){if(mine[0])$('cls').value=mine[0].name}
-  await loadStuClasses();myGrade();if(p.role!=='admin')renderCls();$('tcCard').hidden=p.role!=='admin';if(p.role==='admin')await loadTeachers();
-  await load();
+  await loadStuClasses();myGrade();if(p.role!=='admin')renderCls();$('tcCard').hidden=p.role!=='admin';const pt=p.role==='admin'?loadTeachers().catch(()=>{}):null;
+  await load();if(pt)await pt;
 }
 async function loadChatCfg(){try{const {data}=await sb.rpc('my_chat_cfg');if(data){$('mchon').checked=data.on!==false;$('mchlb').value=data.label||''}try{const mn=await sb.rpc('my_mail_notify');if(typeof mn.data==='boolean')$('mmail').checked=mn.data}catch(e){}const rg=await sb.rpc('my_region');if(typeof rg.data==='string'){$('mreg').value=rg.data;window.__reg=rg.data;try{localStorage.setItem('mz:reg',rg.data)}catch(e){}}}catch(e){}}
 $('mchsv').onclick=async()=>{const m=$('mchm');m.textContent='جارٍ الحفظ…';let {error}=await sb.rpc('set_chat_cfg',{p_on:$('mchon').checked,p_label:$('mchlb').value});if(!error){await sb.rpc('set_mail_notify',{p_on:$('mmail').checked})}if(!error){const r2=await sb.rpc('set_region',{p_region:$('mreg').value});error=r2.error;if(!error){window.__reg=$('mreg').value.trim();try{localStorage.setItem('mz:reg',window.__reg)}catch(e){}}}m.textContent=error?'شغّل سكربت SQL رقم 26 أولًا. '+error.message:'✓ حُفظ. يظهر التغيير للطلاب خلال دقائق.'};
@@ -594,25 +595,27 @@ async function load(){
   const c=$('cls').value;if(!c){rows=[];studs=[];finLoad();return}
   let q=sb.from('submissions').select('id,class_name,student_name,lesson_code,lesson_title,score,completed_at');
   q=c!=='*'?q.eq('class_name',c):nT(q);
-  const {data:r,error}=await q.order('completed_at',{ascending:false}).limit(1000);
-  if(error){$('tb').innerHTML='<tr><td colspan=4 class=err>'+error.message+'</td></tr>';return}
   let sq=sb.from('students').select('class_name,full_name');sq=c!=='*'?sq.eq('class_name',c):nT(sq);
-  const {data:sd}=await sq.order('class_name').order('full_name');studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
-  rows=r||[];
-  if(!window.__pub){window.__pub=[];try{
-    const [A,B]=await Promise.all([
-      me&&me.role==='admin'?Promise.race([fetch('https://script.google.com/macros/s/AKfycbwYD8X8v-Y0SwcVPAi4j_paxV9BNukDY_JsdzI0AoU_zqdz5Hn-idz-1wHiHayqb8jZJA/exec?action=news').then(r=>r.json()),new Promise((_,j)=>setTimeout(j,7000))]).catch(()=>null):null,
-      sb.from('assignments').select('lesson').then(r=>r.data||[]).catch(()=>[])]);
-    ((A&&A.news)||[]).forEach(n=>{const m=/[?&]lesson=([^&]+)/.exec(n.link||'');if(m)decodeURIComponent(m[1]).split(',').forEach(x=>window.__pub.push(x.trim()))});
-    B.forEach(r=>String(r.lesson||'').split(',').forEach(x=>x.trim()&&window.__pub.push(x.trim())));
-  }catch(e){}}
+  const [{data:r,error},{data:sd}]=await Promise.all([q.order('completed_at',{ascending:false}).limit(1000),sq.order('class_name').order('full_name')]);
+  if(error){$('tb').innerHTML='<tr><td colspan=4 class=err>'+error.message+'</td></tr>';return}
+  studs=(sd||[]).map(x=>({c:x.class_name,n:x.full_name}));
+  rows=r||[];window.__pub=window.__pub||[];
+  const fin=()=>{
   {const have0=new Set(LES.map(l=>l[0]));window.__pub.forEach(id=>{if(id&&!have0.has(id)){const k=ALL_LES.find(a=>a[1]===id||a[1]==='g4-'+id);if(k){have0.add(id);LES.push([id,k[2].replace(/^(الدرس|مشروع الوحدة)\s+\S+\s+/,'').replace(/\s+(برمجة سكراتش|برمجة|رسم بالبرمجة|مشروع سكراتش|تصنيف|بحث عملي|تنسيق|تحرير نص)$/,'')])}}})}
   {const have=new Set(LES.map(l=>l[0]));[['t1-u4-3','التكرارات في سكراتش'],['t1-u4-4','الرسم بواسطة سكراتش']].forEach(x=>{if(!have.has(x[0])){LES.push(x);have.add(x[0])}});
    rows.forEach(x=>{if(x.lesson_code&&!have.has(x.lesson_code)){have.add(x.lesson_code);LES.push([x.lesson_code,(x.lesson_title||x.lesson_code).replace(/^الدرس\s\S+\s/,'')])}});
    try{const ix=c=>{const i=ALL_LES.findIndex(a=>a[1]===c||a[1]==='g4-'+c);return i<0?9999:i};LES.sort((x,y)=>ix(x[0])-ix(y[0]))}catch(e){}}
   const ls=LES.map(l=>l[0]);LES.forEach(l=>LB[l[0]]=l[1]);
   {const sv=$('stf').value,nm=[...new Set(rows.map(x=>x.student_name))].sort((x,y)=>x.localeCompare(y,'ar'));$('stf').innerHTML='<option value="">كل الطلاب</option>'+nm.map(n=>`<option value="${esc(n)}" ${n===sv?'selected':''}>${esc(n)}</option>`).join('')}const cur=$('les').value;$('les').innerHTML='<option value="">كل الدروس</option>'+ls.map(l=>`<option value="${esc(l)}" ${l===cur?'selected':''}>${esc(LB[l]||l)}</option>`).join('');
-  finLoad()
+  finLoad()};
+  fin();
+  if(!window.__pubDone){window.__pubDone=1;(async()=>{try{
+    const [A,B]=await Promise.all([
+      me&&me.role==='admin'?Promise.race([fetch('https://script.google.com/macros/s/AKfycbwYD8X8v-Y0SwcVPAi4j_paxV9BNukDY_JsdzI0AoU_zqdz5Hn-idz-1wHiHayqb8jZJA/exec?action=news').then(r=>r.json()),new Promise((_,j)=>setTimeout(j,7000))]).catch(()=>null):null,
+      sb.from('assignments').select('lesson').then(r=>r.data||[]).catch(()=>[])]);
+    ((A&&A.news)||[]).forEach(n=>{const m=/[?&]lesson=([^&]+)/.exec(n.link||'');if(m)decodeURIComponent(m[1]).split(',').forEach(x=>window.__pub.push(x.trim()))});
+    B.forEach(r=>String(r.lesson||'').split(',').forEach(x=>x.trim()&&window.__pub.push(x.trim())));
+  }catch(e){}fin()})()}
 }
 function matrix(){
   const best={};
