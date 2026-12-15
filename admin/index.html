@@ -543,7 +543,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ٩٩<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١٠٠<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -1247,7 +1247,7 @@ let CHT=null,CHTM=null;
 const wl=c=>{c=String(c||'').replace(/\D/g,'');return c.startsWith('05')?'966'+c.slice(1):c.startsWith('5')?'966'+c:c};async function chatBadge(){try{const {data}=await sb.rpc('chat_inbox');const n=(data||[]).reduce((a,x)=>a+(x.unread||0),0);setBdg('chat',n)}catch(e){}}
 async function loadChat(){
   clearInterval(CHTM);CHT=null;const el=$('chatp');if(!el)return;
-  const {data,error}=await sb.rpc('chat_inbox');
+  const {data,error}=await sb.rpc('chat_inbox');if(CHT)return;
   if(error){el.innerHTML='<h2>المحادثات</h2><p class="err">'+esc(/function/i.test(error.message||'')?'شغّل سكربت SQL رقم 21 في Supabase أولًا.':error.message)+'</p>';return}
   const L=(data||[]).slice().sort((a,b)=>(b.unread>0)-(a.unread>0)||new Date(b.last_at)-new Date(a.last_at));const un=L.reduce((a,x)=>a+(x.unread||0),0);setBdg('chat',un);
   const ago=d=>{const m=Math.round((Date.now()-new Date(d))/6e4);if(m<1)return'الآن';if(m<60)return'قبل '+AR(m)+' د';const h=Math.round(m/60);if(h<24)return'قبل '+AR(h)+' س';return new Date(d).toLocaleDateString('ar-SA',{day:'numeric',month:'short'})};
@@ -1262,7 +1262,7 @@ async function openChat(id){
   CHT=id;clearInterval(CHTM);const el=$('chatp');
   const MH=d=>{let last='';return (d.msgs||[]).map(m=>{const dt=new Date(m.at),day=dt.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'}),tm=dt.toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'});let sp='';if(day!==last){last=day;sp=`<div style="align-self:center;font-size:12px;color:#667;background:#eef2f5;border-radius:99px;padding:2px 12px;margin:4px 0">${day}</div>`}
     return sp+`<div style="max-width:84%;display:flex;flex-direction:column;gap:2px;${m.me?'align-self:flex-start':'align-self:flex-end'}"><div style="padding:9px 13px 6px;border-radius:16px;${m.me?'border-end-start-radius:4px;background:#1f5fbf;color:#fff':'border-end-end-radius:4px;background:#fff;border:1px solid #dde5ee'};white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:15.5px">${esc(m.body)}<div style="font-size:11px;opacity:.7;margin-top:2px;text-align:end">${esc(tm)}</div></div></div>`}).join('')};
-  const draw=async(keep)=>{const {data,error}=await sb.rpc('chat_thread',{p_tid:id});
+  const draw=async(keep)=>{const {data,error}=await sb.rpc('chat_thread',{p_tid:id});if(CHT!==id)return;
     if(keep){/* تحديث تلقائي: لا نمسّ مربع الكتابة ولا نخرج من المحادثة */
       if(error||!data||!data.ok||!$('chm'))return;
       const sig=(data.msgs||[]).length+'|'+((data.msgs||[]).slice(-1)[0]||{}).body;if(sig===window.__chsig)return;window.__chsig=sig;
@@ -1276,7 +1276,7 @@ async function openChat(id){
 <div style="margin-top:12px;background:#fff;border:2px solid #1f5fbf;border-radius:18px;padding:10px;box-shadow:0 4px 14px rgba(31,95,191,.15)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button type="button" class="sec" data-qt="1" style="margin:0;min-height:34px;padding:0 12px;font-size:13.5px;width:auto">⚡ ردود جاهزة</button><span class="muted" style="font-size:12px"><span id="chn"></span> &nbsp; <a href="#" id="chsv">💾 احفظ كرد</a></span></div><div style="display:flex;gap:8px;align-items:flex-end"><textarea id="cht" rows="2" maxlength="1000" placeholder="✍️ اكتب ردك هنا…" style="flex:1;margin:0;min-height:64px;max-height:180px;resize:vertical;font-size:16px;line-height:1.6;padding:9px 12px;border-radius:12px;background:#f7f9fc">${esc(ta)}</textarea><button id="chsend" aria-label="إرسال" style="margin:0;width:50px;height:50px;min-height:50px;padding:0;border-radius:50%;flex:0 0 auto;font-size:22px">➤</button></div></div>`;
     qrDraw();const tx=$('cht');if(tx){tx.addEventListener('input',()=>{$('chn').textContent=AR(tx.value.length)+' / '+AR(1000)});tx.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('chsend').click()}})}
     const bx=$('chm');if(bx&&!keep)bx.scrollTop=bx.scrollHeight;chatBadge()};
-  window.__chdraw=draw;await draw();CHTM=setInterval(()=>{if(CHT&&document.querySelector('[data-p="chat"]:not(.off)'))draw(true)},12000)}
+  window.__chdraw=draw;await draw();const my=setInterval(()=>{if(CHT!==id){clearInterval(my);return}if(document.querySelector('[data-p="chat"]:not(.off)'))draw(true)},12000);CHTM=my}
 $('chatp').addEventListener('click',async e=>{
   const t=e.target.closest('[data-ct]');if(t)return openChat(t.dataset.ct);
   const qb=e.target.closest('[data-qr]');if(qb){const t=$('cht');if(t){t.value=(t.value?t.value.trimEnd()+' ':'')+qb.dataset.qr;t.dispatchEvent(new Event('input'));t.focus()}return}
