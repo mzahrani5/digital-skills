@@ -20,10 +20,20 @@ const HEAD = ['وقت الإكمال', 'اسم الطالب', 'الفصل', 'ا�
 
 /* يعمل الكود بطريقتين: داخل الجدول (الإضافات ← Apps Script)،
    أو مشروعًا مستقلًا من script.google.com — وفي هذه الحالة ينشئ الجدول بنفسه */
+/* شغّلها يدويًا لمعرفة أي جدول يستخدمه الكود الآن وكم طالبًا فيه */
+function whichSheet() {
+  const ss = ss_();
+  Logger.log('الجدول الحالي: ' + ss.getName() + '\n' + ss.getUrl() + '\nالمعرّف SS_ID: ' + ss.getId() + '\nالأوراق: ' + ss.getSheets().map(g => g.getName() + ' (' + g.getLastRow() + ')').join('، '));
+}
 function ss_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('SS_ID');
-  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  if (id) {
+    /* لا نُنشئ جدولًا جديدًا أبدًا إذا كان للمشروع جدول محفوظ: نعيد المحاولة ثم نُظهر الخطأ، حتى لا تضيع بياناتك في جدول فارغ */
+    let err = null;
+    for (let i = 0; i < 3; i++) { try { return SpreadsheetApp.openById(id); } catch (e) { err = e; Utilities.sleep(700 * (i + 1)); } }
+    throw new Error('تعذّر فتح الجدول الأصلي (' + id + '): ' + (err && err.message));
+  }
   try { const a = SpreadsheetApp.getActiveSpreadsheet(); if (a) { props.setProperty('SS_ID', a.getId()); return a; } } catch (e) {}
   const created = SpreadsheetApp.create('إنجازات المهارات الرقمية - الصف الرابع');
   props.setProperty('SS_ID', created.getId());
@@ -122,7 +132,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-12-15a';
+const CODE_VER = '2026-12-15b';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
