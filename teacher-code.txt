@@ -122,7 +122,7 @@ function classList_(ss) {
   return sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
-const CODE_VER = '2026-12-11b';
+const CODE_VER = '2026-12-15a';
 /* ====== تحديث كود الجدول ======
    إعدادات الجدول (الرمز، الاسم، المجلد، القناة) محفوظة في «خصائص النص البرمجي»،
    فالتحديث = لصق الكود الجديد كما هو ونشر إصدار جديد، دون تعديل أي سطر.
@@ -156,7 +156,7 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'ver') return out_({ ok: true, ver: CODE_VER, message: 'كود الجدول محدَّث (إصدار ' + CODE_VER + ')' });
   const ss = ss_();
   if (e && e.parameter && e.parameter.action === 'news') { const cl = closedIds_(); const live = l => { const m = String(l || '').match(/[?&]lesson=([^&#]+)/); if (!m) return true; const ids = decodeURIComponent(m[1]).split(','); return ids.some(x => cl.indexOf(x.trim()) < 0); };
-    return out_({ ok: true, news: newsList_(ss, false).filter(n => live(n.link)), promos: promosList_(ss, false).filter(p => live(p.link)), stu: stuGet_(), closed: cl, maint: maintGet_(), videos: videosGet_(), tg: TELEGRAM, badges: badgesOn_() ? badgesPub_(ss) : [], badgesOn: badgesOn_(), badgesDays: badgesDays_(), events: eventsPub_(), gallery: galleryPub_(), stars: starsOn_() ? starsPub_() : null }); }
+    return out_({ ok: true, lessonIds: newsIds_(ss), news: newsList_(ss, false).filter(n => live(n.link)), promos: promosList_(ss, false).filter(p => live(p.link)), stu: stuGet_(), closed: cl, maint: maintGet_(), videos: videosGet_(), tg: TELEGRAM, badges: badgesOn_() ? badgesPub_(ss) : [], badgesOn: badgesOn_(), badgesDays: badgesDays_(), events: eventsPub_(), gallery: galleryPub_(), stars: starsOn_() ? starsPub_() : null }); }
   if (e && e.parameter && e.parameter.action === 'classes') return out_({ ok: true, classes: classList_(ss), closed: closedIds_(), maint: maintGet_(), videos: videosGet_() });
   return out_({ ok: true, status: 'ready' });
 }
@@ -1713,6 +1713,13 @@ function newsSheet_(ss) {
     sh.setColumnWidth(1, 140); sh.setColumnWidth(2, 170); sh.setColumnWidth(3, 420); sh.setColumnWidth(4, 260); sh.setColumnWidth(5, 170);
   }
   return sh;
+}
+function newsIds_(ss) {
+  const sh = ss.getSheetByName(SHEET_NEWS);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const seen = {}, out = [];
+  sh.getRange(2, 4, sh.getLastRow() - 1, 1).getValues().forEach(r => { const m = String(r[0] || '').match(/[?&]lesson=([^&#]+)/); if (m) decodeURIComponent(m[1]).split(',').forEach(x => { x = x.trim(); if (x && !seen[x]) { seen[x] = 1; out.push(x); } }); });
+  return out;
 }
 function newsList_(ss, all) {
   const sh = ss.getSheetByName(SHEET_NEWS);
