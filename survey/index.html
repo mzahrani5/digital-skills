@@ -74,12 +74,7 @@ textarea:focus,input:focus{outline:none;border-color:#16765f;box-shadow:0 0 0 4p
       <span class="ck">✓</span>
     </button>
 
-    <div class="q" style="margin-top:22px"><label for="cm">٢. اترك تعليقك وملاحظاتك للتحسين</label><small>اكتب ما يخطر ببالك: ما أعجبكم؟ وما الذي نحسّنه؟</small></div>
-    <div class="chips" id="chips">
-      <button type="button" data-t="الموقع سهل ومناسب لابني.">سهل ومناسب</button>
-      <button type="button" data-t="ابني يستمتع بالمشاريع ويطبّق ما تعلّمه.">يستمتع بالمشاريع</button>
-      <button type="button" data-t="أحتاج شرحًا أوضح لطريقة الدخول والتسليم.">شرح أوضح للدخول</button>
-    </div>
+    <div class="q" style="margin-top:22px"><label for="cm">٢. اترك ملاحظاتك ومقترحاتك</label><small>اكتب ما تراه مناسبًا، فرأيك يهمنا</small></div>
     <textarea id="cm" maxlength="1200" placeholder="اكتب هنا…" aria-required="true"></textarea>
     <div class="cnt"><span id="n">٠</span> / ١٢٠٠</div>
 
@@ -106,7 +101,6 @@ const slug=(Q.get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24),
 const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 let v="";
 document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{v=b.dataset.v;document.querySelectorAll(".opt").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$("#err").classList.remove("show")});
-document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{const t=$("#cm");t.value=(t.value?t.value.trim()+"\n":"")+b.dataset.t;t.dispatchEvent(new Event("input"));t.focus()});
 $("#cm").oninput=e=>{$("#n").textContent=ar(e.target.value.length)};
 const err=m=>{const e=$("#err");e.textContent=m;e.classList.add("show");e.scrollIntoView({behavior:"smooth",block:"center"})};
 let done=false;try{done=localStorage.getItem("mz:survey")==="1"}catch(e){}
