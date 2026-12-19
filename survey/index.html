@@ -97,14 +97,14 @@ textarea:focus,input:focus{outline:none;border-color:#16765f;box-shadow:0 0 0 4p
 (()=>{
 const B="https://vmexqibomkusfghgavmz.supabase.co",K="sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs";
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
-const slug=(Q.get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24),cls=(Q.get("c")||"").slice(0,40),src=Q.get("from")==="cert"?"cert":"link";
+const slug=(Q.get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24),cls=(Q.get("c")||"").slice(0,40),src=Q.get("from")==="cert"?"cert":Q.get("from")==="lesson"?"lesson":"link";
 const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 let v="";
 document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{v=b.dataset.v;document.querySelectorAll(".opt").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$("#err").classList.remove("show")});
 $("#cm").oninput=e=>{$("#n").textContent=ar(e.target.value.length)};
 const err=m=>{const e=$("#err");e.textContent=m;e.classList.add("show");e.scrollIntoView({behavior:"smooth",block:"center"})};
 let done=false;try{done=localStorage.getItem("mz:survey")==="1"}catch(e){}
-const thanks=()=>{$("#form").style.display="none";$("#thx").style.display="block";if(src!=="cert")$("#back").href="/";window.scrollTo({top:0,behavior:"smooth"})};
+const thanks=()=>{$("#form").style.display="none";$("#thx").style.display="block";if(src==="link")$("#back").href="/";window.scrollTo({top:0,behavior:"smooth"})};
 if(done&&!Q.get("again")){thanks()}
 $("#go").onclick=async()=>{
   if(!v)return err("فضلًا اختر إجابة السؤال الأول.");
