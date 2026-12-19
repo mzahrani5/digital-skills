@@ -544,7 +544,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١٠٦<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١٠٧<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -1292,23 +1292,23 @@ function svPdf(L){
   const y=L.filter(x=>x.choice==='useful').length,n=L.length-y,tot=L.length||1,dt=AR(new Date().toLocaleDateString('en-GB')),tn=(me&&me.role==='admin')||!me?'ماجد بن أحمد الزهراني':(me.full_name||'المعلم');
   const cards=L.map((x,k)=>{const u=x.choice==='useful';return `<div class="c ${u?'y':'n'}"><div class="h"><b>${u?'👍 مفيد لابني · نستمر عليه':'📄 غير مفيد · نكتفي بالتعليم الصفّي'}</b><span>${AR(L.length-k)}#</span></div><p>${esc(x.comment)}</p><div class="f">👤 ${esc(x.name||'بدون اسم')}${x.cls?' · 🏫 '+esc(x.cls):''} · 🕒 ${AR(new Date(x.at).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}))}</div></div>`}).join('');
   w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير استبيان أولياء الأمور</title><style>
-@page{size:A4;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:18mm 16mm 20mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#17283d;line-height:1.8}
-.top{background:linear-gradient(135deg,#0e4a43,#16765f);color:#fff;border-radius:16px;padding:18px 22px;border-bottom:5px solid #c9a24a}
+.top{background:linear-gradient(135deg,#0e4a43,#16765f);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:4px;border-bottom:5px solid #c9a24a}
 .top h1{margin:0;font-size:24px}.top p{margin:4px 0 0;color:#f2dd9b;font-size:13px}
-.sum{display:flex;gap:12px;margin:14px 0}.sum div{flex:1;border:1px solid #d9e4ef;border-radius:14px;padding:10px 14px;text-align:center}
+.sum{display:flex;gap:14px;margin:18px 0}.sum div{flex:1;border:1px solid #d9e4ef;border-radius:14px;padding:10px 14px;text-align:center}
 .sum b{display:block;font-size:26px;color:#0e4a43}.sum span{font-size:12px;color:#5b7389}
-.bar{margin:6px 0 14px}.bar div{display:flex;justify-content:space-between;font-weight:700;font-size:13px}.bar i{display:block;height:12px;border-radius:99px;background:#e8eef5;overflow:hidden}.bar i s{display:block;height:100%}
-.c{border:1px solid #d9e4ef;border-radius:14px;margin:0 0 10px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+.bar{margin:8px 0 16px}.bar div{display:flex;justify-content:space-between;font-weight:700;font-size:13px}.bar i{display:block;height:12px;border-radius:99px;background:#e8eef5;overflow:hidden}.bar i s{display:block;height:100%}
+.c{border:1px solid #d9e4ef;border-radius:14px;margin:0 0 14px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
 .c .h{display:flex;justify-content:space-between;padding:7px 14px;font-size:13px}.c.y .h{background:#dff5e8;border-bottom:3px solid #16a34a}.c.n .h{background:#ffe9d2;border-bottom:3px solid #d97706}
 .c p{margin:0;padding:10px 14px;font-size:14px;white-space:pre-wrap}.c .f{padding:6px 14px;background:#f5f8fc;font-size:11px;color:#5b7389;border-top:1px solid #e3ebf4}
-.ft{text-align:center;font-size:11px;color:#8a97a8;margin-top:10px}
+.ft{text-align:center;font-size:11px;color:#8a97a8;margin-top:16px;padding-top:8px;border-top:1px solid #e3ebf4}.sec{font-weight:800;font-size:15px;color:#0e4a43;margin:20px 0 10px;padding-right:10px;border-right:5px solid #c9a24a}
 </style></head><body>
 <div class="top"><h1>تقرير استبيان أولياء الأمور</h1><p>المهارات الرقمية · مدرسة سلمة بن الأكوع الابتدائية · المعلم ${esc(tn)} · ${dt}</p></div>
 <div class="sum"><div><b>${AR(L.length)}</b><span>إجمالي الإجابات</span></div><div><b style="color:#16a34a">${AR(y)}</b><span>مفيد ونستمر</span></div><div><b style="color:#d97706">${AR(n)}</b><span>غير مفيد</span></div></div>
 <div class="bar"><div><span>👍 مفيد ونستمر</span><span>${AR(Math.round(y/tot*100))}٪</span></div><i><s style="width:${y/tot*100}%;background:#16a34a"></s></i></div>
 <div class="bar"><div><span>📄 غير مفيد ونكتفي بالتعليم الصفّي</span><span>${AR(Math.round(n/tot*100))}٪</span></div><i><s style="width:${n/tot*100}%;background:#d97706"></s></i></div>
-${cards||'<p>لا توجد إجابات.</p>'}
+<div class="sec">الإجابات والملاحظات</div>${cards||'<p>لا توجد إجابات.</p>'}
 <div class="ft">m-zahrani.com · تقرير مُنشأ تلقائيًا</div>
 <script>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close();
 }
