@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استبيان أولياء الأمور — المهارات الرقمية</title>
+<meta name="description" content="رأيكم يصنع الفرق: استبيان قصير لأولياء أمور طلاب المهارات الرقمية.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e4a43">
+<link rel="icon" href="/icon-192.png">
+<style>
+@font-face{font-family:HN;src:url(/fonts/hn-reg.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:HN;src:url(/fonts/hn-bold.ttf);font-weight:700;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{font-family:HN,Tahoma,sans-serif;background:linear-gradient(160deg,#0e4a43 0,#16765f 45%,#f4efe0 45.1%);min-height:100vh;color:#17332f;font-size:20px;line-height:1.8}
+.w{max-width:640px;margin:0 auto;padding:22px 16px 40px}
+.hero{text-align:center;color:#fff;padding:14px 8px 26px}
+.hero .em{font-size:58px;line-height:1.1}
+.hero h1{font-size:30px;line-height:1.5;margin:6px 0 4px}
+.hero p{font-size:19px;color:#f2dd9b}
+.card{background:#fffcf3;border:3px solid #c9a24a;border-radius:26px;padding:22px 18px;box-shadow:0 16px 40px #0003;margin-bottom:16px}
+.q{font-size:23px;font-weight:700;color:#0e4a43;margin-bottom:14px;line-height:1.7}
+.q small{display:block;font-size:16px;color:#8a6d1f;font-weight:400}
+.opt{display:block;width:100%;text-align:right;font:inherit;font-size:21px;border:3px solid #d9cfae;background:#fff;border-radius:20px;padding:16px 16px 16px 12px;margin-bottom:12px;cursor:pointer;display:flex;gap:12px;align-items:center;color:#17332f;min-height:76px}
+.opt .ic{font-size:36px;flex:none}
+.opt b{display:block;font-size:22px}.opt span{font-size:17px;color:#5a6a66}
+.opt.on.y{border-color:#16765f;background:#e6f6ee;box-shadow:0 0 0 4px #16765f33}
+.opt.on.n{border-color:#b9732a;background:#fff1e0;box-shadow:0 0 0 4px #b9732a33}
+.opt .ck{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:3px solid #cfc6a6;flex:none;display:grid;place-items:center;font-size:20px;color:#fff}
+.opt.on .ck{background:#16765f;border-color:#16765f}.opt.on.n .ck{background:#b9732a;border-color:#b9732a}
+textarea,input[type=text]{width:100%;font:inherit;font-size:21px;border:3px solid #d9cfae;border-radius:18px;padding:14px;background:#fff;color:#17332f}
+textarea{min-height:140px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:#16765f;box-shadow:0 0 0 4px #16765f33}
+.opt:focus-visible,.go:focus-visible{outline:4px solid #c9a24a;outline-offset:2px}
+.cnt{font-size:15px;color:#7a8a86;text-align:left;margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{font:inherit;font-size:16px;border:2px solid #c9a24a;background:#fff8e1;color:#6b5210;border-radius:99px;padding:6px 14px;cursor:pointer}
+.opt-t{display:inline-block;background:#e8efec;color:#4a5f5a;font-size:14px;border-radius:99px;padding:2px 12px;margin-inline-start:8px;vertical-align:middle;font-weight:400}
+.go{width:100%;font:inherit;font-size:24px;font-weight:700;border:0;border-radius:20px;padding:18px;background:linear-gradient(135deg,#0e4a43,#16765f);color:#fff;border-bottom:5px solid #c9a24a;cursor:pointer;min-height:68px}
+.go[disabled]{opacity:.55;cursor:not-allowed}
+.err{background:#fde7e7;color:#a32020;border-radius:14px;padding:10px 14px;font-size:18px;margin-bottom:12px;display:none}
+.err.show{display:block}
+.note{text-align:center;color:#6a6040;font-size:16px;margin-top:10px}
+.thx{text-align:center;display:none}
+.thx .em{font-size:80px;line-height:1.1}
+.thx h2{font-size:30px;color:#0e4a43;margin:6px 0}
+.thx p{font-size:21px;color:#3a4a46}
+.thx a{display:inline-block;margin-top:14px;font-size:20px;color:#0e4a43;font-weight:700}
+.foot{text-align:center;font-size:15px;color:#6a6040;margin-top:8px}
+@media(max-width:420px){.hero h1{font-size:26px}.q{font-size:21px}.opt{font-size:19px}.opt b{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.hero .em{animation:b 2.4s ease-in-out infinite}@keyframes b{50%{transform:translateY(-6px)}}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hero">
+    <div class="em">💚</div>
+    <h1>رأيكم يصنع الفرق</h1>
+    <p>دقيقة واحدة فقط، وملاحظاتكم تُطوّر موقع المهارات الرقمية لأبنائكم</p>
+  </div>
+
+  <div class="card" id="form">
+    <div class="err" id="err" role="alert"></div>
+
+    <div class="q">١. كيف ترون موقع المهارات الرقمية؟ <small>اختر إجابة واحدة</small></div>
+    <button type="button" class="opt y" data-v="useful" aria-pressed="false">
+      <span class="ic">👍</span>
+      <span><b>الموقع مفيد لابني</b><span>يطبّق ما تعلّمه ونستمر عليه</span></span>
+      <span class="ck">✓</span>
+    </button>
+    <button type="button" class="opt n" data-v="notuseful" aria-pressed="false">
+      <span class="ic">📄</span>
+      <span><b>الموقع غير مفيد</b><span>نبقى على الشرح في الفصل وأوراق العمل المطبوعة</span></span>
+      <span class="ck">✓</span>
+    </button>
+
+    <div class="q" style="margin-top:22px"><label for="cm">٢. اترك تعليقك وملاحظاتك للتحسين</label><small>اكتب ما يخطر ببالك: ما أعجبكم؟ وما الذي نحسّنه؟</small></div>
+    <div class="chips" id="chips">
+      <button type="button" data-t="الموقع سهل ومناسب لابني.">سهل ومناسب</button>
+      <button type="button" data-t="ابني يستمتع بالمشاريع ويطبّق ما تعلّمه.">يستمتع بالمشاريع</button>
+      <button type="button" data-t="أحتاج شرحًا أوضح لطريقة الدخول والتسليم.">شرح أوضح للدخول</button>
+    </div>
+    <textarea id="cm" maxlength="1200" placeholder="اكتب هنا…" aria-required="true"></textarea>
+    <div class="cnt"><span id="n">٠</span> / ١٢٠٠</div>
+
+    <div class="q" style="margin-top:22px"><label for="nm">٣. الاسم <span class="opt-t">اختياري</span></label><small>يمكنكم ترك الاسم فارغًا إن أحببتم</small></div>
+    <input type="text" id="nm" maxlength="80" placeholder="اسم ولي الأمر أو الطالب" autocomplete="off">
+
+    <button type="button" class="go" id="go" style="margin-top:22px">إرسال رأيي</button>
+    <div class="note">الاستبيان يصل مباشرة للمعلم · شكرًا لوقتكم الكريم</div>
+  </div>
+
+  <div class="card thx" id="thx">
+    <div class="em">🌟</div>
+    <h2>شكرًا لكم من القلب</h2>
+    <p>وصلت ملاحظاتكم للمعلم، وسنعمل على الاستفادة منها لتطوير تجربة أبنائكم.<br>جزاكم الله خيرًا على تعاونكم ودعمكم.</p>
+    <a href="/projects/" id="back">العودة إلى المشاريع</a>
+  </div>
+  <div class="foot">المعلم: ماجد بن أحمد الزهراني · مدرسة سلمة بن الأكوع الابتدائية</div>
+</div>
+<script>
+(()=>{
+const B="https://vmexqibomkusfghgavmz.supabase.co",K="sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs";
+const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
+const slug=(Q.get("t")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24),cls=(Q.get("c")||"").slice(0,40),src=Q.get("from")==="cert"?"cert":"link";
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+let v="";
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{v=b.dataset.v;document.querySelectorAll(".opt").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$("#err").classList.remove("show")});
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{const t=$("#cm");t.value=(t.value?t.value.trim()+"\n":"")+b.dataset.t;t.dispatchEvent(new Event("input"));t.focus()});
+$("#cm").oninput=e=>{$("#n").textContent=ar(e.target.value.length)};
+const err=m=>{const e=$("#err");e.textContent=m;e.classList.add("show");e.scrollIntoView({behavior:"smooth",block:"center"})};
+let done=false;try{done=localStorage.getItem("mz:survey")==="1"}catch(e){}
+const thanks=()=>{$("#form").style.display="none";$("#thx").style.display="block";if(src!=="cert")$("#back").href="/";window.scrollTo({top:0,behavior:"smooth"})};
+if(done&&!Q.get("again")){thanks()}
+$("#go").onclick=async()=>{
+  if(!v)return err("فضلًا اختر إجابة السؤال الأول.");
+  const c=$("#cm").value.trim();if(c.length<3){$("#cm").focus();return err("فضلًا اكتب تعليقك أو ملاحظتك في السؤال الثاني.")}
+  const g=$("#go");g.disabled=true;g.textContent="جارٍ الإرسال…";
+  try{
+    const r=await fetch(B+"/rest/v1/rpc/survey_submit",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug,p_choice:v,p_comment:c,p_name:$("#nm").value.trim(),p_cls:cls,p_src:src})});
+    const j=await r.json();
+    if(j&&j.ok){try{localStorage.setItem("mz:survey","1")}catch(e){}thanks()}
+    else{g.disabled=false;g.textContent="إرسال رأيي";err((j&&j.message)||"تعذّر الإرسال، حاول مرة أخرى.")}
+  }catch(e){g.disabled=false;g.textContent="إرسال رأيي";err("تعذّر الاتصال، تأكد من الإنترنت وحاول مرة أخرى.")}
+};
+})();
+</script>
+</body>
+</html>
