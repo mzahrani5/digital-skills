@@ -85,6 +85,7 @@ textarea:focus,input:focus{outline:none;border-color:#16765f;box-shadow:0 0 0 4p
     <div class="note">الاستبيان يصل مباشرة للمعلم · شكرًا لوقتكم الكريم</div>
   </div>
 
+  <div class="card thx" id="closed" style="display:none"><div class="em">🌙</div><h2>الاستبيان مغلق حاليًا</h2><p>شكرًا لكم على اهتمامكم، وجزاكم الله خيرًا.</p><a href="/projects/">العودة إلى المشاريع</a></div>
   <div class="card thx" id="thx">
     <div class="em">🌟</div>
     <h2>شكرًا لكم من القلب</h2>
@@ -103,6 +104,7 @@ let v="";
 document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{v=b.dataset.v;document.querySelectorAll(".opt").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$("#err").classList.remove("show")});
 $("#cm").oninput=e=>{$("#n").textContent=ar(e.target.value.length)};
 const err=m=>{const e=$("#err");e.textContent=m;e.classList.add("show");e.scrollIntoView({behavior:"smooth",block:"center"})};
+fetch(B+"/rest/v1/rpc/survey_open",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).then(v=>{if(v===false){$("#form").style.display="none";$("#thx").style.display="none";$("#closed").style.display="block"}}).catch(()=>{});
 let done=false;try{done=localStorage.getItem("mz:survey")==="1"}catch(e){}
 const thanks=()=>{$("#form").style.display="none";$("#thx").style.display="block";if(src==="link")$("#back").href="/";window.scrollTo({top:0,behavior:"smooth"})};
 if(done&&!Q.get("again")){thanks()}
