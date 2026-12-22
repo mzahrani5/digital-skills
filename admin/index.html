@@ -544,7 +544,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١٠٩<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١١٠<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -1293,30 +1293,61 @@ $('chatp').addEventListener('click',async e=>{
   if(e.target.closest('#chback'))return loadChat();
   if(e.target.closest('#chdel')){if(!confirm('حذف هذه المحادثة نهائيًا؟'))return;await sb.rpc('chat_delete',{p_tid:CHT});return loadChat()}
   if(e.target.closest('#chsend')){const v=$('cht').value.trim();if(!v)return;const b=e.target.closest('#chsend');b.disabled=true;const {data}=await sb.rpc('chat_reply',{p_tid:CHT,p_body:v});b.disabled=false;if(!data||!data.ok){alert('تعذّر الإرسال');return}$('cht').value='';$('chn')&&($('chn').textContent='');window.__chsig='';if(window.__chdraw){await window.__chdraw(true);const bx=$('chm');if(bx)bx.scrollTop=bx.scrollHeight;$('cht')&&$('cht').focus()}else openChat(CHT)}});
+function svReportHTML(L){
+  const y=L.filter(x=>x.choice==='useful'),n=L.filter(x=>x.choice!=='useful'),tot=L.length||1,py=Math.round(y.length/tot*100),pn=100-py,dt=AR(new Date().toLocaleDateString('en-GB')),tn=(me&&me.role==='admin')||!me?'ماجد بن أحمد الزهراني':(me.full_name||'المعلم');
+  const C=2*Math.PI*52,dy=C*y.length/tot;
+  const verdict=!L.length?'':y.length>n.length?'يرى أغلب أولياء الأمور أن الموقع مفيد لأبنائهم ويرغبون في الاستمرار عليه.':n.length>y.length?'يرى أغلب أولياء الأمور الاكتفاء بالتعليم الصفّي وأوراق العمل المطبوعة.':'تساوت آراء أولياء الأمور بين الاستمرار والاكتفاء بالتعليم الصفّي.';
+  const card=(x,k,t)=>`<div class="w ${t}"><div class="hd"><span class="av">${esc((x.name||'و').trim().charAt(0)||'و')}</span><span class="tt">${esc(x.name||'ولي أمر')}${x.cls?`<small>${esc(x.cls)}</small>`:''}</span><span class="no">${AR(k+1)}</span></div><div class="bd"><p>${esc(x.comment)}</p></div><div class="f"><span>📅 ${AR(new Date(x.at).toLocaleDateString('en-GB'))}</span><span class="tg">${t==='y'?'مفيد · نستمر':'غير مفيد'}</span></div></div>`;
+  const grp=(arr,t,ttl)=>arr.length?`<section class="g ${t}"><h2><i></i>${ttl}<b>${AR(arr.length)}</b></h2><div class="gr">${arr.map((x,k)=>card(x,k,t)).join('')}</div></section>`:'';
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير استبيان أولياء الأمور</title><style>
+@font-face{font-family:HN;font-weight:400;src:url(https://m-zahrani.com/fonts/hn-reg.ttf)}@font-face{font-family:HN;font-weight:700;src:url(https://m-zahrani.com/fonts/hn-bold.ttf)}
+@page{size:A4;margin:16mm 15mm 18mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font:11px HN,Tahoma,sans-serif;color:#8a97a8}}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:HN,Tahoma,Arial,sans-serif;margin:0;color:#12263f;line-height:1.85;font-size:14px}
+.top{background:linear-gradient(135deg,#0a3a44 0%,#0f6b66 60%,#14917a 100%);color:#fff;border-radius:22px;padding:24px 28px;position:relative;overflow:hidden;min-height:128px}
+.top:before{content:"";position:absolute;left:-50px;top:-60px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.07)}
+.top:after{content:"";position:absolute;left:60px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(224,181,84,.28)}
+.top small{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:0 14px;color:#ffe6a3;font-size:12px;font-weight:700}
+.top h1{margin:8px 0 4px;font-size:29px;font-weight:700;position:relative}.top p{margin:0;font-size:12.5px;color:#cdeee6;position:relative}
+.top .gold{height:4px;width:64px;background:#e0b554;border-radius:9px;margin:6px 0 8px}
+.sum{display:flex;gap:16px;margin:18px 0 6px;align-items:stretch}
+.dn{flex:0 0 196px;background:linear-gradient(180deg,#f4fbf9,#fff);border:1px solid #cfe9e2;border-radius:20px;padding:12px;text-align:center}
+.dn svg{display:block;margin:0 auto}
+.tl{flex:1;display:flex;flex-direction:column;gap:10px}
+.t{flex:1;border-radius:16px;padding:8px 16px;display:flex;align-items:center;gap:12px;border:1px solid}
+.t i{flex:0 0 38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px}
+.t span{font-weight:700;font-size:14px}.t b{margin-inline-start:auto;font-size:30px;line-height:1}
+.t.c{background:#f3f6fb;border-color:#d6e0ee}.t.c i{background:#dfe8f5}.t.c b{color:#1e3a5f}
+.t.a{background:#effaf5;border-color:#bfe8d6}.t.a i{background:#cdf0e1}.t.a b{color:#0b8a63}
+.t.b{background:#fff3e8;border-color:#f6d2b0}.t.b i{background:#fbdcc0}.t.b b{color:#d2691e}
+.vd{margin:10px 0 4px;background:#fff9e8;border:1px solid #f0dca0;border-right:5px solid #e0b554;border-radius:12px;padding:10px 14px;font-weight:700;color:#6a5112;font-size:13.5px}
+.g{margin-top:22px}.g h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 12px;color:#0a3a44;break-after:avoid}
+.g h2 i{width:10px;height:24px;border-radius:6px;background:linear-gradient(#14917a,#0b8a63)}.g.n h2 i{background:linear-gradient(#f0a050,#d2691e)}
+.g h2 b{margin-inline-start:auto;font-size:13px;background:#d9f3e9;color:#0b8a63;border-radius:99px;padding:1px 15px}.g.n h2 b{background:#fde5cd;color:#c25e12}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.w{display:flex;flex-direction:column;border:1.5px solid #bfe8d6;border-top:5px solid #14917a;border-radius:16px;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff;box-shadow:0 3px 8px rgba(10,58,68,.10)}
+.w.n{border-color:#f6d2b0;border-top-color:#e8832f}
+.hd{display:flex;align-items:center;gap:9px;padding:9px 11px;background:linear-gradient(90deg,#e6f7f0,#f6fcf9);border-bottom:1px solid #cfeadf}
+.w.n .hd{background:linear-gradient(90deg,#fff0e1,#fffaf4);border-bottom-color:#f6dcc0}
+.av{flex:0 0 30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#14917a,#0a6b5b);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}.w.n .av{background:linear-gradient(135deg,#f0a050,#d2691e)}
+.tt{flex:1;font-weight:700;font-size:13px;color:#0a3a44;line-height:1.4}.tt small{display:block;font-weight:400;font-size:11px;color:#5d7a8a}
+.no{flex:0 0 auto;font-size:12px;font-weight:700;color:#0b8a63;background:#fff;border:1px solid #bfe8d6;border-radius:99px;padding:0 10px}.w.n .no{color:#c25e12;border-color:#f6d2b0}
+.bd{flex:1;padding:12px 14px 10px;min-height:66px;position:relative}.bd:before{content:"”";position:absolute;left:10px;top:-4px;font-size:46px;color:#cfe9e0;line-height:1;font-family:Georgia,serif}.w.n .bd:before{color:#f6dcc0}
+.bd p{margin:0;font-size:14px;white-space:pre-wrap;word-break:break-word;position:relative}
+.f{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6b8191;background:#f8fbfa;border-top:1px solid #e3efea;padding:5px 11px}
+.tg{background:#d9f3e9;color:#0b8a63;border-radius:99px;padding:0 10px;font-weight:700}.w.n .tg{background:#fde5cd;color:#c25e12}
+.ft{text-align:center;font-size:11px;color:#8a97a8;margin-top:22px;padding-top:8px;border-top:1px solid #e3ebf4}
+</style></head><body>
+<div class="top"><small>المهارات الرقمية · مدرسة سلمة بن الأكوع الابتدائية</small><h1>تقرير استبيان أولياء الأمور</h1><div class="gold"></div><p>المعلم: ${esc(tn)} · تاريخ التقرير: ${dt}</p></div>
+<div class="sum"><div class="dn"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="none" stroke="#f6c897" stroke-width="16"/><circle cx="65" cy="65" r="52" fill="none" stroke="#14917a" stroke-width="16" stroke-dasharray="${dy} ${C}" transform="rotate(-90 65 65)" stroke-linecap="butt"/><text x="65" y="63" direction="ltr" text-anchor="middle" font-size="26" font-weight="700" fill="#0a3a44" font-family="HN,Tahoma">${AR(py)}٪</text><text x="65" y="84" text-anchor="middle" font-size="11" fill="#5b7389" font-family="HN,Tahoma">يرونه مفيدًا</text></svg></div>
+<div class="tl"><div class="t c"><i>📋</i><span>إجمالي الإجابات</span><b>${AR(L.length)}</b></div><div class="t a"><i>👍</i><span>الموقع مفيد · نستمر عليه</span><b>${AR(y.length)}</b></div><div class="t b"><i>📄</i><span>غير مفيد · نكتفي بالتعليم الصفّي</span><b>${AR(n.length)}</b></div></div></div>
+${verdict?`<div class="vd">${verdict}</div>`:''}
+${grp(y,'y','الموقع مفيد لأبنائنا · نستمر عليه')}${grp(n,'n','الموقع غير مفيد · نكتفي بالتعليم الصفّي')}${L.length?'':'<p>لا توجد إجابات.</p>'}
+<div class="ft">m-zahrani.com · بوابة المهارات الرقمية</div>
+</body></html>`}
 function svPdf(L){
   const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return}
-  const y=L.filter(x=>x.choice==='useful').length,n=L.length-y,tot=L.length||1,dt=AR(new Date().toLocaleDateString('en-GB')),tn=(me&&me.role==='admin')||!me?'ماجد بن أحمد الزهراني':(me.full_name||'المعلم');
-  const cards=L.map((x,k)=>{const u=x.choice==='useful';return `<div class="c ${u?'y':'n'}"><div class="h"><b>${u?'👍 مفيد لابني · نستمر عليه':'📄 غير مفيد · نكتفي بالتعليم الصفّي'}</b><span>${AR(L.length-k)}#</span></div><p>${esc(x.comment)}</p><div class="f">👤 ${esc(x.name||'بدون اسم')}${x.cls?' · 🏫 '+esc(x.cls):''} · 🕒 ${AR(new Date(x.at).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}))}</div></div>`}).join('');
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير استبيان أولياء الأمور</title><style>
-@page{size:A4;margin:18mm 16mm 20mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#17283d;line-height:1.8}
-.top{background:linear-gradient(135deg,#0e4a43,#16765f);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:4px;border-bottom:5px solid #c9a24a}
-.top h1{margin:0;font-size:24px}.top p{margin:4px 0 0;color:#f2dd9b;font-size:13px}
-.sum{display:flex;gap:14px;margin:18px 0}.sum div{flex:1;border:1px solid #d9e4ef;border-radius:14px;padding:10px 14px;text-align:center}
-.sum b{display:block;font-size:26px;color:#0e4a43}.sum span{font-size:12px;color:#5b7389}
-.bar{margin:8px 0 16px}.bar div{display:flex;justify-content:space-between;font-weight:700;font-size:13px}.bar i{display:block;height:12px;border-radius:99px;background:#e8eef5;overflow:hidden}.bar i s{display:block;height:100%}
-.c{border:1px solid #d9e4ef;border-radius:14px;margin:0 0 14px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
-.c .h{display:flex;justify-content:space-between;padding:7px 14px;font-size:13px}.c.y .h{background:#dff5e8;border-bottom:3px solid #16a34a}.c.n .h{background:#ffe9d2;border-bottom:3px solid #d97706}
-.c p{margin:0;padding:10px 14px;font-size:14px;white-space:pre-wrap}.c .f{padding:6px 14px;background:#f5f8fc;font-size:11px;color:#5b7389;border-top:1px solid #e3ebf4}
-.ft{text-align:center;font-size:11px;color:#8a97a8;margin-top:16px;padding-top:8px;border-top:1px solid #e3ebf4}.sec{font-weight:800;font-size:15px;color:#0e4a43;margin:20px 0 10px;padding-right:10px;border-right:5px solid #c9a24a}
-</style></head><body>
-<div class="top"><h1>تقرير استبيان أولياء الأمور</h1><p>المهارات الرقمية · مدرسة سلمة بن الأكوع الابتدائية · المعلم ${esc(tn)} · ${dt}</p></div>
-<div class="sum"><div><b>${AR(L.length)}</b><span>إجمالي الإجابات</span></div><div><b style="color:#16a34a">${AR(y)}</b><span>مفيد ونستمر</span></div><div><b style="color:#d97706">${AR(n)}</b><span>غير مفيد</span></div></div>
-<div class="bar"><div><span>👍 مفيد ونستمر</span><span>${AR(Math.round(y/tot*100))}٪</span></div><i><s style="width:${y/tot*100}%;background:#16a34a"></s></i></div>
-<div class="bar"><div><span>📄 غير مفيد ونكتفي بالتعليم الصفّي</span><span>${AR(Math.round(n/tot*100))}٪</span></div><i><s style="width:${n/tot*100}%;background:#d97706"></s></i></div>
-<div class="sec">الإجابات والملاحظات</div>${cards||'<p>لا توجد إجابات.</p>'}
-<div class="ft">m-zahrani.com · تقرير مُنشأ تلقائيًا</div>
-<script>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close();
+  w.document.write(svReportHTML(L).replace('</body>','<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body>'));w.document.close();
 }
 async function loadPSv(){
   const el=$('svp');if(!el)return;el.innerHTML='<p class="muted">جارٍ التحميل…</p>';
