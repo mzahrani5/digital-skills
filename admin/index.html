@@ -515,7 +515,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </div>
 <div class="card" id="bkCard" data-p="people" hidden>
 <h2>نسخة احتياطية كاملة</h2>
-<p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
+<p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول والشهادات والمحادثات وإجابات الاستبيان) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
 <button id="bk">تنزيل نسخة احتياطية</button> <button id="bkx" class="ghost">تصدير Excel</button><div id="bkm" class="muted" style="margin-top:8px"></div>
 </div>
 <div class="card" id="nyCard" data-p="people" hidden>
@@ -544,7 +544,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١٠٨<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١٠٩<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -1171,9 +1171,15 @@ async function doBackup(){
     for(;;){let bq=sb.from(t).select('*');if(isAdm()){if(t==='classes')bq=bq.not('name','like','%|%');else if(['students','submissions','attempts','extra_chances','chance_requests','quiz_results','teacher_classes'].includes(t))bq=bq.not('class_name','like','%|%')}
     const {data,error}=await bq.range(i,i+999);if(error)throw new Error(t+': '+error.message);all=all.concat(data||[]);if(!data||data.length<1000)break;i+=1000}
     out[t]=all}
+   const X=['assignments','announcements','exam_results','join_requests','closed_lessons','teacher_invites','certs','chat_threads','chat_msgs','star_pub','kashf','survey_replies'],skip=[];
+   for(const t of X){$('bkm').textContent='جارٍ تحميل '+t+'…';let all=[],i=0,bad=false;
+    for(;;){const {data,error}=await sb.from(t).select('*').range(i,i+999);if(error){bad=true;break}all=all.concat(data||[]);if(!data||data.length<1000)break;i+=1000}
+    if(bad)skip.push(t);else out[t]=all}
+   try{const sv=await sb.rpc('survey_list');if(sv.error)skip.push('survey');else out.survey_resp=sv.data||[]}catch(e){skip.push('survey')}
+   out._skipped=skip;
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
    a.download='backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
-   $('bkm').textContent='تم: '+T.map(t=>t+'='+out[t].length).join('، ');ok=true}
+   $('bkm').textContent='تم: '+Object.keys(out).filter(k=>Array.isArray(out[k])).map(t=>t+'='+out[t].length).join('، ')+(skip.length?' — تعذّر قراءة: '+skip.join('، '):'');ok=true}
   catch(e){$('bkm').textContent='تعذّر: '+e.message}
   $('bk').disabled=false;return ok}
 $('bk').onclick=doBackup;
