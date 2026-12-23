@@ -65,7 +65,7 @@ function home() {
     h('h1', {}, 'تدريب الاختبارات المركزية'),
     h('p', { class: 'lead' }, 'للصف الرابع، الفصل الدراسي الأول. اختر المادة وابدأ بقسم واحد.'),
     h('div', { class: 'subs' }, Object.entries(BANK).map(([k, s]) => {
-      const n = s.units.reduce((a, u) => a + u.q.length, 0), d = doneUnits(k);
+      const n = allSets(s).reduce((a, u) => a + u.q.length, 0), d = doneUnits(k);
       return h('a', { class: 'sub', href: '#' + k, style: `--c:${s.color}` }, h('span', { class: 'em', 'aria-hidden': 'true' }, s.icon), h('b', {}, s.name),
         h('small', {}, d ? `أنهيت ${ar(d)} من ${ar(s.units.length)}` : `${count(n)} مع شرح الإجابات`), h('span', { class: 'go' }, d ? 'أكمل التدريب' : 'ابدأ التدريب'));
     })),
@@ -73,18 +73,22 @@ function home() {
     h('p', { class: 'foot' }, 'أسئلة تدريبية محاكية لأسلوب الاختبارات، وليست أسئلة رسمية. يُحفظ التقدم على هذا الجهاز فقط.'));
 }
 
+const hotSet = s => ({ t: 'أسئلة متوقعة', q: s.hot });
+const allSets = s => [...s.units, hotSet(s)];
+
 /* ---------- صفحة المادة ---------- */
 function subject(k) {
   const s = BANK[k], st = load(), best = st[k + '/mock']; paint(s);
   const note = h('p', { role: 'status', class: 'lead' });
   const copy = async (text, msg) => { try { await navigator.clipboard.writeText(text); note.textContent = msg; } catch { note.textContent = 'تعذّر النسخ من هذا المتصفح.'; } };
-  const forTeams = () => s.units.map(u => `${u.t}\n\n` + u.q.map((q, i) => { const o = mix(q.slice(1, 5)), f = q[6]; return `${ar(i + 1)}. ${q[0]}${figText(f)}\n${o.map((x, j) => `${LET[j]}) ${x}`).join('\n')}\nالإجابة: ${LET[o.indexOf(q[1])]}`; }).join('\n\n')).join('\n\n');
+  const forTeams = () => allSets(s).map(u => `${u.t}\n\n` + u.q.map((q, i) => { const o = mix(q.slice(1, 5)), f = q[6]; return `${ar(i + 1)}. ${q[0]}${figText(f)}\n${o.map((x, j) => `${LET[j]}) ${x}`).join('\n')}\nالإجابة: ${LET[o.indexOf(q[1])]}`; }).join('\n\n')).join('\n\n');
   show(topBar('#', 'كل المواد'),
     h('div', { class: 'hd' }, h('span', { class: 'em', 'aria-hidden': 'true' }, s.icon), h('h1', {}, s.name)),
     h('p', { class: 'lead' }, 'ابدأ من القسم الأول. في كل قسم سؤال تمهيدي ومثال محلول ثم تدريب.'),
-    h('ol', { class: 'units' }, s.units.map((u, i) => { const r = st[`${k}/${i}`]; return h('li', {}, h('a', { class: 'unit' + (r ? ' dn' : ''), href: `#${k}/${i + 1}` }, h('span', { class: 'no', 'aria-hidden': 'true' }, ar(i + 1)), h('span', { class: 'tx' }, h('b', {}, u.t), h('small', {}, r ? `آخر نتيجة: ${ar(r[0])} من ${ar(r[1])}` : count(u.q.length))))); })),
-    h('section', { class: 'mock' }, h('div', {}, h('h2', {}, 'الاختبار التجريبي'), h('p', {}, `${count(MOCK_N)} من كل الأقسام، والنتيجة في النهاية.` + (best ? ` أفضل نتيجة: ${ar(best[0])} من ${ar(best[1])}.` : ''))), h('a', { class: 'btn', href: `#${k}/mock` }, 'ابدأ الاختبار')),
-    h('section', { class: 'box' }, h('h2', {}, 'لولي الأمر'), h('p', {}, TIPS[k]), h('div', { class: 'acts' }, h('a', { class: 'btn gh', href: `#${k}/print` }, 'نسخة للطباعة'))),
+    h('ol', { class: 'units' }, s.units.map((u, i) => { const r = st[`${k}/${i}`]; return h('li', {}, h('a', { class: 'unit' + (r ? ' dn' : ''), href: `#${k}-${i + 1}` }, h('span', { class: 'no', 'aria-hidden': 'true' }, ar(i + 1)), h('span', { class: 'tx' }, h('b', {}, u.t), h('small', {}, r ? `آخر نتيجة: ${ar(r[0])} من ${ar(r[1])}` : count(u.q.length))))); })),
+    h('a', { class: 'unit hot' + (st[k + '/hot'] ? ' dn' : ''), href: `#${k}-hot` }, h('span', { class: 'no', 'aria-hidden': 'true' }, '؟'), h('span', { class: 'tx' }, h('b', {}, 'أسئلة متوقعة'), h('small', {}, st[k + '/hot'] ? `آخر نتيجة: ${ar(st[k + '/hot'][0])} من ${ar(st[k + '/hot'][1])}` : `${count(s.hot.length)} من مهارات الفصل كلها`))),
+    h('section', { class: 'mock' }, h('div', {}, h('h2', {}, 'الاختبار التجريبي'), h('p', {}, `${count(MOCK_N)} من كل الأقسام، والنتيجة في النهاية.` + (best ? ` أفضل نتيجة: ${ar(best[0])} من ${ar(best[1])}.` : ''))), h('a', { class: 'btn', href: `#${k}-mock` }, 'ابدأ الاختبار')),
+    h('section', { class: 'box' }, h('h2', {}, 'لولي الأمر'), h('p', {}, TIPS[k]), h('div', { class: 'acts' }, h('a', { class: 'btn gh', href: `#${k}-print` }, 'نسخة للطباعة'))),
     h('details', { class: 'box' }, h('summary', {}, 'للمعلم: استخدامها في تيمز'), h('p', {}, 'انسخ الرابط إلى الواجبات (Assignments)، أو انسخ الأسئلة وإجاباتها لتلصقها في نموذج (Forms).'),
       h('div', { class: 'acts' }, h('button', { class: 'btn gh', onclick: () => copy(location.origin + '/exams/#' + k, 'نُسخ الرابط.') }, 'نسخ الرابط'), h('button', { class: 'btn gh', onclick: () => copy(forTeams(), 'نُسخت الأسئلة مع إجاباتها.') }, 'نسخ الأسئلة')), note));
 }
@@ -99,10 +103,10 @@ function options(q, onPick) {
 
 /* ---------- قسم: تمهيد ثم مثال ثم تدريب ---------- */
 function unit(k, ui) {
-  const s = BANK[k], u = s.units[ui], n = u.q.length; paint(s);
+  const s = BANK[k], hot = ui === 'hot', u = hot ? hotSet(s) : s.units[ui], n = u.q.length, pre = hot ? 0 : 2; paint(s);
   const last = u.q[n - 1], qs = [...mix(u.q.slice(0, -1)).sort((a, b) => u.q.findIndex(q => q[6] === a[6]) - u.q.findIndex(q => q[6] === b[6])), last].map(q => deal(q, ui));
   let ok = 0;
-  const frame = (i, label, ...kids) => show(h('div', { class: 'n' }, topBar('#' + k, s.name, u.t), progress(i, n + 2, label), kids));
+  const frame = (i, label, ...kids) => show(h('div', { class: 'n' }, topBar('#' + k, s.name, u.t), progress(i, n + pre, label), kids));
   const warm = () => {
     const a = h('div', { class: 'ans', hidden: true, role: 'status' }), next = h('button', { class: 'btn', hidden: true, onclick: example }, 'إلى المثال المحلول');
     const rev = h('button', { class: 'btn', onclick: () => { a.textContent = u.warm[1]; a.hidden = false; next.hidden = false; rev.hidden = true; next.focus(); } }, 'أظهر الإجابة');
@@ -118,15 +122,15 @@ function unit(k, ui) {
       out.append(h('div', { class: 'why' + (right ? '' : ' no') }, h('b', {}, right ? 'إجابة صحيحة' : 'راجع الفكرة'), solid(q.why)));
       const nx = h('button', { class: 'btn', onclick: () => i + 1 < n ? ask(i + 1) : end() }, i + 1 < n ? 'السؤال التالي' : 'أظهر النتيجة'); acts.append(nx); nx.focus({ preventScroll: true }); acts.scrollIntoView({ block: 'nearest' });
     });
-    frame(i + 2, `${ar(i + 1)} من ${ar(n)}`, h('section', { class: 'box' }, h('p', { class: 'step' }, i + 1 === n ? 'تحقق من فهمك' : 'تدريب'), figure(q.fig), h('p', { class: 'q' }, q.text), box, out, acts));
+    frame(i + pre, `${ar(i + 1)} من ${ar(n)}`, h('section', { class: 'box' }, h('p', { class: 'step' }, hot ? 'سؤال متوقع' : i + 1 === n ? 'تحقق من فهمك' : 'تدريب'), figure(q.fig), h('p', { class: 'q' }, q.text), box, out, acts));
   };
   const end = () => {
     save(`${k}/${ui}`, [ok, n]);
-    const more = ui + 1 < s.units.length;
-    frame(n + 2, 'انتهى', h('section', { class: 'box score' }, h('h2', {}, ok === n ? 'أتقنت هذا القسم' : ok >= n * .7 ? 'عمل جيد' : 'أعد القسم مرة أخرى'), h('p', { class: 'big' }, `${ar(ok)} من ${ar(n)}`), h('p', {}, ok === n ? 'كل إجاباتك صحيحة.' : 'اقرأ المثال المحلول مرة ثانية، ثم حاول من جديد.'),
-      h('div', { class: 'acts' }, h('a', { class: 'btn', href: more ? `#${k}/${ui + 2}` : `#${k}/mock` }, more ? 'القسم التالي' : 'الاختبار التجريبي'), h('button', { class: 'btn gh', onclick: () => unit(k, ui) }, 'أعد القسم'))));
+    const more = !hot && ui + 1 < s.units.length;
+    frame(n + pre, 'انتهى', h('section', { class: 'box score' }, h('h2', {}, ok === n ? 'أحسنت، أتقنتها كلها' : ok >= n * .7 ? 'عمل جيد' : 'تحتاج إلى محاولة أخرى'), h('p', { class: 'big' }, `${ar(ok)} من ${ar(n)}`), h('p', {}, ok === n ? 'كل إجاباتك صحيحة.' : hot ? 'اقرأ شرح ما أخطأت فيه، ثم حاول من جديد.' : 'اقرأ المثال المحلول مرة ثانية، ثم حاول من جديد.'),
+      h('div', { class: 'acts' }, h('a', { class: 'btn', href: more ? `#${k}-${ui + 2}` : `#${k}-mock` }, more ? 'القسم التالي' : 'الاختبار التجريبي'), h('button', { class: 'btn gh', onclick: () => unit(k, ui) }, 'أعد المحاولة'))));
   };
-  warm();
+  if (hot) ask(0); else warm();
 }
 
 /* ---------- الاختبار التجريبي ---------- */
@@ -157,7 +161,7 @@ function mock(k) {
 /* ---------- نسخة الطباعة ---------- */
 function sheet(k) {
   const s = BANK[k]; paint(s); let n = 0; const key = [];
-  const body = s.units.map(u => { let prev; return [h('h2', {}, u.t), u.q.map(q => { const o = mix(q.slice(1, 5)), f = q[6] && q[6] !== prev ? q[6] : null; prev = q[6]; key.push(LET[o.indexOf(q[1])]); return h('div', { class: 'pq' }, figure(f), h('p', {}, h('b', {}, `${ar(++n)}. ${q[0]}`)), h('ol', {}, o.map((x, j) => h('li', {}, `${LET[j]}) ${x}`)))); })]; });
+  const body = allSets(s).map(u => { let prev; return [h('h2', {}, u.t), u.q.map(q => { const o = mix(q.slice(1, 5)), f = q[6] && q[6] !== prev ? q[6] : null; prev = q[6]; key.push(LET[o.indexOf(q[1])]); return h('div', { class: 'pq' }, figure(f), h('p', {}, h('b', {}, `${ar(++n)}. ${q[0]}`)), h('ol', {}, o.map((x, j) => h('li', {}, `${LET[j]}) ${x}`)))); })]; });
   show(topBar('#' + k, s.name), h('div', { class: 'acts noprint', style: 'margin:0 0 18px' }, h('button', { class: 'btn', onclick: () => print() }, 'اطبع')), h('h1', {}, `تدريب ${s.name} للصف الرابع`), h('p', {}, 'الفصل الدراسي الأول · الاسم: ........................................'), body.flat(2),
     h('section', { class: 'key' }, h('h2', {}, 'مفتاح الإجابات'), h('p', {}, key.map((x, i) => `${ar(i + 1)}: ${x}`).join('  ،  '))));
 }
@@ -170,9 +174,10 @@ function closed() {
 let shut = false;
 function route() {
   if (shut) return closed();
-  const [k, p] = location.hash.slice(1).split('/');
+  const [k, p] = location.hash.slice(1).split('-');
   if (!Object.hasOwn(BANK, k)) return home();
   if (p === 'mock') return mock(k);
+  if (p === 'hot') return unit(k, 'hot');
   if (p === 'print') return sheet(k);
   return BANK[k].units[p - 1] ? unit(k, p - 1) : subject(k);
 }
