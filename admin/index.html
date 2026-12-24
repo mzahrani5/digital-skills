@@ -544,7 +544,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١١٢<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١١٣<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -1099,7 +1099,15 @@ function certGeneral(){const c=dn($('cls').value);
   const s=cState(),cv=drawGeneral({l1,l2:'بإنهاء '+s.term,teacher:me.full_name||''}),u=cv.toDataURL('image/png');
   const cap='🎉 مبارك لكم إنهاء '+s.term+'!\nأنجزتم مشاريعكم وتعلّمتم مهارات جديدة، وكنتم عند حسن الظن. وشكرًا لكل ولي أمر داعم 💙\n— معلمكم '+(me.full_name||'')+' · المهارات الرقمية';
   certShow(`<div class="noprint" style="text-align:center"><h3 style="margin:0 0 8px">الشهادة العامة للتلجرام</h3><img src="${u}" style="max-width:100%;width:420px;border-radius:14px"><label style="display:block;text-align:right;margin-top:10px;font-weight:700">الرسالة المرافقة (عدّلها إن أردت)<textarea id="ccap" rows="4" style="width:100%;font:inherit;direction:rtl;line-height:1.8">${esc(cap)}</textarea></label><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button type="button" id="ctg" style="background:#229ed9">✈️ إرسال إلى التلجرام</button><a style="display:inline-block;padding:12px 18px;border-radius:12px;background:#e8692f;color:#fff;font-weight:800;text-decoration:none" download="شهادة-عامة.png" href="${u}">⬇️ تنزيل الصورة</a></div><p class="muted" id="ctm2" style="margin-top:8px"></p></div>`);
-  $('ctg').onclick=()=>{const t=$('ccap').value;cv.toBlob(async b=>{const f=new File([b],'شهادة-عامة.png',{type:'image/png'});
+  $('ctg').onclick=()=>{const t=$('ccap').value;cv.toBlob(async b=>{
+    try{$('ctm2').textContent='جارٍ الإرسال إلى التلجرام…';const nm='cert-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.png';
+      const up=await sb.storage.from('tgpics').upload(nm,b,{contentType:'image/png'});if(up.error)throw up.error;
+      const pu=sb.storage.from('tgpics').getPublicUrl(nm).data.publicUrl;
+      const r=await sb.rpc('tg_photo',{p_url:pu,p_caption:t});
+      setTimeout(()=>{try{sb.storage.from('tgpics').remove([nm])}catch(e){}},180000);
+      if(r.error)throw r.error;if(r.data&&r.data.ok){$('ctm2').textContent='✅ أُرسلت الصورة والرسالة إلى التلجرام.';return}
+      $('ctm2').textContent=(r.data&&r.data.message)||'تعذّر الإرسال المباشر.'}catch(e){$('ctm2').textContent='تعذّر الإرسال المباشر (شغّل supabase_phase33.sql أولًا). سأفتح المشاركة العادية…'}
+    const f=new File([b],'شهادة-عامة.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{await navigator.clipboard.writeText(t)}catch(e){}
     $('ctm2').textContent='نُسخت الرسالة. نزّل الصورة من الزر، ثم أرفقها في التلجرام والصق الرسالة.';
