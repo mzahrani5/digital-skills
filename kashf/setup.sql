@@ -1,0 +1,276 @@
+-- ============================================================
+--  أداة مطابقة كشوف الدرجات : تجهيز قاعدة البيانات (Supabase)
+--  1) أنشئ أولاً حساب المدير من: Authentication > Users > Add user
+--  2) الصق هذا الملف كاملاً في SQL Editor ثم اضغط Run
+--  تشغيله مرة أخرى آمن ولا يحذف البيانات.
+-- ============================================================
+create schema if not exists kashf;
+revoke all on schema kashf from public;
+
+create table if not exists kashf.settings(id int primary key default 1 check(id=1), admin_uid uuid, data jsonb not null default '{}');
+insert into kashf.settings(id) values(1) on conflict do nothing;
+
+create table if not exists kashf.teachers(
+  id uuid primary key default gen_random_uuid(), name text not null, phone text not null default '',
+  token text not null unique default replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),
+  seen_at timestamptz, notified_at timestamptz, created_at timestamptz not null default now());
+
+create table if not exists kashf.assignments(
+  subject text, grade text, section text, teacher_id uuid not null references kashf.teachers on delete cascade,
+  primary key(subject,grade,section));
+
+create table if not exists kashf.sheets(
+  id uuid primary key default gen_random_uuid(), ord int not null default 0,
+  year text not null, term text not null, grade text not null, section text not null, subject text not null,
+  head jsonb not null, cols jsonb not null, rows jsonb not null,
+  status text not null default 'pending' check(status in('pending','changes','returned','signed')),
+  version int not null default 1, signature text, signer text, signed_at timestamptz,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+
+-- نطاق المطابقة: p1 فترة أولى، p2 فترة ثانية، both الفترتان، final نهاية الفصل. لكل نطاق كشفه وتوقيعه
+alter table kashf.sheets add column if not exists scope text not null default 'both' check(scope in('p1','p2','both','final'));
+alter table kashf.sheets add column if not exists signer_id uuid references kashf.teachers on delete set null;
+alter table kashf.sheets add column if not exists approved_at timestamptz; -- اعتماد الإدارة النهائي
+alter table kashf.sheets add column if not exists approved_by text;
+alter table kashf.sheets add column if not exists note text;   -- ملاحظة المعلم (طالب ناقص، اسم خاطئ...)
+alter table kashf.sheets add column if not exists reply text;  -- رد المدير
+alter table kashf.sheets add column if not exists paper boolean not null default false; -- وُقّع ورقياً
+alter table kashf.sheets drop constraint if exists sheets_year_term_grade_section_subject_key;
+create unique index if not exists sheets_key on kashf.sheets(year,term,scope,grade,section,subject);
+
+create table if not exists kashf.changes(
+  id bigint generated always as identity primary key, sheet_id uuid not null references kashf.sheets on delete cascade,
+  r int not null, c int not null, student text not null, label text not null, old jsonb, new jsonb,
+  state text not null default 'open' check(state in('open','done','rejected','cancelled')),
+  reason text, created_at timestamptz not null default now(), closed_at timestamptz);
+create index if not exists changes_sheet on kashf.changes(sheet_id);
+
+create table if not exists kashf.log(
+  id bigint generated always as identity primary key, sheet_id uuid references kashf.sheets on delete cascade,
+  actor text not null, action text not null, detail text not null default '', at timestamptz not null default now());
+create index if not exists log_sheet on kashf.log(sheet_id);
+
+alter table kashf.settings enable row level security;  alter table kashf.teachers enable row level security;
+alter table kashf.assignments enable row level security; alter table kashf.sheets enable row level security;
+alter table kashf.changes enable row level security;   alter table kashf.log enable row level security;
+revoke all on all tables in schema kashf from public, anon, authenticated;
+
+-- تثبيت حساب المدير = أقدم مستخدم
+do $$ declare u uuid; begin
+  select id into u from auth.users order by created_at limit 1;
+  if u is null then raise exception 'أنشئ حساب المدير أولاً من Authentication ثم Users ثم Add user، وبعدها شغّل هذا الملف'; end if;
+  update kashf.settings s set admin_uid=u where s.admin_uid is null or not exists(select 1 from auth.users x where x.id=s.admin_uid);
+end $$;
+
+-- ---------- دوال داخلية ----------
+create or replace function kashf.guard() returns void language plpgsql stable security definer set search_path='' as $$
+begin
+  if auth.uid() is null or auth.uid() is distinct from (select admin_uid from kashf.settings) then raise exception 'NOT_ADMIN'; end if;
+end $$;
+
+create or replace function kashf.who(p_token text) returns kashf.teachers language plpgsql stable security definer set search_path='' as $$
+declare t kashf.teachers; begin
+  select * into t from kashf.teachers where token=p_token and length(p_token)>=32;
+  if t.id is null then raise exception 'BAD_LINK'; end if; return t;
+end $$;
+
+-- إعادة حساب المجاميع مع التقريب كما في نور
+create or replace function kashf.totals(p_cols jsonb, g jsonb) returns jsonb language plpgsql immutable set search_path='' as $$
+declare i int; s numeric:=0; begin
+  for i in 0..jsonb_array_length(p_cols)-1 loop
+    if (p_cols->i->>'total')::boolean then g:=jsonb_set(g,array[i::text],to_jsonb(round(s))); s:=0;
+    elsif jsonb_typeof(g->i)='number' then s:=s+(g->>i)::numeric; end if;
+  end loop; return g;
+end $$;
+
+create or replace function kashf.applied(s kashf.sheets, p_states text[]) returns jsonb language plpgsql stable set search_path='' as $$
+declare out jsonb:=s.rows; k record; begin
+  for k in select * from kashf.changes where sheet_id=s.id and state=any(p_states) and closed_at is null order by id loop
+    out:=jsonb_set(out,array[k.r::text,'g',k.c::text],k.new);
+    out:=jsonb_set(out,array[k.r::text,'g'],kashf.totals(s.cols,out->k.r->'g'));
+  end loop; return out;
+end $$;
+
+-- ---------- دوال المدير ----------
+create or replace function public.a_state() returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin perform kashf.guard();
+return jsonb_build_object('v',3,
+ 'settings',(select data from kashf.settings),
+ 'teachers',coalesce((select jsonb_agg(to_jsonb(t) order by t.name) from kashf.teachers t),'[]'),
+ 'assignments',coalesce((select jsonb_agg(to_jsonb(a)) from kashf.assignments a),'[]'),
+ 'sheets',coalesce((select jsonb_agg((to_jsonb(s)-'rows'-'head'-'cols'-'signature')||jsonb_build_object('count',jsonb_array_length(s.rows),'blank',(select count(*) from jsonb_array_elements(s.rows) x,jsonb_array_elements(x->'g') y where y='null'::jsonb),
+    'teacher_id',coalesce(s.signer_id,(select teacher_id from kashf.assignments a where a.subject=s.subject and a.grade=s.grade and a.section=s.section))) order by s.ord,s.created_at) from kashf.sheets s),'[]'),
+ 'changes',coalesce((select jsonb_agg(to_jsonb(ch)||jsonb_build_object('sid',s.rows->ch.r->>'id') order by ch.id) from kashf.changes ch join kashf.sheets s on s.id=ch.sheet_id where ch.state<>'cancelled'),'[]'));
+end $$;
+
+create or replace function public.a_sheets(p_ids uuid[]) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin perform kashf.guard();
+return coalesce((select jsonb_agg(to_jsonb(s)) from kashf.sheets s where s.id=any(p_ids)),'[]'); end $$;
+
+create or replace function public.a_log(p_id uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin perform kashf.guard();
+return coalesce((select jsonb_agg(to_jsonb(l) order by l.id desc) from kashf.log l where l.sheet_id=p_id),'[]'); end $$;
+
+create or replace function public.a_import(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare k jsonb; s kashf.sheets; nw int:=0; same int:=0; upd int:=0; cl int:=0; begin
+ perform kashf.guard();
+ for k in select * from jsonb_array_elements(p) loop
+  select * into s from kashf.sheets where year=k->>'year' and term=k->>'term' and scope=k->>'scope' and grade=k->>'grade' and section=k->>'section' and subject=k->>'subject' for update;
+  if s.id is null then
+    insert into kashf.sheets(ord,scope,year,term,grade,section,subject,head,cols,rows) values((k->>'ord')::int,k->>'scope',k->>'year',k->>'term',k->>'grade',k->>'section',k->>'subject',k->'head',k->'cols',k->'rows') returning * into s;
+    insert into kashf.log(sheet_id,actor,action) values(s.id,'المدير','رفع الكشف'); nw:=nw+1;
+  elsif s.rows=k->'rows' and s.cols=k->'cols' then same:=same+1;
+  elsif s.status='changes' and s.cols=k->'cols' and kashf.applied(s,array['open','done'])=k->'rows' then
+    update kashf.changes set state='done',closed_at=now() where sheet_id=s.id and closed_at is null;
+    update kashf.sheets set rows=k->'rows',status='returned',version=version+1,updated_at=now() where id=s.id;
+    insert into kashf.log(sheet_id,actor,action,detail) values(s.id,'المدير','تأكد التعديل من ملف نور الجديد','وأعيد الكشف للمعلم'); cl:=cl+1;
+  else
+    update kashf.changes set state='cancelled',closed_at=now() where sheet_id=s.id and closed_at is null;
+    update kashf.sheets set head=k->'head',cols=k->'cols',rows=k->'rows',status='pending',version=version+1,signature=null,signer=null,signer_id=null,paper=false,note=null,reply=null,approved_at=null,approved_by=null,signed_at=null,updated_at=now() where id=s.id;
+    insert into kashf.log(sheet_id,actor,action,detail) values(s.id,'المدير','استبدال الكشف بملف أحدث','يلزم توقيع جديد'); upd:=upd+1;
+  end if;
+ end loop;
+ return jsonb_build_object('new',nw,'same',same,'updated',upd,'closed',cl);
+end $$;
+
+create or replace function public.a_teacher_save(p jsonb) returns uuid language plpgsql security definer set search_path='' as $$
+declare i uuid; begin perform kashf.guard();
+ if length(trim(coalesce(p->>'name','')))<2 then raise exception 'اكتب اسم المعلم'; end if;
+ if p->>'id' is null then insert into kashf.teachers(name,phone) values(trim(p->>'name'),coalesce(p->>'phone','')) returning id into i;
+ else update kashf.teachers set name=trim(p->>'name'),phone=coalesce(p->>'phone','') where id=(p->>'id')::uuid returning id into i; end if;
+ return i; end $$;
+
+create or replace function public.a_teacher_delete(p_id uuid) returns void language plpgsql security definer set search_path='' as $$
+begin perform kashf.guard(); delete from kashf.teachers where id=p_id; end $$;
+
+create or replace function public.a_teacher_newlink(p_id uuid) returns text language plpgsql security definer set search_path='' as $$
+declare t text; begin perform kashf.guard();
+ update kashf.teachers set token=default,seen_at=null,notified_at=null where id=p_id returning token into t; return t; end $$;
+
+create or replace function public.a_notified(p_id uuid) returns void language plpgsql security definer set search_path='' as $$
+begin perform kashf.guard(); update kashf.teachers set notified_at=now() where id=p_id; end $$;
+
+-- إسناد (أو إلغاء إسناد عند p_teacher = null) مجموعة من المواد/الفصول. الكشف الموقّع يبقى لصاحب التوقيع، وما كان قيد التعديل لا يُنقل.
+create or replace function public.a_assign(p_teacher uuid, p_keys jsonb) returns int language plpgsql security definer set search_path='' as $$
+declare k jsonb; n int:=0; begin perform kashf.guard();
+ for k in select * from jsonb_array_elements(p_keys) loop
+  if exists(select 1 from kashf.sheets s join kashf.assignments a using(subject,grade,section) where s.subject=k->>'subject' and s.grade=k->>'grade' and s.section=k->>'section' and s.status='changes' and a.teacher_id is distinct from p_teacher) then n:=n+1; continue; end if;
+  if p_teacher is null then delete from kashf.assignments where subject=k->>'subject' and grade=k->>'grade' and section=k->>'section';
+  else insert into kashf.assignments values(k->>'subject',k->>'grade',k->>'section',p_teacher) on conflict(subject,grade,section) do update set teacher_id=excluded.teacher_id; end if;
+ end loop; return n; end $$;
+
+create or replace function public.a_change(p_id bigint, p_state text, p_reason text) returns void language plpgsql security definer set search_path='' as $$
+begin perform kashf.guard();
+ if p_state not in('open','done','rejected') then raise exception 'حالة غير صحيحة'; end if;
+ update kashf.changes set state=p_state,reason=nullif(trim(p_reason),'') where id=p_id and closed_at is null;
+ if not found then raise exception 'STALE'; end if; end $$;
+
+drop function if exists public.a_finish(uuid);
+create or replace function public.a_finish(p_id uuid, p_reply text default null) returns void language plpgsql security definer set search_path='' as $$
+declare s kashf.sheets; d int; x int; begin perform kashf.guard();
+ select * into s from kashf.sheets where id=p_id for update;
+ if s.status is distinct from 'changes' then raise exception 'STALE'; end if;
+ if exists(select 1 from kashf.changes where sheet_id=p_id and closed_at is null and state='open') then raise exception 'بقيت درجات لم تحدد حالتها'; end if;
+ select count(*) filter(where state='done'),count(*) filter(where state='rejected') into d,x from kashf.changes where sheet_id=p_id and closed_at is null;
+ update kashf.sheets set rows=kashf.applied(s,array['done']),status='returned',reply=nullif(trim(p_reply),''),version=version+1,updated_at=now() where id=p_id;
+ update kashf.changes set closed_at=now() where sheet_id=p_id and closed_at is null;
+ insert into kashf.log(sheet_id,actor,action,detail) values(p_id,'المدير','تم التعديل في نور وأعيد الكشف للمعلم','عُدلت: '||d||'، لم تُعدل: '||x||coalesce('، الرد: '||nullif(trim(p_reply),''),''));
+end $$;
+
+create or replace function public.a_reopen(p_id uuid, p_reason text) returns void language plpgsql security definer set search_path='' as $$
+begin perform kashf.guard();
+ update kashf.sheets set status='pending',version=version+1,signature=null,signer=null,signer_id=null,paper=false,note=null,reply=null,approved_at=null,approved_by=null,signed_at=null,updated_at=now() where id=p_id and status='signed';
+ if not found then raise exception 'STALE'; end if;
+ insert into kashf.log(sheet_id,actor,action,detail) values(p_id,'المدير','إلغاء الاعتماد وإعادة الفتح',coalesce(p_reason,'')); end $$;
+
+-- توقيع ورقي: لمن وقّع على النسخة المطبوعة
+create or replace function public.a_paper(p_id uuid) returns void language plpgsql security definer set search_path='' as $$
+declare t kashf.teachers; begin perform kashf.guard();
+ select t1.* into t from kashf.teachers t1 join kashf.assignments a on a.teacher_id=t1.id join kashf.sheets s using(subject,grade,section) where s.id=p_id;
+ if t.id is null then raise exception 'أسند الكشف لمعلم أولاً'; end if;
+ update kashf.sheets set status='signed',paper=true,signature=null,signer=t.name,signer_id=t.id,signed_at=now(),version=version+1,updated_at=now() where id=p_id and status in('pending','returned');
+ if not found then raise exception 'STALE'; end if;
+ insert into kashf.log(sheet_id,actor,action,detail) values(p_id,'المدير','تسجيل توقيع ورقي','المعلم: '||t.name); end $$;
+
+-- الاعتماد النهائي بعد توقيع المعلم
+create or replace function public.a_approve(p_ids uuid[]) returns int language plpgsql security definer set search_path='' as $$
+declare n int; w text; begin perform kashf.guard(); select coalesce(nullif(trim(data->>'admin'),''),'المدير') into w from kashf.settings;
+ with u as(update kashf.sheets set approved_at=now(),approved_by=w,version=version+1,updated_at=now() where id=any(p_ids) and status='signed' and approved_at is null returning id)
+ , l as(insert into kashf.log(sheet_id,actor,action) select id,w,'الاعتماد النهائي' from u returning 1) select count(*) into n from l;
+ return n; end $$;
+
+-- البحث عن طالب في كل الكشوف
+create or replace function kashf.nz(t text) returns text language sql immutable set search_path='' as $$ select translate(lower(t),'أإآٱىةؤئ','اااايهوي') $$;
+create or replace function public.a_find(p_q text) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin perform kashf.guard(); if length(trim(p_q))<3 then return '[]'; end if;
+ return coalesce((select jsonb_agg(q.j) from (select jsonb_build_object('sheet_id',s.id,'row',x,'cols',s.cols) j from kashf.sheets s,jsonb_array_elements(s.rows) x
+   where position(kashf.nz(trim(p_q)) in kashf.nz(x->>'name'))>0 or position(trim(p_q) in x->>'id')>0 order by x->>'name',s.ord limit 150) q),'[]'); end $$;
+
+create or replace function public.a_settings(p jsonb) returns void language plpgsql security definer set search_path='' as $$
+begin perform kashf.guard(); update kashf.settings set data=data||p; end $$;
+
+create or replace function public.a_delete(p_ids uuid[]) returns void language plpgsql security definer set search_path='' as $$
+begin perform kashf.guard(); delete from kashf.sheets where id=any(p_ids); end $$;
+
+-- ---------- دوال المعلم (بالرابط الخاص) ----------
+create or replace function public.t_state(p_token text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare t kashf.teachers; begin t:=kashf.who(p_token);
+ update kashf.teachers set seen_at=now() where id=t.id;
+ return jsonb_build_object('v',3,'teacher',jsonb_build_object('name',t.name),
+  'settings',(select jsonb_build_object('phone',data->'phone','logo',data->'logo','school',data->'school','admin',data->'admin','deadlines',data->'deadlines') from kashf.settings),
+  'sheets',coalesce((select jsonb_agg(to_jsonb(s) order by s.ord,s.created_at) from kashf.sheets s left join kashf.assignments a using(subject,grade,section) where coalesce(s.signer_id,a.teacher_id)=t.id),'[]'),
+  'changes',coalesce((select jsonb_agg(to_jsonb(ch) order by ch.id) from kashf.changes ch join kashf.sheets s on s.id=ch.sheet_id left join kashf.assignments a using(subject,grade,section) where coalesce(s.signer_id,a.teacher_id)=t.id and ch.state<>'cancelled'),'[]'));
+end $$;
+
+create or replace function kashf.mine(p_token text, p_id uuid, p_version int) returns kashf.sheets language plpgsql security definer set search_path='' as $$
+declare t kashf.teachers; s kashf.sheets; begin t:=kashf.who(p_token);
+ select s1.* into s from kashf.sheets s1 where s1.id=p_id and exists(select 1 from kashf.assignments a where a.teacher_id=t.id and a.subject=s1.subject and a.grade=s1.grade and a.section=s1.section) for update;
+ if s.id is null then raise exception 'BAD_LINK'; end if;
+ if s.version<>p_version or s.status not in('pending','returned') then raise exception 'STALE'; end if;
+ return s; end $$;
+
+create or replace function public.t_sign(p_token text, p_id uuid, p_version int, p_signature text) returns void language plpgsql security definer set search_path='' as $$
+declare s kashf.sheets; n text; begin s:=kashf.mine(p_token,p_id,p_version);
+ if p_signature !~ '^data:image/png;base64,[A-Za-z0-9+/=]+$' or length(p_signature) not between 200 and 200000 then raise exception 'التوقيع غير صالح'; end if;
+ n:=(kashf.who(p_token)).name;
+ update kashf.sheets set status='signed',version=version+1,signature=p_signature,signer=n,signer_id=(kashf.who(p_token)).id,signed_at=now(),updated_at=now() where id=p_id;
+ insert into kashf.log(sheet_id,actor,action) values(p_id,n,'وقّع بالمطابقة'); end $$;
+
+drop function if exists public.t_submit(text,uuid,int,jsonb);
+create or replace function public.t_submit(p_token text, p_id uuid, p_version int, p_changes jsonb, p_note text default null) returns void language plpgsql security definer set search_path='' as $$
+declare s kashf.sheets; n text; k jsonb; col jsonb; cur jsonb; v jsonb; cnt int:=0; begin
+ s:=kashf.mine(p_token,p_id,p_version); n:=(kashf.who(p_token)).name;
+ p_note:=nullif(left(trim(p_note),1000),'');
+ if jsonb_array_length(p_changes)=0 and p_note is null then raise exception 'لا توجد تعديلات'; end if;
+ for k in select * from jsonb_array_elements(p_changes) loop
+  col:=s.cols->(k->>'c')::int; cur:=s.rows->(k->>'r')::int->'g'->(k->>'c')::int; v:=k->'new';
+  if col is null or cur is null or (col->>'total')::boolean then raise exception 'خانة غير صحيحة'; end if;
+  if not(v='"غائب"'::jsonb or (jsonb_typeof(v)='number' and (v#>>'{}')::numeric between 0 and (col->>'max')::numeric)) then raise exception 'درجة غير صحيحة'; end if;
+  if v=cur then raise exception 'الدرجة لم تتغير'; end if;
+  if exists(select 1 from kashf.changes where sheet_id=p_id and closed_at is null and r=(k->>'r')::int and c=(k->>'c')::int) then raise exception 'خانة مكررة'; end if;
+  insert into kashf.changes(sheet_id,r,c,student,label,old,new) values(p_id,(k->>'r')::int,(k->>'c')::int,s.rows->(k->>'r')::int->>'name',(col->>'p')||' - '||(col->>'t'),cur,v); cnt:=cnt+1;
+ end loop;
+ update kashf.sheets set status='changes',note=p_note,reply=null,version=version+1,updated_at=now() where id=p_id;
+ insert into kashf.log(sheet_id,actor,action,detail) values(p_id,n,'أفاد بعدم المطابقة','عدد الدرجات: '||cnt||coalesce('، ملاحظة: '||p_note,'')); end $$;
+
+-- سحب الطلب قبل أن يبدأ المدير بمعالجته
+create or replace function public.t_withdraw(p_token text, p_id uuid, p_version int) returns void language plpgsql security definer set search_path='' as $$
+declare t kashf.teachers; s kashf.sheets; begin t:=kashf.who(p_token);
+ select s1.* into s from kashf.sheets s1 join kashf.assignments a using(subject,grade,section) where s1.id=p_id and a.teacher_id=t.id for update of s1;
+ if s.id is null then raise exception 'BAD_LINK'; end if;
+ if s.version<>p_version or s.status<>'changes' then raise exception 'STALE'; end if;
+ if exists(select 1 from kashf.changes where sheet_id=p_id and closed_at is null and state<>'open') then raise exception 'بدأ المدير معالجة الطلب، ولا يمكن سحبه الآن'; end if;
+ update kashf.changes set state='cancelled',closed_at=now() where sheet_id=p_id and closed_at is null;
+ update kashf.sheets set status='pending',note=null,version=version+1,updated_at=now() where id=p_id;
+ insert into kashf.log(sheet_id,actor,action) values(p_id,t.name,'سحب طلب التعديل'); end $$;
+
+-- ---------- الصلاحيات ----------
+do $$ declare f text; begin
+ for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace and p.proname in('a_state','a_sheets','a_log','a_import','a_teacher_save','a_teacher_delete','a_teacher_newlink','a_notified','a_assign','a_change','a_finish','a_reopen','a_settings','a_delete','a_paper','a_find','a_approve') loop
+  execute 'revoke all on function '||f||' from public, anon'; execute 'grant execute on function '||f||' to authenticated'; end loop;
+ for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace and p.proname in('t_state','t_sign','t_submit','t_withdraw') loop
+  execute 'revoke all on function '||f||' from public'; execute 'grant execute on function '||f||' to anon, authenticated'; end loop;
+end $$;
+revoke all on all functions in schema kashf from public, anon, authenticated;
+notify pgrst, 'reload schema';
+select 'تم التجهيز بنجاح' as "النتيجة", (select email from auth.users u join kashf.settings s on s.admin_uid=u.id) as "حساب المدير";
