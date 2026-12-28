@@ -253,7 +253,7 @@ begin perform kashf.guard(); return coalesce((select jsonb_agg(to_jsonb(r)) from
 -- p_status: back = إعادة للمعلم، entered = أُدخل في نور، sent = تراجع عن «أُدخل»
 create or replace function public.a_rec_status(p_id uuid, p_status text, p_reply text default null) returns void language plpgsql security definer set search_path='' as $$
 begin perform kashf.guard();
- update kashf.records set status=p_status,version=version+1,reply=case when p_status='back' then nullif(trim(p_reply),'') end,entered_at=case when p_status='entered' then now() end
+ update kashf.records set status=p_status,version=version+1,sent_by=case when p_status='back' and exists(select 1 from kashf.assignments a where a.subject=records.subject and a.grade=records.grade and a.section=records.section) then null else sent_by end,reply=case when p_status='back' then nullif(trim(p_reply),'') end,entered_at=case when p_status='entered' then now() end
   where id=p_id and ((p_status='back' and status in('sent','entered')) or (p_status='entered' and status='sent') or (p_status='sent' and status='entered'));
  if not found then raise exception 'STALE'; end if; end $$;
 
@@ -371,7 +371,7 @@ declare r kashf.records; t kashf.teachers; begin r:=kashf.myrec(p_token,p_id,p_v
 
 create or replace function public.t_rec_recall(p_token text, p_id uuid, p_version int) returns void language plpgsql security definer set search_path='' as $$
 declare r kashf.records; begin r:=kashf.myrec(p_token,p_id,p_version);
- if r.status<>'sent' then raise exception 'STALE'; end if; update kashf.records set status='open',version=version+1 where id=p_id; end $$;
+ if r.status<>'sent' then raise exception 'STALE'; end if; update kashf.records set status='open',sent_by=null,version=version+1 where id=p_id; end $$;
 
 create or replace function kashf.mine(p_token text, p_id uuid, p_version int) returns kashf.sheets language plpgsql security definer set search_path='' as $$
 declare t kashf.teachers; s kashf.sheets; begin t:=kashf.who(p_token);
