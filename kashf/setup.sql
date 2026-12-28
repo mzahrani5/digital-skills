@@ -94,7 +94,7 @@ end $$;
 -- ---------- دوال المسؤول ----------
 create or replace function public.a_state() returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin perform kashf.guard();
-return jsonb_build_object('v',3,
+return jsonb_build_object('v',4,
  'settings',(select data from kashf.settings),
  'teachers',coalesce((select jsonb_agg(to_jsonb(t) order by t.name) from kashf.teachers t),'[]'),
  'assignments',coalesce((select jsonb_agg(to_jsonb(a)) from kashf.assignments a),'[]'),
@@ -207,7 +207,7 @@ begin perform kashf.guard(); if length(trim(p_q))<3 then return '[]'; end if;
    where position(kashf.nz(trim(p_q)) in kashf.nz(x->>'name'))>0 or position(trim(p_q) in x->>'id')>0 order by x->>'name',s.ord limit 150) q),'[]'); end $$;
 
 create or replace function public.a_settings(p jsonb) returns void language plpgsql security definer set search_path='' as $$
-begin perform kashf.guard(); update kashf.settings set data=data||p; end $$;
+begin perform kashf.guard(); update kashf.settings set data=data||p where id=1; end $$;
 
 create or replace function public.a_delete(p_ids uuid[]) returns void language plpgsql security definer set search_path='' as $$
 begin perform kashf.guard(); delete from kashf.sheets where id=any(p_ids); end $$;
