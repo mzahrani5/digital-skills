@@ -692,7 +692,7 @@ function cellDlg(r,c){
 }
 const draftList=s=>Object.entries(tv.draft).map(([k,n])=>{const[r,c]=k.split('_').map(Number);return{r,c,new:n,old:s.rows[r].g[c],student:s.rows[r].name,label:s.cols[c].p+' - '+s.cols[c].t}}).sort((a,b)=>a.r-b.r||a.c-b.c);
 function pad(okBtn,last){
-  const cv=$('#pad'),x=cv.getContext('2d'),R=Math.max(2,devicePixelRatio||1),b=cv.getBoundingClientRect();cv.width=b.width*R;cv.height=b.height*R;x.scale(R,R);x.lineWidth=2.6;x.lineCap=x.lineJoin='round';x.strokeStyle='#142a9c';
+  const cv=$('#pad'),x=cv.getContext('2d'),R=Math.max(2,devicePixelRatio||1),b=cv.getBoundingClientRect();cv.width=b.width*R;cv.height=b.height*R;x.scale(R,R);x.lineWidth=2.8;x.lineCap=x.lineJoin='round';x.strokeStyle='#1246e8';
   let on=false,p,len=0,reuse=null;const at=e=>{const q=cv.getBoundingClientRect();return[(e.clientX-q.left)*cv.width/R/q.width,(e.clientY-q.top)*cv.height/R/q.height]};
   const clear=()=>{x.clearRect(0,0,cv.width,cv.height);len=0;reuse=null;okBtn.disabled=true};
   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);if(reuse)clear();on=true;p=at(e)};
