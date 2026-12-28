@@ -11,3 +11,9 @@ jobs:
         run: |
           curl -sS -X POST "https://vmexqibomkusfghgavmz.supabase.co/rest/v1/rpc/t_info" -H "Content-Type: application/json" -d '{"p_slug":"keepalive"}' \
             -H "apikey: sb_publishable_d-SQVl-OckC7FyaEiTE9dg_naUN5aSs" -o /dev/null -w "status %{http_code}\n" | tee /tmp/s; grep -q "status 200" /tmp/s
+      # قاعدة مطابقة الكشوف: الرد الطبيعي على رمز وهمي هو BAD_LINK، ويعني أن القاعدة تعمل
+      - name: Ping kashf database
+        if: always()
+        run: |
+          curl -sS -X POST "https://ajzwegbzfeqtpgtqbifp.supabase.co/rest/v1/rpc/t_state" -H "Content-Type: application/json" -d '{"p_token":"keepalive"}' \
+            -H "apikey: sb_publishable_DiwXFmA_vJ_o7d6Ox8nq-w_3LhewUhq" | tee /tmp/k; grep -q "BAD_LINK" /tmp/k
