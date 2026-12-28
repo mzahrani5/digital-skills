@@ -8,6 +8,7 @@ create schema if not exists kashf;
 revoke all on schema kashf from public;
 
 create table if not exists kashf.settings(id int primary key default 1 check(id=1), admin_uid uuid, data jsonb not null default '{}');
+alter table kashf.settings add column if not exists view jsonb not null default '{}'; -- رابط الاطلاع
 insert into kashf.settings(id) values(1) on conflict do nothing;
 
 create table if not exists kashf.teachers(
@@ -94,7 +95,7 @@ end $$;
 -- ---------- دوال المسؤول ----------
 create or replace function public.a_state() returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin perform kashf.guard();
-return jsonb_build_object('v',4,
+return jsonb_build_object('v',5,'view',(select view from kashf.settings),
  'settings',(select data from kashf.settings),
  'teachers',coalesce((select jsonb_agg(to_jsonb(t) order by t.name) from kashf.teachers t),'[]'),
  'assignments',coalesce((select jsonb_agg(to_jsonb(a)) from kashf.assignments a),'[]'),
@@ -212,6 +213,41 @@ begin perform kashf.guard(); update kashf.settings set data=data||p where id=1; 
 create or replace function public.a_delete(p_ids uuid[]) returns void language plpgsql security definer set search_path='' as $$
 begin perform kashf.guard(); delete from kashf.sheets where id=any(p_ids); end $$;
 
+-- ---------- رابط الاطلاع: قراءة فقط، وبحسب ما يسمح به المسؤول ----------
+create or replace function public.a_viewer(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare v jsonb; begin perform kashf.guard(); select view into v from kashf.settings where id=1 for update;
+ if v->>'token' is null then v:=jsonb_build_object('on',false,'perms',jsonb_build_object('names',true,'minutes',true,'edits',false,'sheets',false)); end if;
+ if v->>'token' is null or coalesce((p->>'renew')::boolean,false) then v:=(v-'seen')||jsonb_build_object('token',replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','')); end if;
+ if p ? 'on' then v:=v||jsonb_build_object('on',(p->>'on')::boolean); end if;
+ if p ? 'perms' then v:=jsonb_set(v,'{perms}',(v->'perms')||(p->'perms')); end if;
+ update kashf.settings set view=v where id=1; return v; end $$;
+
+create or replace function kashf.viewer(p_token text) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare v jsonb; begin
+ select view into v from kashf.settings where id=1 and length(p_token)>=32 and view->>'token'=p_token and (view->>'on')::boolean;
+ if v is null then raise exception 'BAD_LINK'; end if; return v->'perms'; end $$;
+
+create or replace function public.v_state(p_token text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare pm jsonb; nam boolean; begin pm:=kashf.viewer(p_token);
+ nam:=(pm->>'names')::boolean or (pm->>'minutes')::boolean or (pm->>'sheets')::boolean;
+ update kashf.settings set view=jsonb_set(view,'{seen}',to_jsonb(now())) where id=1;
+ return jsonb_build_object('v',5,'perms',pm,
+  'settings',(select jsonb_build_object('school',data->'school','logo',data->'logo','deadlines',data->'deadlines') from kashf.settings where id=1),
+  'teachers',case when nam then coalesce((select jsonb_agg(jsonb_build_object('id',t.id,'name',t.name) order by t.name) from kashf.teachers t),'[]') else '[]' end,
+  'assignments','[]'::jsonb,
+  'sheets',coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'ord',s.ord,'year',s.year,'term',s.term,'scope',s.scope,'grade',s.grade,'section',s.section,'subject',s.subject,'status',s.status,
+     'signed_at',s.signed_at,'approved_at',s.approved_at,'created_at',s.created_at,'paper',s.paper,'signer',case when nam then s.signer end,'count',jsonb_array_length(s.rows),
+     'teacher_id',coalesce(s.signer_id,(select teacher_id from kashf.assignments a where a.subject=s.subject and a.grade=s.grade and a.section=s.section))) order by s.ord,s.created_at) from kashf.sheets s),'[]'),
+  'changes',coalesce((select jsonb_agg(jsonb_build_object('id',ch.id,'sheet_id',ch.sheet_id,'state',ch.state,'created_at',ch.created_at,'closed_at',ch.closed_at)
+     ||case when (pm->>'edits')::boolean then jsonb_build_object('r',ch.r,'c',ch.c,'student',ch.student,'label',ch.label,'old',ch.old,'new',ch.new) else '{}'::jsonb end order by ch.id) from kashf.changes ch where ch.state<>'cancelled'),'[]'));
+end $$;
+
+create or replace function public.v_sheets(p_token text, p_ids uuid[]) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare pm jsonb; begin pm:=kashf.viewer(p_token);
+ if (pm->>'sheets')::boolean then return coalesce((select jsonb_agg(to_jsonb(s)-'note'-'reply') from kashf.sheets s where s.id=any(p_ids)),'[]');
+ elsif (pm->>'minutes')::boolean then return coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'signer',s.signer,'signature',s.signature)) from kashf.sheets s where s.id=any(p_ids) and s.status='signed'),'[]');
+ end if; raise exception 'BAD_LINK'; end $$;
+
 -- ---------- دوال المعلم (بالرابط الخاص) ----------
 create or replace function public.t_state(p_token text) returns jsonb language plpgsql security definer set search_path='' as $$
 declare t kashf.teachers; begin t:=kashf.who(p_token);
@@ -266,9 +302,9 @@ declare t kashf.teachers; s kashf.sheets; begin t:=kashf.who(p_token);
 
 -- ---------- الصلاحيات ----------
 do $$ declare f text; begin
- for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace and p.proname in('a_state','a_sheets','a_log','a_import','a_teacher_save','a_teacher_delete','a_teacher_newlink','a_notified','a_assign','a_change','a_finish','a_reopen','a_settings','a_delete','a_paper','a_find','a_approve') loop
+ for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace and p.proname in('a_state','a_sheets','a_log','a_import','a_teacher_save','a_teacher_delete','a_teacher_newlink','a_notified','a_assign','a_change','a_finish','a_reopen','a_settings','a_delete','a_paper','a_find','a_approve','a_viewer') loop
   execute 'revoke all on function '||f||' from public, anon'; execute 'grant execute on function '||f||' to authenticated'; end loop;
- for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace and p.proname in('t_state','t_sign','t_submit','t_withdraw') loop
+ for f in select p.oid::regprocedure::text from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace and p.proname in('t_state','t_sign','t_submit','t_withdraw','v_state','v_sheets') loop
   execute 'revoke all on function '||f||' from public'; execute 'grant execute on function '||f||' to anon, authenticated'; end loop;
 end $$;
 revoke all on all functions in schema kashf from public, anon, authenticated;

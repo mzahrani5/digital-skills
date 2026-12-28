@@ -40,7 +40,7 @@ main{max-width:1180px;width:100%;margin:0 auto;padding:26px 28px 120px;display:g
 h1{font-size:21px}}
 /* المعلم والدخول */
 header.top{background:var(--pri);color:#fff;padding:14px 16px}header.top>div{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
-header.top b{font:700 18.5px/1.4 "Alexandria",sans-serif;display:block}header.top small{font-size:14.5px;opacity:.95}header.top button{white-space:nowrap;flex:none;background:#ffffff1f;color:#fff;border-color:#ffffff59}
+header.top b{font:700 18.5px/1.4 "Alexandria",sans-serif;display:block}header.top small{font-size:14.5px;opacity:.95}header.top button{white-space:nowrap;flex:none;padding-inline:12px;background:#ffffff1f;color:#fff;border-color:#ffffff59}
 .narrow{max-width:980px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}.grow{flex:1}
@@ -54,12 +54,12 @@ header.top b{font:700 18.5px/1.4 "Alexandria",sans-serif;display:block}header.to
 .next.done{background:#04724d}.next.done button{color:#04583c}.next.done .alt{background:none;color:#fff;border-color:#ffffff80}.fin{flex:0 1 auto}@media(max-width:700px){.fin{width:100%}}
 /* مسار الاعتماد: المراحل بالترتيب */
 .pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px;position:relative}
-.pipe button{border:0;background:none;display:grid;justify-items:center;align-content:start;gap:6px;padding:6px 4px;font-weight:400;text-align:center;position:relative;border-radius:14px}
+.pipe>*{border:0;background:none;display:grid;justify-items:center;align-content:start;gap:6px;padding:6px 4px;font-weight:400;text-align:center;position:relative;border-radius:14px}
 .pipe button:hover{background:var(--soft)}
-.pipe button::before{content:"";position:absolute;top:33px;inset-inline-start:-50%;width:100%;height:3px;background:var(--line);z-index:0}.pipe button:first-child::before{display:none}
+.pipe>*::before{content:"";position:absolute;top:33px;inset-inline-start:-50%;width:100%;height:3px;background:var(--line);z-index:0}.pipe>*:first-child::before{display:none}
 .pipe .o{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 "Alexandria",sans-serif;z-index:1;box-shadow:0 0 0 6px var(--card)}.pipe .o.z{background:var(--soft);color:var(--mut)}
 .pipe b{font-size:15.5px;line-height:1.35}.pipe .mut{font-size:13.5px;line-height:1.35}
-@media(max-width:700px){.pipe{grid-template-columns:minmax(0,1fr)}.pipe button{grid-template-columns:52px minmax(0,1fr);justify-items:start;text-align:start;column-gap:14px;row-gap:0;padding:8px 4px;align-items:center}.pipe .o{width:48px;height:48px;font-size:18px;grid-row:1/3;box-shadow:0 0 0 4px var(--card)}.pipe b{align-self:end}.pipe .mut{align-self:start}.pipe button::before{top:-50%;inset-inline-start:27px;width:3px;height:100%}.next{padding:18px;border-radius:18px}.next h1{font-size:20px}.next button{width:100%}}
+@media(max-width:700px){.pipe{grid-template-columns:minmax(0,1fr)}.pipe>*{grid-template-columns:52px minmax(0,1fr);justify-items:start;text-align:start;column-gap:14px;row-gap:0;padding:8px 4px;align-items:center}.pipe .o{width:48px;height:48px;font-size:18px;grid-row:1/3;box-shadow:0 0 0 4px var(--card)}.pipe b{align-self:end}.pipe .mut{align-self:start}.pipe>*::before{top:-50%;inset-inline-start:27px;width:3px;height:100%}.next{padding:18px;border-radius:18px}.next h1{font-size:20px}.next button{width:100%}}
 /* مسار كشف واحد */
 .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0}
 .flow li{display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;position:relative;font-size:14px;line-height:1.35;color:var(--mut)}
@@ -86,6 +86,11 @@ header.top b{font:700 18.5px/1.4 "Alexandria",sans-serif;display:block}header.to
 .seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;overflow-x:auto}.seg button{flex:1 0 auto;border:0;background:none;border-radius:10px;min-height:42px;font-size:15px}.seg button[aria-pressed=true]{background:var(--card);box-shadow:var(--shadow);color:var(--pri-ink)}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--signedb);border-radius:14px 14px 4px 14px;padding:12px 14px;font-size:15px;max-height:260px;overflow:auto}
 .big-n{font:700 15px/1 "Alexandria",sans-serif}
+/* رابط الاطلاع */
+.icb{width:46px;height:46px;border-radius:14px;background:var(--pri2);color:var(--pri-ink);display:grid;place-items:center;flex:none}
+.sw,.sw:hover{width:58px;min-height:34px;height:34px;padding:3px;border-radius:99px;border:0;background:var(--fline);flex:none;justify-content:flex-start}.sw span{width:28px;height:28px;border-radius:50%;background:#fff;transition:margin .15s}.sw[aria-checked=true]{background:#04805a}.sw[aria-checked=true] span{margin-inline-start:24px}
+.prm{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.prm .mut{display:block}.prm:first-of-type{margin-top:10px}
+.lnk{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;overflow-wrap:anywhere;margin:6px 0 12px;text-align:left}
 /* الكشف التفاعلي */
 .gt{width:100%;border-collapse:collapse;background:var(--card);font-size:15px;table-layout:fixed}.gt th,.gt td{border:1px solid var(--line);padding:5px 3px;text-align:center;font-variant-numeric:tabular-nums}
 .gt th{background:var(--soft);font-size:12.5px;line-height:1.3;font-weight:700}.gt td.nm,.gt th.nm{text-align:start;padding-inline:8px;overflow-wrap:break-word}.gt .n{width:30px}.gt .nm{width:auto}.gt .id{width:108px;font-size:13.5px}.gt .g{width:11%}
@@ -294,7 +299,7 @@ const Local={
     const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
     const mine=()=>{const t=D.teachers.find(t=>t.token===a.p_token);if(!t)throw fail('BAD_LINK');const s=S(a.p_id);if(!s||own(s)!==t.id)throw fail('BAD_LINK');if(s.version!==a.p_version||!['pending','returned'].includes(s.status))throw fail('STALE');return[t,s]};
     const F={
-      a_state:()=>({v:4,settings:D.settings,teachers:D.teachers,assignments:D.assignments,sheets:D.sheets.map(({rows,head,cols,signature,...s})=>({...s,count:rows.length,blank:rows.reduce((a,r)=>a+r.g.filter(x=>x===null).length,0),teacher_id:holder(s)})),changes:D.changes.filter(c=>c.state!=='cancelled').map(c=>({...c,sid:S(c.sheet_id)?.rows[c.r].id}))}),
+      a_state:()=>({v:5,view:D.view||{},settings:D.settings,teachers:D.teachers,assignments:D.assignments,sheets:D.sheets.map(({rows,head,cols,signature,...s})=>({...s,count:rows.length,blank:rows.reduce((a,r)=>a+r.g.filter(x=>x===null).length,0),teacher_id:holder(s)})),changes:D.changes.filter(c=>c.state!=='cancelled').map(c=>({...c,sid:S(c.sheet_id)?.rows[c.r].id}))}),
       a_sheets:()=>D.sheets.filter(s=>a.p_ids.includes(s.id)),
       a_log:()=>D.log.filter(l=>l.sheet_id===a.p_id).reverse(),
       a_import:()=>{const o={new:0,same:0,updated:0,closed:0};a.p.forEach(k=>{
@@ -313,6 +318,9 @@ const Local={
       a_finish:()=>{const s=S(a.p_id);if(!s||s.status!=='changes')throw fail('STALE');const o=open(s);if(o.some(c=>c.state==='open'))throw fail('بقيت درجات لم تحدد حالتها');s.rows=applied(s,['done']);s.status='returned';s.reply=(a.p_reply||'').trim()||null;s.version++;log(s.id,'المسؤول','تم التعديل في نور وأعيد الكشف للمعلم',`عُدلت: ${o.filter(c=>c.state==='done').length}، لم تُعدل: ${o.filter(c=>c.state==='rejected').length}`);o.forEach(c=>c.closed_at=now)},
       a_reopen:()=>{const s=S(a.p_id);if(!s||s.status!=='signed')throw fail('STALE');Object.assign(s,{status:'pending',version:s.version+1,signature:null,signer:null,signer_id:null,paper:false,note:null,reply:null,approved_at:null,approved_by:null,signed_at:null});log(s.id,'المسؤول','إلغاء الاعتماد وإعادة الفتح',a.p_reason||'')},
       a_paper:()=>{const s=S(a.p_id),t=D.teachers.find(t=>t.id===own(s));if(!t)throw fail('أسند الكشف لمعلم أولاً');if(!['pending','returned'].includes(s.status))throw fail('STALE');Object.assign(s,{status:'signed',paper:true,signature:null,signer:t.name,signer_id:t.id,signed_at:now,version:s.version+1});log(s.id,'المسؤول','تسجيل توقيع ورقي','المعلم: '+t.name)},
+      a_viewer:()=>{const p=a.p,v=D.view??={};if(!v.token)Object.assign(v,{on:false,perms:{names:true,minutes:true,edits:false,sheets:false}});if(!v.token||p.renew){v.token=this.uid();delete v.seen}if('on'in p)v.on=p.on;if(p.perms)Object.assign(v.perms,p.perms);return v},
+      v_state:()=>{const w=D.view;if(!w||!w.on||w.token!==a.p_token)throw fail('BAD_LINK');w.seen=now;const pm=w.perms,nam=pm.names||pm.minutes||pm.sheets,{school,logo,deadlines}=D.settings;return{v:5,perms:pm,settings:{school,logo,deadlines},teachers:nam?D.teachers.map(({id,name})=>({id,name})):[],assignments:[],sheets:D.sheets.map(s=>({id:s.id,ord:s.ord,year:s.year,term:s.term,scope:s.scope,grade:s.grade,section:s.section,subject:s.subject,status:s.status,signed_at:s.signed_at,approved_at:s.approved_at,created_at:s.created_at,paper:s.paper,signer:nam?s.signer:null,count:s.rows.length,teacher_id:holder(s)})),changes:D.changes.filter(c=>c.state!=='cancelled').map(c=>pm.edits?c:{id:c.id,sheet_id:c.sheet_id,state:c.state,created_at:c.created_at,closed_at:c.closed_at})}},
+      v_sheets:()=>{const w=D.view;if(!w||!w.on||w.token!==a.p_token)throw fail('BAD_LINK');const l=D.sheets.filter(s=>a.p_ids.includes(s.id));if(w.perms.sheets)return l.map(({note,reply,...s})=>s);if(w.perms.minutes)return l.filter(s=>s.status==='signed').map(({id,signer,signature})=>({id,signer,signature}));throw fail('BAD_LINK')},
       a_approve:()=>{let n=0;const w=(D.settings.admin||'').trim()||'المسؤول';D.sheets.filter(s=>a.p_ids.includes(s.id)&&s.status==='signed'&&!s.approved_at).forEach(s=>{Object.assign(s,{approved_at:now,approved_by:w,version:s.version+1});log(s.id,w,'الاعتماد النهائي');n++});return n},
       a_find:()=>{const z=x=>x.toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/ى|ئ/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و'),q=a.p_q.trim();if(q.length<3)return[];return D.sheets.flatMap(s=>s.rows.filter(r=>z(r.name).includes(z(q))||r.id.includes(q)).map(r=>({sheet_id:s.id,row:r,cols:s.cols}))).slice(0,150)},
       a_settings:()=>{Object.assign(D.settings,a.p)},
@@ -392,7 +400,7 @@ const Bulk=(()=>{
 })();
 
 /* ===== مكونات الواجهة ===== */
-const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',sheet:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',send:'<path d="M21 3L3 10.500l7 3 3 7zM10 13.500L21 3"/>',print:'<path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/>',down:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>',ref:'<path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/>',moon:'<path d="M20 14A8 8 0 1110 4a6.500 6.500 0 0010 10z"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',find:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>'};
+const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',sheet:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',send:'<path d="M21 3L3 10.500l7 3 3 7zM10 13.500L21 3"/>',print:'<path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/>',down:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>',ref:'<path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/>',moon:'<path d="M20 14A8 8 0 1110 4a6.500 6.500 0 0010 10z"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',eye:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',find:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const LOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2342d6"/><path d="M11 9h13l6 6v7" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.400" stroke-linejoin="round"/><path d="M8 27c4-9 7-9 7-4s-2 7 1 7 4-9 7-9-1 8 3 8c2 0 4-2 6-4" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const theme=t=>{document.documentElement.dataset.theme=t;store.set('kashf-theme',t)};
@@ -413,6 +421,7 @@ function stages(s,ch,me){
 function flow(s,ch,me){
   const st=stages(s,ch,me),k=stat(s),T_=me==='teacher';
   const turn=T_?{pending:['s-info','user','الدور عليك: طابق الدرجات مع كشفك، ثم وقّع أو أرسل التعديل.'],changes:['s-changes','edit','طلبك قيد المعالجة: تُعدّل الدرجات في نور، ثم يعود الكشف إليك لتوقّعه.'],returned:['s-returned','user','الدور عليك: راجع التعديل ثم وقّع.'],signed:['s-info','ok','وقّعت الكشف. بقي الاعتماد النهائي، ولا يلزمك شيء.'],final:['s-final','ok','اكتمل اعتماد هذا الكشف.']}
+    :me==='view'?{none:['s-none','users','لم يُسند لمعلم بعد.'],pending:['s-pending','user',`عند المعلم للمطابقة: ${who(s)}`],changes:['s-changes','edit','قيد تعديل الدرجات في نور.'],returned:['s-returned','user',`عُدّل، وبانتظار توقيع المعلم: ${who(s)}`],signed:['s-info','ok',`وقّعه ${who(s)}، وبقي الاعتماد النهائي.`],final:['s-final','ok','اكتمل اعتماد هذا الكشف.']}
     :{none:['s-none','users','الدور عليك: أسند الكشف لمعلم.'],pending:['s-pending','user',`الدور على المعلم: ${who(s)}`],changes:['s-changes','edit','الدور عليك: عدّل الدرجات في نور ثم أعد الكشف.'],returned:['s-returned','user',`عُدّل، والدور على المعلم للتوقيع: ${who(s)}`],signed:['s-info','ok','الدور عليك: وقّعه المعلم وبقي اعتمادك النهائي.'],final:['s-final','ok','اكتمل اعتماد هذا الكشف.']};
   const t=turn[k];
   return`<div><ol class="flow" aria-label="مسار الاعتماد">${st.map((x,i)=>`<li class="${x.c}" ${/^c/.test(x.c)?'aria-current="step"':''}><i>${x.c==='d'?ic('ok'):i+1}</i><span>${x.t}<small>${x.skip?'إن لزم':x.c==='d'||x.c.startsWith('c')&&x.at&&k==='final'?sd(x.at):''}</small></span></li>`).join('')}</ol><div class="turn ${t[0]}">${ic(t[1])}<span>${esc(t[2])}</span></div></div>`;
@@ -431,11 +440,11 @@ function renderA(){
   app.className='';
   app.innerHTML=`${DEMO?`<div class="demo">وضع التجربة: البيانات محفوظة في هذا المتصفح فقط.${Local.full?' <b>امتلأت مساحة المتصفح، وقد لا تبقى آخر التغييرات.</b>':''} <button class="ghost sm" data-a="setup">ربط الموقع</button></div>`:''}<div class="mtop"><div class="brand">${LOGO}<span>مطابقة كشوف الدرجات</span></div><button data-a="refresh" aria-label="تحديث البيانات">${ic('ref')}</button></div>
 <div class="shell"><nav class="side" aria-label="الأقسام"><div class="brand">${LOGO}<span>مطابقة كشوف الدرجات</span></div>${TABS.map(t=>b(...t,tab===t[0])).join('')}<div class="end">${A.settings.school?`<p class="mut" style="padding:8px">${esc(A.settings.school)}</p>`:''}<button data-a="refresh" style="width:100%">${ic('ref')}تحديث البيانات</button></div></nav>
-<main>${!DEMO&&(A.v||0)<4?upgradeCard():''}${A.rounds.length&&['home','sheets','teachers','send'].includes(tab)&&!asg?`<div class="rnd"><select id="rnds" aria-label="المطابقة المعروضة">${A.rounds.map(r=>`<option value="${esc(r.k)}" ${r.k===rnd?'selected':''}>${SC[r.s.scope]}، ${esc(r.s.term)} ${esc(yr(r.s.year))}</option>`).join('')}</select>${due()?`<span class="tag ${dueCls(due())}">${dueText(due())}</span>`:''}</div>`:''}${V[tab]()}</main></div>
+<main>${!DEMO&&(A.v||0)<5?upgradeCard():''}${A.rounds.length&&['home','sheets','teachers','send'].includes(tab)&&!asg?`<div class="rnd"><select id="rnds" aria-label="المطابقة المعروضة">${A.rounds.map(r=>`<option value="${esc(r.k)}" ${r.k===rnd?'selected':''}>${SC[r.s.scope]}، ${esc(r.s.term)} ${esc(yr(r.s.year))}</option>`).join('')}</select>${due()?`<span class="tag ${dueCls(due())}">${dueText(due())}</span>`:''}</div>`:''}${V[tab]()}</main></div>
 <nav class="bot" aria-label="الأقسام">${TABS.slice(0,4).map(t=>b(...t,tab===t[0])).join('')}${b('more','المزيد','more',['more','send','upload','settings'].includes(tab))}</nav>`;
   kept.forEach(([i,x])=>{const e=document.getElementById(i);if(e)e.value=x});scrollTo(0,y);
 }
-const upgradeCard=()=>`<section class="card" style="border-color:var(--c-returned)"><h2>تحديث مطلوب لقاعدة البيانات</h2><p style="margin:6px 0 12px">يصلح حفظ الإعدادات والموعد وترويسة المدرسة. بياناتك المحفوظة لا تتأثر.</p><ol class="steps"><li><button class="p sm" data-a="upsql">نسخ كود التحديث</button></li><li>افتح <a href="https://supabase.com/dashboard/project/${esc((CFG.url||'').replace(/^https:\/\/([^.]+).*/,'$1'))}/sql/new" target="_blank" rel="noopener">SQL Editor في Supabase</a>، والصق الكود، ثم اضغط <span dir="ltr">Run</span>.</li><li><button class="sm" data-a="refresh">تم، تحديث الصفحة</button></li></ol></section>`;
+const upgradeCard=()=>`<section class="card" style="border-color:var(--c-returned)"><h2>تحديث مطلوب لقاعدة البيانات</h2><p style="margin:6px 0 12px">يضيف رابط الاطلاع. بياناتك المحفوظة لا تتأثر.</p><ol class="steps"><li><button class="p sm" data-a="upsql">نسخ كود التحديث</button></li><li>افتح <a href="https://supabase.com/dashboard/project/${esc((CFG.url||'').replace(/^https:\/\/([^.]+).*/,'$1'))}/sql/new" target="_blank" rel="noopener">SQL Editor في Supabase</a>، والصق الكود، ثم اضغط <span dir="ltr">Run</span>.</li><li><button class="sm" data-a="refresh">تم، تحديث الصفحة</button></li></ol></section>`;
 /* ما الذي ينتظر المسؤول الآن؟ */
 function nextStep(){
   const S=A.sheets,c=count(S),ch=A.all.filter(s=>s.status==='changes').length,un=c.none||0,ts=openTeachers(),uns=ts.filter(t=>!since(t.t.notified_at)),ap=c.signed||0,n=S.length;
@@ -450,15 +459,16 @@ function nextStep(){
 const openTeachers=()=>A.teachers.map(t=>({t,l:A.sheets.filter(s=>s.teacher_id===t.id&&['pending','returned'].includes(s.status))})).filter(x=>x.l.length);
 function pipeline(){
   const c=count(A.sheets),n=A.sheets.length;
-  const P=[['none','بلا معلم','تحتاج إسناداً','s-none'],['pending','عند المعلم','للمطابقة'+(c.returned?`، منها ${c.returned} للتوقيع بعد التعديل`:''),'s-pending'],['changes','عندك: تعديل نور','طلبها المعلمون','s-changes'],['signed','عندك: الاعتماد','وقّعها المعلمون','s-signed'],['final','معتمدة نهائياً',`من أصل ${n}`,'s-final']];
-  return`<section class="card"><div class="row sp"><h2>مسار الاعتماد</h2><span class="mut">اضغط على المرحلة لعرض كشوفها</span></div><div class="pipe">${P.map(([k,t,d,cl])=>{const x=(c[k]||0)+(k==='pending'?c.returned||0:0);return`<button data-a="stg" data-id="${k}"><span class="o ${x?cl:'z'}">${x}</span><b>${t}</b><span class="mut">${d}</span></button>`}).join('')}</div></section>`;
+  const P=[['none','بلا معلم','تحتاج إسناداً','s-none'],['pending','عند المعلم','للمطابقة'+(c.returned?`، منها ${c.returned} للتوقيع بعد التعديل`:''),'s-pending'],['changes',vk?'تعديل نور':'عندك: تعديل نور','طلبها المعلمون','s-changes'],['signed',vk?'بانتظار الاعتماد':'عندك: الاعتماد','وقّعها المعلمون','s-signed'],['final','معتمدة نهائياً',`من أصل ${n}`,'s-final']];
+  return`<section class="card"><div class="row sp"><h2>مسار الاعتماد</h2>${vk?'':'<span class="mut">اضغط على المرحلة لعرض كشوفها</span>'}</div><div class="pipe">${P.map(([k,t,d,cl])=>{const x=(c[k]||0)+(k==='pending'?c.returned||0:0);const el=vk?'div':'button';return`<${el} ${vk?'':`data-a="stg" data-id="${k}"`}><span class="o ${x?cl:'z'}">${x}</span><b>${t}</b><span class="mut">${d}</span></${el}>`}).join('')}</div></section>`;
 }
+const stsL=k=>vk&&k==='signed'?'بانتظار الاعتماد':STS[k];
 const MK={final:'✓',signed:'✎',changes:'!',returned:'↺',pending:'',none:''};
 const gmOpen={};document.addEventListener('click',e=>{const d=e.target.closest?.('.gm summary')?.parentNode;if(d)gmOpen[d.dataset.g]=!d.open});
 function maps(){
   const gr=[...new Set(A.sheets.map(s=>s.grade))];
-  return`<section class="card"><h2>خريطة الكشوف</h2><div class="leg" style="margin:8px 0 14px">${['final','signed','returned','changes','pending','none'].map(k=>`<span><i class="b-${k}"></i>${STS[k]}</span>`).join('')}</div><div class="maps">${gr.map(g=>{const l=A.sheets.filter(s=>s.grade===g),se=[...new Set(l.map(s=>s.section))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})),m=new Map(l.map(s=>[s.subject+'|'+s.section,s]));
-    const f=l.filter(s=>stat(s)==='final').length;return`<details class="gm" data-g="${esc(g)}" ${(gmOpen[g]??innerWidth>1000)?'open':''}><summary><span class="row sp"><h3>${esc(shortG(g))}</h3><span class="mut">اعتُمد ${f} من ${l.length}</span></span>${bar(l)}</summary><table class="map"><tr><th class="s"></th>${se.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${[...new Set(l.map(s=>s.subject))].map(u=>`<tr><th class="s">${esc(sub(u))}</th>${se.map(x=>{const s=m.get(u+'|'+x);return s?`<td><button class="b-${stat(s)}" data-a="aopen" data-id="${s.id}" title="${esc(who(s)||'بلا معلم')}" aria-label="${esc(u)} فصل ${esc(x)}: ${STS[stat(s)]}">${MK[stat(s)]}</button></td>`:'<td></td>'}).join('')}</tr>`).join('')}</table></details>`}).join('')}</div></section>`;
+  return`<section class="card"><h2>خريطة الكشوف</h2><div class="leg" style="margin:8px 0 14px">${['final','signed','returned','changes','pending','none'].map(k=>`<span><i class="b-${k}"></i>${stsL(k)}</span>`).join('')}</div><div class="maps">${gr.map(g=>{const l=A.sheets.filter(s=>s.grade===g),se=[...new Set(l.map(s=>s.section))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})),m=new Map(l.map(s=>[s.subject+'|'+s.section,s]));
+    const f=l.filter(s=>stat(s)==='final').length;return`<details class="gm" data-g="${esc(g)}" ${(gmOpen[g]??innerWidth>1000)?'open':''}><summary><span class="row sp"><h3>${esc(shortG(g))}</h3><span class="mut">اعتُمد ${f} من ${l.length}</span></span>${bar(l)}</summary><table class="map"><tr><th class="s"></th>${se.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${[...new Set(l.map(s=>s.subject))].map(u=>`<tr><th class="s">${esc(sub(u))}</th>${se.map(x=>{const s=m.get(u+'|'+x);return s?`<td><button class="b-${stat(s)}" data-a="aopen" data-id="${s.id}" title="${vk&&!A.perms.names?'':esc(who(s)||'بلا معلم')}" aria-label="${esc(u)} فصل ${esc(x)}: ${stsL(stat(s))}">${MK[stat(s)]}</button></td>`:'<td></td>'}).join('')}</tr>`).join('')}</table></details>`}).join('')}</div></section>`;
 }
 const SUB={'القرآن الكريم والدراسات الإسلامية':'القرآن والدراسات الإسلامية','التربية البدنية والدفاع عن النفس':'التربية البدنية','المهارات الحياتية والأسرية':'المهارات الحياتية'},sub=u=>SUB[u]||u;
 const tRow=({t,l})=>{const d=count(l),left=l.filter(s=>['pending','returned'].includes(s.status)).length,fin=(d.signed||0)+(d.final||0);return`<div class="card" style="padding:14px 16px"><div class="row sp"><b>${esc(t.name)}</b><span class="mut">${fin===l.length?'<span class="tag s-final">أكمل توقيعه</span>':`وقّع ${fin} من ${l.length}`}</span></div><div style="margin:10px 0">${bar(l)}</div><div class="row sp"><span class="mut">${since(t.seen_at)?'آخر دخول '+esc(date(t.seen_at)):since(t.notified_at)?'وصله الرابط ولم يفتحه':'لم يُرسل الرابط'}</span><span class="row"><button class="sm" data-a="ft" data-id="${t.id}">كشوفه</button>${left?`<button class="sm" data-a="send1" data-id="${t.id}">${since(t.notified_at)?'تذكير':'إرسال'}</button>`:''}</span></div></div>`};
@@ -490,9 +500,10 @@ ${ts.length?teamCard(ts):''}`},
     return`<h1>إرسال المطابقة بواتساب</h1><div class="seg" role="group" aria-label="تصفية">${[['new','لم يُرسل لهم',nw],['late','لم يكملوا',lt],['all','الكل',o]].map(([q,n,x])=>`<button data-a="sf" data-id="${q}" aria-pressed="${k===q}">${n} (${x.length})</button>`).join('')}</div>
 ${l.length?`<button class="p" style="min-height:54px;font-size:17px" data-a="sendrun" data-id="${k}">${ic('send')}بدء الإرسال إلى ${cnt(l.length,'معلم واحد','معلمَين','معلمين','معلماً')}</button><div class="list">${l.map(({t,l})=>`<div class="it"><span><b>${esc(t.name)}</b><span class="mut">بقي عليه ${cnt(l.length,'كشف واحد','كشفان','كشوف','كشفاً')}، ${!t.phone?'<b class="dang">بلا رقم جوال</b>':since(t.seen_at)?'فتح الرابط '+esc(date(t.seen_at)):since(t.notified_at)?'أُرسل '+esc(date(t.notified_at)):'لم يُرسل'}</span></span><button class="sm" data-a="send1" data-id="${t.id}">إرسال</button></div>`).join('')}</div>`:`<p class="card">${o.length?'لا أحد في هذه القائمة.':'لا يوجد معلم عليه كشوف متبقية.'}</p>`}
 <section class="card"><h2>الموعد ونص الرسالة</h2><div class="f" style="margin-top:12px"><label for="ddl">آخر موعد للمطابقة (${SC[A.sheets[0].scope]})</label><input id="ddl" type="date" value="${esc(due())}" ${v3?'':'disabled'}></div><div class="f"><label for="tpl">نص الرسالة</label><textarea id="tpl" rows="7">${esc(A.settings.msg||MSG)}</textarea><p class="mut" style="margin-top:4px">تُستبدل تلقائياً: {الاسم} {المطابقة} {العدد} {الموعد} {الرابط}</p></div><div class="row"><button class="p" data-a="savemsg">حفظ</button><button data-a="resetmsg">استعادة النص الأصلي</button></div></section>`},
-  more(){return`<h1>المزيد</h1><div class="menu"><button data-a="tab" data-id="send">${ic('send')}<span>الإرسال<span class="mut">روابط المعلمين والتذكير والموعد</span></span></button><button data-a="tab" data-id="upload">${ic('up')}<span>رفع كشف نور<span class="mut">فترة أولى أو ثانية أو نهاية الفصل</span></span></button><button data-a="tab" data-id="settings">${ic('gear')}<span>الإعدادات<span class="mut">جوالك والمظهر والنسخ الاحتياطي</span></span></button><button data-a="theme">${ic('moon')}<span>تبديل الوضع الليلي</span></button></div>`},
+  more(){return`<h1>المزيد</h1><div class="menu"><button data-a="tab" data-id="send">${ic('send')}<span>الإرسال<span class="mut">روابط المعلمين والتذكير والموعد</span></span></button><button data-a="tab" data-id="upload">${ic('up')}<span>رفع كشف نور<span class="mut">فترة أولى أو ثانية أو نهاية الفصل</span></span></button><button data-a="tab" data-id="settings">${ic('gear')}<span>الإعدادات<span class="mut">رابط الاطلاع وجوالك والمظهر والنسخ الاحتياطي</span></span></button><button data-a="theme">${ic('moon')}<span>تبديل الوضع الليلي</span></button></div>`},
   upload(){return`<section class="card"><h1>رفع كشوف نور</h1><p style="margin:6px 0 14px">ارفع ملف «كشف رصد درجات مادة»، ثم اختر ما تريد إرساله. إذا رفعت ملفاً أحدث لاحقاً تُقارن درجاته بالمحفوظ وتظهر لك الفروق قبل الحفظ.</p><label for="pdf">ملف PDF من نور</label><input id="pdf" type="file" accept="application/pdf,.pdf" multiple><div id="imp">${imp?impView():''}</div></section>`},
   settings(){const g=A.settings;return`<h1>الإعدادات</h1><section class="card"><h2>واتساب</h2><div class="f" style="margin-top:12px;max-width:420px"><label for="sph">جوالك لاستقبال رسائل المعلمين</label><input id="sph" inputmode="tel" dir="ltr" value="${esc(g.phone||'')}" placeholder="05xxxxxxxx"></div><button class="p" data-a="saves">حفظ</button></section>
+${viewCard()}
 <section class="card"><h2>المظهر</h2><div class="seg" style="margin-top:12px;max-width:320px">${[['light','فاتح'],['dark','ليلي']].map(([k,n])=>`<button data-a="theme" data-id="${k}" aria-pressed="${document.documentElement.dataset.theme===k}">${n}</button>`).join('')}</div></section>
 <section class="card"><h2>الحفظ والحذف</h2><div class="row" style="margin-top:12px"><button data-a="backup">تنزيل نسخة احتياطية</button><button data-a="delall" class="dang">حذف مطابقة</button>${DEMO?'':'<button data-a="logout">تسجيل الخروج</button>'}</div></section>`}
 };
@@ -522,6 +533,36 @@ async function minutes(all){
   preview(`<div class="report"><div class="rh"><div>المملكة العربية السعودية<br>وزارة التعليم<br>${esc(g.school||'')}</div><div>${g.logo?`<img src="${esc(g.logo)}" alt="">`:''}</div><div style="justify-self:end">العام الدراسي: ${esc(yr(s0.year))}<br>${esc(s0.term)}<br>التاريخ: ${esc(sd(new Date))} ${new Date().getFullYear()}</div></div><h1 style="text-align:center">محضر اعتماد ${SF[s0.scope]}</h1>
 <p style="margin:5mm 0">${left?`<b class="tag s-returned">غير مكتمل: بقي ${left} كشفاً لم يُعتمد نهائياً.</b><br>`:''}طُوبقت درجات ${SF[s0.scope]} في نظام نور مع سجلات المعلمين، واعتُمد نهائياً ${c.final||0} من ${S.length} كشفاً${nc?`، وعُدّلت ${cnt(nc,'درجة واحدة','درجتان','درجات','درجة')} في نظام نور بطلب من المعلمين`:''}.</p>
 <table><thead><tr><th>م</th><th>اسم المعلم</th><th>المواد والفصول</th><th>الكشوف</th><th>المعتمد</th><th>التوقيع بالمطابقة</th></tr></thead><tbody>${ts.map(({t,l},i)=>{const m={},d=count(l);l.forEach(s=>(m[sub(s.subject)+' '+shortG(s.grade)]??=[]).push(s.section));const sg=sig.get(t.name),pa=l.some(s=>s.paper);return`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${Object.entries(m).map(([k,x])=>esc(k)+' ('+x.map(esc).join('، ')+')').join('<br>')}</td><td>${l.length}</td><td>${d.final||0}</td><td>${sg?`<img class="sig" src="${esc(sg)}" alt="">`:pa?'توقيع ورقي':''}</td></tr>`}).join('')}</tbody></table>${ts.some(x=>x.l.length>1)?`<p style="font-size:9pt;margin-top:2mm">${MIN_NOTE}</p>`:''}</div>${all?all.map(s=>paper(s,s.signer,g.logo)).join(''):''}`,`محضر اعتماد ${SF[s0.scope]} ${s0.term}`);
+}
+/* ---------- رابط الاطلاع ---------- */
+const PERMS=[['names','من طابق ومن لم يطابق','أسماء المعلمين وحالة كل معلم، مع إرسال التقرير وتحميله'],['minutes','محضر الاعتماد','أسماء المعلمين وموادهم وتواقيعهم'],['edits','الدرجات المعدّلة','أسماء الطلاب والدرجة قبل وبعد'],['sheets','الكشوف كاملة','أسماء الطلاب وهوياتهم ودرجاتهم مع الطباعة']];
+const vlink=()=>site()+'#v='+A.view.token;
+const viewer=p=>run(async()=>{A.view=await api('a_viewer',{p});renderA()});
+const sw=(on,a,id,l)=>`<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${l}" data-a="${a}" data-id="${id}"><span></span></button>`;
+function viewCard(){
+  if((A.v||0)<5)return'';const w=A.view||{};
+  return`<section class="card"><div class="row sp" style="flex-wrap:nowrap"><div class="row" style="flex-wrap:nowrap;gap:12px"><span class="icb">${ic('eye')}</span><div><h2>رابط الاطلاع</h2><p class="mut">للمتابعة فقط، بلا بريد ولا كلمة مرور. لا يمكن لمن يفتحه تعديل أي شيء.</p></div></div>${sw(w.on,'vsw','','تشغيل رابط الاطلاع')}</div>${w.on?`
+<h3 style="margin:18px 0 2px">ما يظهر لمن يفتح الرابط</h3><p class="mut">نسبة الإنجاز ومسار الاعتماد وخريطة الكشوف تظهر دائماً.</p>${PERMS.map(([k,t,d])=>`<div class="prm"><div><b>${t}</b><span class="mut">${d}</span></div>${sw(w.perms[k],'vpm',k,t)}</div>`).join('')}
+<div class="lnk" dir="ltr">${esc(vlink())}</div><div class="row"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('السلام عليكم\nرابط الاطلاع على سير مطابقة كشوف الدرجات (للاطلاع فقط):\n'+vlink())}">مشاركة بواتساب</a><button data-a="vcopy">نسخ الرابط</button><a class="btn" href="${esc(vlink())}" target="_blank" rel="noopener">معاينة</a><button data-a="vnew">رابط جديد</button></div><p class="mut" style="margin-top:10px">${w.seen?'آخر فتح للرابط: '+esc(date(w.seen)):'لم يُفتح الرابط بعد.'}</p>`:''}</section>`}
+/* الشاشة التي يراها من يفتح رابط الاطلاع */
+function renderV(){
+  const y=scrollY,P=A.perms,S=A.sheets,s0=S[0],n=S.length;document.title='متابعة مطابقة الكشوف';app.className='';
+  const head=`<header class="top"><div style="max-width:1180px"><div><b>متابعة مطابقة الكشوف</b><small>${esc(A.settings.school||'')}</small></div><span class="row" style="flex:none;flex-wrap:nowrap">${DEMO?'<button data-a="toadmin">عودة</button>':''}<button data-a="theme" aria-label="تبديل الوضع الليلي">${ic('moon')}</button><button data-a="refresh" aria-label="تحديث البيانات">${ic('ref')}</button></span></div></header>`;
+  if(!n){app.innerHTML=head+'<main><p class="card">لا توجد مطابقة جارية حالياً.</p></main>';return}
+  const sg=S.filter(s=>s.status==='signed').length,fin=S.filter(s=>stat(s)==='final').length,g=statusGroups(),d=due();
+  const sec=(t,c,l,f)=>l.length?`<div><h3 style="margin-bottom:8px"><span class="tag ${c}" style="font-size:15px">${t}: ${l.length}</span></h3><div class="list">${l.map(x=>`<div class="it"><span class="grow"><b>${esc(x.n)}</b><span class="mut">${f(x)}</span><span style="display:block;margin-top:8px">${bar(x.l)}</span></span></div>`).join('')}</div></div>`:'';
+  const ch=P.edits?A.changes.filter(c=>S.some(s=>s.id===c.sheet_id)):[];
+  app.innerHTML=head+`<main>${A.rounds.length>1?`<div class="rnd"><select id="rnds" aria-label="المطابقة المعروضة">${A.rounds.map(r=>`<option value="${esc(r.k)}" ${r.k===rnd?'selected':''}>${SC[r.s.scope]}، ${esc(r.s.term)} ${esc(yr(r.s.year))}</option>`).join('')}</select></div>`:''}
+<div class="next ${fin===n?'done':''}"><div><h1>${fin===n?'اكتمل اعتماد كل الكشوف':`${SC[s0.scope]}: وُقّع ${sg} من ${n} كشفاً`}</h1><p>${fin===n?`${SC[s0.scope]}: ${n} كشفاً موقّعة ومعتمدة.`:d?dueText(d):`نسبة الإنجاز ${Math.floor(sg/n*100)}٪`}</p></div>${P.names||P.minutes?`<div class="row fin">${P.names?'<button data-a="stdlg">من طابق ومن لم يطابق</button>':''}${P.minutes?`<button ${P.names?'class="alt"':''} data-a="minutes">محضر الاعتماد</button>`:''}</div>`:''}</div>
+${pipeline()}${P.names?`<section class="card" style="display:grid;gap:18px"><h2>المعلمون</h2>${sec('لم يطابقوا بعد','s-changes',g.zero,x=>'عليه '+kN(x.l.length))}${sec('بدؤوا ولم يكملوا','s-returned',g.part,x=>`وقّع ${x.ok} من ${x.l.length}${x.ch?`، وله ${kN(x.ch)} قيد تعديل نور`:''}`)}${sec('أكملوا المطابقة','s-final',g.done,x=>`وقّع ${kN(x.l.length)}`)}${g.zero.length+g.part.length+g.done.length?'':'<p class="mut">لم تُسند الكشوف للمعلمين بعد.</p>'}</section>`:''}
+${maps()}${ch.length?`<section class="card"><h2>الدرجات المعدّلة (${ch.length})</h2>${ch.map(c=>{const s=S.find(s=>s.id===c.sheet_id);return`<div class="chg"><div><b>${esc(c.student)}</b><div class="mut">${esc(nm(s))}</div><div>${esc(c.label)}، ${{open:'بانتظار التعديل',done:'عُدّلت في نور',rejected:'لم تُعدّل'}[c.state]}</div></div>${ba(c)}</div>`}).join('')}</section>`:''}
+<p class="mut" style="text-align:center">هذه الصفحة للاطلاع فقط، وتتحدث تلقائياً.</p></main>`;
+  scrollTo(0,y);
+}
+function openV(id){
+  const m=A.all.find(s=>s.id===id),nmz=A.perms.names||A.perms.sheets;
+  const show=(s)=>{modal(`<div class="row sp"><h2>${esc(nm(m))}</h2><span class="mut">${SC[m.scope]}، ${m.count} طالباً</span></div><div style="margin:14px 0">${flow(nmz?m:{...m,signer:'المعلم',teacher_id:m.teacher_id&&'x'},A.changes,'view')}</div>${s?sheetTable(s,{changes:A.perms.edits?A.changes:[]}).replace('class="bleed"',''):''}<div class="row end"><button data-a="close">إغلاق</button>${s?'<button class="p" data-a="vprint">عرض وطباعة</button>':''}</div>`);if(s)dlg.style.width='min(980px,calc(100vw - 24px))'};
+  if(!A.perms.sheets)return show();run(async()=>{open_=(await fetchSheets([id]))[0];show(open_)});
 }
 /* تقرير الحالة: من طابق ومن لم يطابق */
 function statusGroups(){
@@ -602,7 +643,7 @@ let toastT;function toast(m,err){const t=$('#toast');t.textContent=m;t.className
 /* زر الرجوع في الجوال: يغلق النافذة أو يعود خطوة بدل الخروج من الأداة */
 const guard=()=>{if(!history.state?.k)try{history.pushState({k:1},'')}catch{}};
 addEventListener('popstate',()=>{if(history.state?.k)return;
-  if(prv.className)H.unprev();else if(dlg.open)close();else if(tk&&T&&tv.id)H.tback();else if(!tk&&A&&asg)H.asgx();else if(!tk&&A&&tab!=='home'){tab='home';renderA();scrollTo(0,0)}else return;
+  if(prv.className)H.unprev();else if(dlg.open)close();else if(tk&&T&&tv.id)H.tback();else if(!tk&&A&&asg)H.asgx();else if(!tk&&!vk&&A&&tab!=='home'){tab='home';renderA();scrollTo(0,0)}else return;
   if(prv.className||dlg.open||(tk&&T&&tv.id)||(!tk&&A&&(asg||tab!=='home')))guard()});
 function modal(html){dlg.innerHTML=html;if(!dlg.open){dlg.showModal();guard()}dlg.scrollTop=0}
 const close=()=>dlg.close();
@@ -717,11 +758,14 @@ let A=null,tab='home',flt={st:'',grade:'',teacher:'',q:''},asg=null,imp=null,ope
 const TN=id=>A.teachers.find(t=>t.id===id)?.name||'',stat=s=>s.status==='signed'?(s.approved_at?'final':'signed'):s.teacher_id||tk?s.status:'none',who=s=>s.signer||TN(s.teacher_id);
 let rnd=store.get('kashf-round')||'';const rk=s=>[s.year,s.term,s.scope].join('|');
 function pickRound(){const m=new Map;A.all.forEach(s=>{const k=rk(s),r=m.get(k)||{k,at:s.created_at,n:0,s};r.n++;if(s.created_at<r.at)r.at=s.created_at;m.set(k,r)});A.rounds=[...m.values()].sort((a,b)=>a.at<b.at?1:-1);if(!m.has(rnd))rnd=A.rounds[0]?.k||'';A.sheets=A.all.filter(s=>rk(s)===rnd);A.at=m.get(rnd)?.at||''}
+let vk='';
+const render=()=>tk?renderT():vk?renderV():renderA();
+async function viewLoad(){A=await api('v_state',{p_token:vk});A.all=A.sheets;pickRound();renderV()}
 async function adminLoad(){A=await api('a_state');A.all=A.sheets;pickRound();renderA()}
 const since=d=>d&&new Date(d)>=new Date(A.at||0);
-const reload=()=>tk?teacherLoad():adminLoad();
+const reload=()=>tk?teacherLoad():vk?viewLoad():adminLoad();
 const count=l=>l.reduce((o,s)=>(o[stat(s)]=(o[stat(s)]||0)+1,o),{});
-const bar=l=>{const c=count(l);return`<div class="bar" role="img" aria-label="${Object.entries(c).map(([k,n])=>STS[k]+' '+n).join('، ')}">${['final','signed','returned','changes','pending','none'].map(k=>c[k]?`<span class="b-${k}" style="width:${c[k]/l.length*100}%"></span>`:'').join('')}</div>`};
+const bar=l=>{const c=count(l);return`<div class="bar" role="img" aria-label="${Object.entries(c).map(([k,n])=>stsL(k)+' '+n).join('، ')}">${['final','signed','returned','changes','pending','none'].map(k=>c[k]?`<span class="b-${k}" style="width:${c[k]/l.length*100}%"></span>`:'').join('')}</div>`};
 const it=s=>`<button class="it" data-a="aopen" data-id="${s.id}"><span class="grow"><b>${esc(s.subject)}، ${esc(cls(s))}</b><span class="mut">${who(s)?esc(who(s)):'لم يُسند'}${s.blank?`، <b class="dang" style="display:inline">${cnt(s.blank,'درجة فارغة','درجتان فارغتان','درجات فارغة','درجة فارغة')}</b>`:''}</span>${mini(s,A.changes)}</span><span class="tag s-${stat(s)}">${STS[stat(s)]}</span></button>`;
 const filtered=()=>A.sheets.filter(s=>(!flt.st||(flt.st==='at'?['pending','returned'].includes(stat(s)):stat(s)===flt.st))&&(!flt.grade||s.grade===flt.grade)&&(!flt.teacher||s.teacher_id===flt.teacher)&&(!flt.q||(s.subject+' '+who(s)).includes(flt.q)));
 const rMsg=(t,s)=>`السلام عليكم أ. ${t.name}\nتمت معالجة طلب التعديل في نظام نور: ${s.subject}، ${s.grade}، الفصل ${s.section} (${SC[s.scope]}).\nنأمل مراجعة الكشف النهائي وتوقيعه:\n${link(t.token)}`;
@@ -740,7 +784,7 @@ async function getLogo(pdf){try{const P=await loadPdf(),pg=await pdf.getPage(1),
   const im=await new Promise((r,x)=>{setTimeout(x,5000);pg.objs.get(o.argsArray[i][0],r)}),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
   if(im.bitmap)x.drawImage(im.bitmap,0,0);else{const d=x.createImageData(im.width,im.height),n=im.data.length/(im.width*im.height);if(n<3)return null;for(let p=0,q=0;p<d.data.length;p+=4,q+=n){d.data[p]=im.data[q];d.data[p+1]=im.data[q+1];d.data[p+2]=im.data[q+2];d.data[p+3]=n===4?im.data[q+3]:255}x.putImageData(d,0,0)}
   return c.toDataURL('image/png')}catch{return null}}
-async function fetchSheets(ids,cb){const o=[];for(let i=0;i<ids.length;i+=30){o.push(...await api('a_sheets',{p_ids:ids.slice(i,i+30)}));cb&&cb(o.length,ids.length)}const m=new Map(o.map(s=>[s.id,s]));return ids.map(i=>m.get(i)).filter(Boolean)}
+async function fetchSheets(ids,cb){const o=[];for(let i=0;i<ids.length;i+=30){o.push(...await(vk?api('v_sheets',{p_token:vk,p_ids:ids.slice(i,i+30)}):api('a_sheets',{p_ids:ids.slice(i,i+30)})));cb&&cb(o.length,ids.length)}const m=new Map(o.map(s=>[s.id,s]));return ids.map(i=>m.get(i)).filter(Boolean)}
 const flat=r=>JSON.stringify(r.map(x=>[x.n,x.name,x.id,x.g]));
 async function doImport(files){
   const box=$('#imp'),prog=(t,p)=>{box.innerHTML=`<p style="margin:14px 0 6px" role="status">${esc(t)}</p><div class="prog"><div style="width:${p*100}%"></div></div>`};
@@ -823,7 +867,7 @@ const H={
   tall:()=>{const l=T.sheets.filter(s=>s.status==='signed');preview(l.map(s=>paper(s,s.signer,T.settings.logo)).join(''),`كشوفي الموقعة (${l.length})`)},
   toadmin:()=>{location.hash=''},
   tab:d=>{tab=d.id;asg=null;if(tab!=='home')guard();renderA();scrollTo(0,0)},ft:d=>{flt={st:'',grade:'',teacher:d.id,q:''};tab='sheets';renderA();scrollTo(0,0)},
-  aopen:d=>run(()=>openA(d.id)),apaper:()=>{const s=open_,m=A.all.find(x=>x.id===s.id);close();preview(paper(s,who(m),A.settings.logo),nm(s))},
+  aopen:d=>vk?openV(d.id):run(()=>openA(d.id)),apaper:()=>{const s=open_,m=A.all.find(x=>x.id===s.id);close();preview(paper(s,who(m),A.settings.logo),nm(s))},
   cdone:d=>run(async()=>{const c=A.changes.find(c=>c.id==d.id);await api('a_change',{p_id:c.id,p_state:c.state==='done'?'open':'done',p_reason:''});await adminLoad()}),
   crej:d=>{const c=A.changes.find(c=>c.id==d.id);if(c.state==='rejected')return run(async()=>{await api('a_change',{p_id:c.id,p_state:'open',p_reason:''});await adminLoad()});ask('لن تُعدّل هذه الدرجة',`${c.student}: تبقى الدرجة ${c.old??'فارغة'}، ويظهر السبب للمعلم.`,'تأكيد',async r=>{await api('a_change',{p_id:c.id,p_state:'rejected',p_reason:r});await adminLoad()},'no','السبب (اختياري)')},
   call:d=>run(async()=>{for(const c of A.changes.filter(c=>c.sheet_id===d.id&&!c.closed_at&&c.state==='open'))await api('a_change',{p_id:c.id,p_state:'done',p_reason:''});await adminLoad()}),
@@ -846,15 +890,18 @@ const H={
     for(let i=0;i<l.length;i+=25){const x=await api('a_import',{p:l.slice(i,i+25)});for(const k in r)r[k]+=x[k];$('#imp').innerHTML=`<p role="status">حُفظ ${Math.min(i+25,l.length)} من ${l.length}</p><div class="prog"><div style="width:${(i+25)/l.length*100}%"></div></div>`}
     const f0=imp.sheets[0],p={school:f0.head[f0.head.length-1]};if(imp.logo)p.logo=imp.logo;await api('a_settings',{p});rnd=rk(f0);store.set('kashf-round',rnd);imp=null;tab='home';await adminLoad();toast(`كشوف جديدة: ${r.new}، مستبدلة: ${r.updated}، تأكد تعديلها: ${r.closed}`)}),
   saves:()=>run(async()=>{const x=i=>$(i).value.trim(),p=lat(x('#sph'));if(p&&!/^\d{9,15}$/.test(tel(p)))throw fail('رقم الجوال غير صحيح');await api('a_settings',{p:{phone:p}});await adminLoad();toast('حُفظ')}),
-  theme:d=>{theme(d.id||(document.documentElement.dataset.theme==='dark'?'light':'dark'));tk?renderT():renderA()},
+  theme:d=>{theme(d.id||(document.documentElement.dataset.theme==='dark'?'light':'dark'));render()},
   stg:d=>{flt={st:d.id==='pending'?'at':d.id,grade:'',teacher:'',q:''};tab=d.id==='changes'?'edits':'sheets';renderA();scrollTo(0,0)},
   sf:d=>{sf=d.id;renderA()},sendrun:d=>{const o=openTeachers().map(x=>x.t);sendRun(d.id==='new'?o.filter(t=>!since(t.notified_at)):d.id==='late'?o.filter(t=>since(t.notified_at)):o)},send1:d=>sendRun([A.teachers.find(t=>t.id===d.id)]),
   savemsg:()=>run(async()=>{const p={msg:$('#tpl').value.trim()===MSG?'':$('#tpl').value.trim()};if((A.v||0)>=3)p.deadlines={...A.settings.deadlines,[rnd]:$('#ddl').value};await api('a_settings',{p});await adminLoad();toast('حُفظ')}),resetmsg:()=>{$('#tpl').value=MSG},
   gobulk:()=>{tab='teachers';renderA();bulkDlg()},finddlg:()=>{if((A.v||0)<3)return toast('حدّث قاعدة البيانات أولاً لتفعيل البحث',1);findDlg()},
-  approveall:()=>{const l=A.all.filter(s=>stat(s)==='signed'),h=approvable();if(!h.length&&l.length){rnd=rk(f0);store.set('kashf-round',rnd);pickRound();renderA()}approve(approvable())},approvel:()=>approve(filtered().filter(s=>stat(s)==='signed')),approve1:d=>{const s=A.all.find(s=>s.id===d.id);run(async()=>{await api('a_approve',{p_ids:[s.id]});close();await adminLoad();toast('اعتُمد الكشف نهائياً')})},
+  approveall:()=>{const l=A.all.filter(s=>stat(s)==='signed'),h=approvable();if(!h.length&&l.length){rnd=rk(l[0]);store.set('kashf-round',rnd);pickRound();renderA()}approve(approvable())},approvel:()=>approve(filtered().filter(s=>stat(s)==='signed')),approve1:d=>{const s=A.all.find(s=>s.id===d.id);run(async()=>{await api('a_approve',{p_ids:[s.id]});close();await adminLoad();toast('اعتُمد الكشف نهائياً')})},
   paperok:d=>{const s=A.all.find(s=>s.id===d.id);ask('تسجيل توقيع ورقي؟',`${who(s)} وقّع على النسخة المطبوعة من ${nm(s)}. يُسجل الكشف موقّعاً بدون توقيع إلكتروني، واحتفظ بالورقة.`,'تسجيل',async()=>{await api('a_paper',{p_id:d.id});await adminLoad();toast('سُجل التوقيع الورقي')},'p')},
   stdlg:()=>statusDlg(),stview:()=>{close();statusReport()},stpdf:()=>run(async()=>{close();statusReport();await document.fonts?.ready;await new Promise(r=>setTimeout(r,250));await savePdf(prvT)}),
-  minutes:()=>run(()=>minutes()),finalprint:()=>finalOut('print'),finalpdf:()=>finalOut('pdf'),finalall:()=>finalOut('all'),pdf:()=>run(()=>savePdf(prvT)),
+  minutes:()=>run(()=>minutes()),
+  vsw:()=>viewer({on:!A.view?.on}),vpm:d=>viewer({perms:{[d.id]:!A.view.perms[d.id]}}),vcopy:()=>navigator.clipboard.writeText(vlink()).then(()=>toast('نُسخ رابط الاطلاع')).catch(()=>toast('تعذر النسخ',1)),
+  vnew:()=>ask('إصدار رابط جديد؟','يتوقف الرابط القديم فوراً عند كل من يملكه، وتحتاج إلى مشاركة الجديد.','إصدار رابط',async()=>{A.view=await api('a_viewer',{p:{renew:true}});renderA();toast('صدر رابط جديد')}),
+  vprint:()=>{const s=open_;close();preview(paper(s,s.signer||TN(A.all.find(x=>x.id===s.id)?.teacher_id),A.settings.logo),`${nm(s)}، ${SC[s.scope]}`)},finalprint:()=>finalOut('print'),finalpdf:()=>finalOut('pdf'),finalall:()=>finalOut('all'),pdf:()=>run(()=>savePdf(prvT)),
   upsql:()=>run(async()=>{const get=fetch('setup.sql',{cache:'no-store'}).then(r=>{if(!r.ok)throw fail('تعذر تحميل الكود');return r.text()});
     // سفاري يشترط بدء النسخ مع الضغطة نفسها
     try{await navigator.clipboard.write([new ClipboardItem({'text/plain':get.then(t=>new Blob([t],{type:'text/plain'}))})])}catch{await navigator.clipboard.writeText(await get).catch(()=>{throw fail('تعذر النسخ. افتح الأداة من الكمبيوتر وانسخ الكود منه.')})}
@@ -868,7 +915,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 dlg.addEventListener('close',()=>{dlg.style.width=''});
 let ft;document.addEventListener('input',e=>{const f=e.target;if(f.id==='tq'){tv.q=f.value;$('#tbl').innerHTML=sheetTable(TS(),{edit:tv.edit,draft:tv.draft,changes:T.changes,q:tv.q})}
   else if(f.id==='fq'){flt.q=f.value;clearTimeout(ft);ft=setTimeout(()=>{renderA();const i=$('#fq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
-document.addEventListener('change',e=>{const f=e.target;if(f.id==='rnds'){rnd=f.value;store.set('kashf-round',rnd);flt={st:'',grade:'',teacher:'',q:''};pickRound();renderA()}else if(f.tagName==='SELECT'&&f.dataset.f){flt[f.dataset.f]=f.value;renderA()}else if(f.id==='pdf'&&f.files.length)run(()=>doImport([...f.files]))});
+document.addEventListener('change',e=>{const f=e.target;if(f.id==='rnds'){rnd=f.value;store.set('kashf-round',rnd);flt={st:'',grade:'',teacher:'',q:''};pickRound();render()}else if(f.tagName==='SELECT'&&f.dataset.f){flt[f.dataset.f]=f.value;renderA()}else if(f.id==='pdf'&&f.files.length)run(()=>doImport([...f.files]))});
 
 /* ---------- الدخول والربط ---------- */
 function login(){A=null;app.className='';app.innerHTML=`<main style="max-width:440px;padding-top:9vh"><div class="brand" style="font-size:20px;padding:0;justify-content:center">${LOGO}<span>مطابقة كشوف الدرجات</span></div><form class="card" id="lf"><h1 style="margin-bottom:14px">دخول المسؤول</h1><div class="f"><label for="em">البريد</label><input id="em" type="email" dir="ltr" autocomplete="username" required></div><div class="f"><label for="pw">كلمة المرور</label><input id="pw" type="password" dir="ltr" autocomplete="current-password" required></div><button class="p" style="width:100%">دخول</button><p class="mut" style="margin-top:12px">إن كنت معلماً فافتح الرابط الخاص الذي وصلك بواتساب.</p></form></main>`;
@@ -890,16 +937,16 @@ function setupPage(){
 }
 let trial=false;
 async function boot(){
-  const m=location.hash.match(/^#t=([a-z0-9]{32,})$/i);tk=m?m[1]:'';tv.id=null;T=null;
+  const m=location.hash.match(/^#([tv])=([a-z0-9]{32,})$/i),q=m&&m[1].toLowerCase();tk=q==='t'?m[2]:'';vk=q==='v'?m[2]:'';tv.id=null;T=null;if(vk){A=null;tab='home';asg=null;imp=null}
   if(dlg.open)close();H.unprev();
-  if(DEMO&&!trial&&!store.get('kashf-trial')&&!tk)return setupPage();
+  if(DEMO&&!trial&&!store.get('kashf-trial')&&!tk&&!vk)return setupPage();
   app.innerHTML='<main><p class="card" role="status">جارٍ التحميل</p></main>';
-  try{if(tk)await teacherLoad();else if(!DEMO&&!Remote.ses)login();else await adminLoad()}
+  try{if(tk)await teacherLoad();else if(vk)await viewLoad();else if(!DEMO&&!Remote.ses)login();else await adminLoad()}
   catch(e){if(e.code==='LOGIN'||e.code==='NOT_ADMIN'){Remote.logout();login();if(e.code==='NOT_ADMIN')toast(e.message,1)}else{app.innerHTML=`<main style="max-width:520px"><div class="card"><h2>تعذر الفتح</h2><p style="margin:8px 0 14px">${esc(e.message)}</p><button class="p" onclick="location.reload()">إعادة المحاولة</button></div></main>`}}
 }
 addEventListener('hashchange',boot);
 const idle=()=>!busy&&!dlg.open&&!prv.className&&!document.hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName);
-const quiet=()=>{if(!idle()||(!tk&&['send','settings','upload'].includes(tab))||[...document.querySelectorAll('.rp')].some(i=>i.value))return;if(tk&&T&&!tv.edit)teacherLoad().catch(()=>{});else if(A&&!asg&&!imp&&!tk)adminLoad().catch(()=>{})};
+const quiet=()=>{if(!idle()||(!tk&&!vk&&['send','settings','upload'].includes(tab))||[...document.querySelectorAll('.rp')].some(i=>i.value))return;if(tk&&T&&!tv.edit)teacherLoad().catch(()=>{});else if(vk&&A)viewLoad().catch(()=>{});else if(A&&!asg&&!imp&&!tk)adminLoad().catch(()=>{})};
 if(!DEMO){setInterval(quiet,60000);document.addEventListener('visibilitychange',()=>setTimeout(quiet,300))}
 /* آيفون: بعد تدوير الشاشة قد يبقى عرض الصفحة بمقاس الوضع الأفقي، فنعيد ضبطه */
 const vp=document.querySelector('meta[name=viewport]'),VP=vp.content;let vpT;
