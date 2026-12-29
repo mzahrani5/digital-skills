@@ -1,6 +1,7 @@
 -- 35: إغلاق الموقع مؤقتًا (للطلاب وأولياء الأمور) مع رسالة تواصل، بمفتاح من لوحة الإدارة
-create table if not exists site_cfg(id int primary key default 1 check(id=1), closed boolean not null default false, message text not null default '', contact text not null default '');
+create table if not exists site_cfg(id int primary key default 1 check(id=1), closed boolean not null default false, message text not null default '', contact text not null default 'واتساب 0555233552');
 insert into site_cfg(id) values(1) on conflict do nothing;
+update site_cfg set contact='واتساب 0555233552' where id=1 and contact='';
 alter table site_cfg enable row level security;
 revoke all on site_cfg from anon, authenticated;
 

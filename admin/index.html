@@ -552,7 +552,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١١٧<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١١٨<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -1433,7 +1433,7 @@ async function loadFm(){
 async function loadSite(){
   const {data}=await sb.rpc('site_status');const m=$('sitem');if(!m)return;
   if(!data){m.textContent='شغّل ملف supabase_phase35.sql في Supabase أولًا.';return}
-  $('sitemsg').value=data.message||'';$('sitect').value=data.contact||'';
+  $('sitemsg').value=data.message||'';$('sitect').value=data.contact||'واتساب 0555233552';
   m.innerHTML=data.closed?'<b style="color:#b3261e">🔴 الموقع مغلق الآن</b>':'<b style="color:#0b8a63">🟢 الموقع مفتوح</b>'}
 async function siteSet(c){
   if(!confirm(c?'إغلاق الموقع أمام الطلاب وأولياء الأمور؟':'فتح الموقع للطلاب وأولياء الأمور؟'))return;
