@@ -518,6 +518,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <p class="muted">تنزّل كل بيانات المنصة (الطلاب والتسليمات والمحاولات والاختبارات والفصول والشهادات والمحادثات وإجابات الاستبيان) في ملف واحد باسمه تاريخ اليوم. ارفعه إلى Drive واحتفظ بآخر ٤ نسخ.</p>
 <button id="bk">تنزيل نسخة احتياطية</button> <button id="bkx" class="ghost">تصدير Excel</button><div id="bkm" class="muted" style="margin-top:8px"></div>
 </div>
+<div class="card" id="siteCard" data-p="people" hidden>
+<h2>🔒 إغلاق الموقع مؤقتًا</h2>
+<p class="muted">يغلق صفحات الطلاب وأولياء الأمور (الرئيسية والمشاريع والاستبيان) ويعرض رسالة تواصل. لوحة الإدارة تبقى مفتوحة لك وللمعلمين.</p>
+<div id="sitem" class="muted">جارٍ التحميل…</div>
+<label>الرسالة التي تظهر لهم<textarea id="sitemsg" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #b9c7d6" placeholder="الموقع متوقف مؤقتًا حتى بداية الفصل الدراسي الثاني بإذن الله."></textarea></label>
+<label>وسيلة التواصل معك (اختياري)<input id="sitect" dir="auto" style="width:100%;font:inherit" placeholder="مثال: واتساب 05XXXXXXXX"></label>
+<div class="row" style="gap:8px;margin-top:10px"><button id="siteon">🔒 إغلاق الموقع</button><button id="siteoff" class="ghost">🔓 فتح الموقع</button></div>
+</div>
 <div class="card" id="nyCard" data-p="people" hidden>
 <h2>بداية عام جديد</h2>
 <p class="muted">تنزّل نسخة احتياطية أولًا، ثم تنقل التسليمات والمحاولات والاختبارات والطلاب إلى الأرشيف (لا تُحذف نهائيًا) وتفرّغ المنصة. الفصول والمعلمون يبقون. بعدها أضف طلاب العام الجديد. لا يمسح الجدول القديم، فاضغط زر «عام جديد» فيه بعد هذه الخطوة.</p>
@@ -544,7 +552,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 <div id="dm"><button id="dx" type="button" aria-label="إغلاق">✕ إغلاق</button><div id="dp"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/cert.js"></script>
-<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١١٦<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
+<footer class="cr">© 2026 Majed Alzahrani · جميع الحقوق محفوظة · إصدار ١١٧<br><small>المحتوى والتصميم والشعار محمية بحقوق النشر، ولا يجوز نسخها أو إعادة نشرها دون إذن كتابي.</small></footer>
 <script>(function(){function show(m){try{var d=document.getElementById('__e');if(!d){d=document.createElement('div');d.id='__e';d.dir='ltr';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;font:12px/1.4 monospace;padding:8px;max-height:30vh;overflow:auto';document.documentElement.appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){show('E: '+e.message+' @'+(e.lineno||''))});window.addEventListener('unhandledrejection',function(e){show('P: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <script>
@@ -580,7 +588,7 @@ async function boot(){
   $('who').textContent=p.full_name+(p.role==='admin'?' · مدير':'');{const pb=document.querySelector('#tabs button[data-t="people"]');if(pb)pb.querySelector('span').textContent=p.role==='admin'?'المعلمون والنسخ':'فصولي وطلابي'}
   setTimeout(certNotify,2500);if(p.role==='admin'){$('sitab').hidden=false;$('jrtab').hidden=false;setTimeout(()=>{try{loadJr()}catch(e){}},1500)}
   setTimeout(()=>{try{chatBadge();setInterval(chatBadge,60000)}catch(e){}},2500);
-  $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=false;$('bk').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';
+  $('login').hidden=true;$('app').hidden=false;$('out2').hidden=false;$('impCard').hidden=p.role!=='admin';$('bkCard').hidden=false;$('bk').hidden=p.role!=='admin';$('nyCard').hidden=p.role!=='admin';$('siteCard').hidden=p.role!=='admin';if(p.role==='admin')loadSite();
   window.__mine=null;const pcs=nC(sb.from('classes').select('name')).order('name');
   if(p.role!=='admin'){const {data:tc}=await sb.from('teacher_classes').select('class_name').eq('teacher_id',session.user.id);window.__mine=new Set((tc||[]).map(x=>x.class_name))}
   const {data:cs}=await pcs;
@@ -1422,6 +1430,17 @@ async function loadFm(){
   ${isAdm()?'<h2 style="margin-top:22px">ردود «شاركنا رأيك»</h2><div id="svl" class="muted">جارٍ التحميل…</div>':''}`;
   loadTg();if(isAdm())loadSv();
 }
+async function loadSite(){
+  const {data}=await sb.rpc('site_status');const m=$('sitem');if(!m)return;
+  if(!data){m.textContent='شغّل ملف supabase_phase35.sql في Supabase أولًا.';return}
+  $('sitemsg').value=data.message||'';$('sitect').value=data.contact||'';
+  m.innerHTML=data.closed?'<b style="color:#b3261e">🔴 الموقع مغلق الآن</b>':'<b style="color:#0b8a63">🟢 الموقع مفتوح</b>'}
+async function siteSet(c){
+  if(!confirm(c?'إغلاق الموقع أمام الطلاب وأولياء الأمور؟':'فتح الموقع للطلاب وأولياء الأمور؟'))return;
+  const r=await sb.rpc('site_set',{p_closed:c,p_message:$('sitemsg').value.trim(),p_contact:$('sitect').value.trim()});
+  if(r.error||!r.data||!r.data.ok){alert((r.data&&r.data.message)||(r.error&&r.error.message)||'تعذّر الحفظ');return}
+  loadSite()}
+document.addEventListener('click',e=>{if(e.target.closest('#siteon'))siteSet(true);else if(e.target.closest('#siteoff'))siteSet(false)});
 async function loadTg(){
   const el=$('tgs');if(!el)return;const {data}=await sb.rpc('get_telegram');const on=data&&data.has;
   el.className='';el.innerHTML=(on?`<div class="rec"><span><b>مفعّل ✓</b><br><span class="muted">المحادثة: ${esc(data.chat)}${data.on?'':' · موقوف'}</span></span><span style="display:flex;gap:6px"><button class="sec" id="tgt">إرسال تجربة</button><button class="sec" id="tgx" style="color:#b02f2f">إلغاء</button></span></div>`:'')+
