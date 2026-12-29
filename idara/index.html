@@ -60,7 +60,7 @@ svg.dots{position:absolute!important;inset:0 auto 0 0;height:100%;width:58%;opac
 .pad{border:2px dashed #8a94a6;border-radius:14px;width:100%;height:190px;touch-action:none;background:#fff;display:block;cursor:crosshair}
 .wd:not(.f0) :is(p,span,td,th,h1,h2,h3,a):not([style*="ingdings"],[style*="ymbol"],[style*="ebdings"]){font-family:HN,"IBM Plex Sans Arabic",Arial,sans-serif!important}.wd:not(.f0) section.docx p>span{position:relative;top:-.17em}.wd .docx-wrapper{background:none!important;padding:0!important;display:block!important}.wd section.docx{box-shadow:none!important;margin:0!important;border-bottom:1px solid var(--line)}[data-f]{overflow-x:auto}
 .pgw{position:relative!important;border-bottom:1px solid var(--line)}.pgw canvas{border:0!important;width:100%;height:100%}
-.sb{position:absolute;border:2px dashed var(--greend);background:#dcefe3d9;color:#1d5c36;border-radius:4px;display:grid;place-items:center;text-align:center;font:600 12px/1.2 HN,"IBM Plex Sans Arabic",sans-serif;overflow:hidden;cursor:pointer;z-index:2;direction:rtl}.sb.in{border:0;background:none}.sb img{width:100%;height:100%;object-fit:contain;display:block}.sb.on{border:3px solid var(--blued);background:#e0eaf5e6}
+.sb{position:absolute;border:2px dashed var(--greend);background:#dcefe3d9;color:#1d5c36;border-radius:4px;display:grid;place-items:center;text-align:center;font:600 12px/1.2 HN,"IBM Plex Sans Arabic",sans-serif;overflow:hidden;cursor:pointer;z-index:2;direction:rtl}.sb.in{border:0;background:none}.sb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.sb.on{border:3px solid var(--blued);background:#e0eaf5e6}
 #pm{position:fixed;inset:auto 0 0;background:var(--navy);color:#fff;z-index:60;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}#pm .w{display:grid;gap:10px}#pm .ch{flex-wrap:nowrap;overflow-x:auto}#pm .ch .b{flex:none}#pm .b{min-height:42px;padding:5px 12px}#pm [aria-pressed=true]{background:#61b0f0;border-color:#61b0f0}body:has(#pm) .pgw{cursor:crosshair}body:has(#pm) .sb{touch-action:none;cursor:move}body:has(#pm) main{padding-bottom:260px}
 .path{list-style:none;display:flex;margin:18px 0 0;padding:16px 8px 13px;overflow-x:auto;background:#fff;border-radius:var(--r);box-shadow:var(--sh)}.path li{flex:1 0 84px;position:relative;text-align:center;font-size:14px;line-height:1.4;color:var(--mut)}.path li+li::before{content:"";position:absolute;top:16px;inset-inline:-50% 50%;height:3px;background:#dfe4ec}.path li.d+li::before{background:var(--green)}.path i{position:relative;z-index:1;font-style:normal;font-weight:700;width:35px;height:35px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:#e7ebf1;color:var(--mut);box-shadow:0 0 0 5px #fff}.path i svg{width:18px;height:18px;stroke-width:2.6}.path b{display:block}.path .d{color:var(--navy)}.path .d i{background:var(--greend);color:#fff}.path .c{color:var(--blued)}.path .c i{background:var(--blued);color:#fff}
 .pick .st{display:none;width:62px;min-height:40px;padding:4px 8px}.pick.seq .st{display:block}
@@ -94,7 +94,7 @@ dialog{margin:auto auto 0;width:100%;max-width:100%!important;border-radius:22px
 </style>
 <div id="app"><div class="log"><img src="logo.png" alt="وزارة التعليم"><p style="text-align:center" class="mut">جارٍ فتح المنصة…</p></div></div>
 <dialog id="dlg"></dialog><div id="toast" role="status"></div>
-<script src="demo.js?v=19"></script>
+<script src="demo.js?v=20"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body></html>
