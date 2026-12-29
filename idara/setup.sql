@@ -350,7 +350,8 @@ declare t idara.staff:=idara.who(p_token); i idara.items; g idara.sigs; begin
  if g.state<>'signed' and not idara.turn(p_item,g.step) then raise exception 'NOT_YET'; end if;
  if g.seen_at is null then update idara.sigs set seen_at=now() where item_id=p_item and staff_id=t.id; end if;
  perform idara.allow(i.files);
- return (to_jsonb(i)-'approve_sign')||jsonb_build_object('my',to_jsonb(g),'k',(select data->>'k' from idara.sections where id=i.section),'sec',(select data->>'t' from idara.sections where id=i.section),
+ -- بعد الاعتماد يرى الموقّع توقيع المدير على وثيقته
+ return (to_jsonb(i)-'approve_sign')||jsonb_build_object('approve_sign',case when i.status='approved' and g.state='signed' then i.approve_sign end,'my',to_jsonb(g),'k',(select data->>'k' from idara.sections where id=i.section),'sec',(select data->>'t' from idara.sections where id=i.section),
   'all',(select count(*) from idara.sigs where item_id=i.id),'done',(select count(*) from idara.sigs where item_id=i.id and state='signed')); end $$;
 
 create or replace function public.idm_approve(p_token text, p_item uuid, p_digest text, p_sign text) returns jsonb language plpgsql security definer set search_path='' as $$
