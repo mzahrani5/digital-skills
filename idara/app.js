@@ -85,7 +85,10 @@ const dt=(n,l,v='')=>`<div class="fl"><label for="f-${n}">${l}</label><input typ
 dlg.addEventListener('input',e=>{if(e.target.type==='date'){const h=e.target.parentNode.querySelector('[data-h]');if(h)h.textContent=hij(e.target.value)}});
 
 /* ===== لوحة التوقيع ===== */
-function pad(cv){const x=cv.getContext('2d');let on=false,has=false,l;const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;x.scale(d,d);x.lineCap=x.lineJoin='round';x.strokeStyle='#14306b'};fit();
+const INK='#1746d1';
+/* التواقيع المحفوظة سابقًا بلون آخر تُحوَّل إلى الأزرق نفسه */
+const inkBlue=s=>new Promise(r=>{const m=new Image;m.onload=()=>{const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const x=c.getContext('2d');x.drawImage(m,0,0);x.globalCompositeOperation='source-in';x.fillStyle=INK;x.fillRect(0,0,c.width,c.height);r(c.toDataURL('image/png'))};m.onerror=()=>r(s);m.src=s});
+function pad(cv){const x=cv.getContext('2d');let on=false,has=false,l;const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;x.scale(d,d);x.lineCap=x.lineJoin='round';x.strokeStyle=INK};fit();
  const at=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);on=true;l=at(e);x.lineWidth=2.6;x.beginPath();x.moveTo(...l);x.lineTo(l[0]+.1,l[1]);x.stroke()};
  cv.onpointermove=e=>{if(!on)return;for(const v of e.getCoalescedEvents?.()||[e]){const p=at(v);x.beginPath();x.moveTo(...l);x.lineTo(...p);x.stroke();if(Math.hypot(p[0]-l[0],p[1]-l[1])>2)has=true;l=p}};
@@ -94,7 +97,7 @@ function pad(cv){const x=cv.getContext('2d');let on=false,has=false,l;const fit=
   png(){const d=x.getImageData(0,0,cv.width,cv.height),w=cv.width;let a=w,b=cv.height,c=0,e=0;for(let i=3;i<d.data.length;i+=4)if(d.data[i]){const p=(i-3)/4,X=p%w,Yy=p/w|0;a=Math.min(a,X);c=Math.max(c,X);b=Math.min(b,Yy);e=Math.max(e,Yy)}
    const m=8,W=c-a+m*2,H=e-b+m*2,k=Math.min(1,420/W,200/H),o=document.createElement('canvas');o.width=Math.max(1,W*k);o.height=Math.max(1,H*k);o.getContext('2d').drawImage(cv,a-m,b-m,W,H,0,0,o.width,o.height);return o.toDataURL('image/png')}}}
 const padBox=(saved)=>`<div class="fl"><label>التوقيع</label>${saved?`<label class="ck"><input type="checkbox" id="useSaved" checked> استخدم توقيعي المحفوظ <img class="sg" src="${saved}" alt=""></label>`:''}<div id="pb" ${saved?'hidden':''}><canvas class="pad" id="pad" aria-label="ارسم توقيعك هنا"></canvas><div class="row sp s"><span class="mut">وقّع بإصبعك داخل الإطار</span><button class="b t" type="button" id="pclr">مسح</button></div></div></div>`;
-function padOn(saved,key,pv=()=>{}){let p=null;const u=$('#useSaved'),up=()=>pv(p&&!p.empty?p.png():null),go=()=>{if(!p){p=pad($('#pad'));$('#pad').addEventListener('pointerup',up)}up()};if(!saved)go();else pv(saved);if(u)u.onchange=()=>{$('#pb').hidden=u.checked;u.checked?pv(saved):go()};$('#pclr').onclick=()=>{p?.clear();up()};
+function padOn(saved,key,pv=()=>{}){let p=null;const u=$('#useSaved'),up=()=>pv(p&&!p.empty?p.png():null),go=()=>{if(!p){p=pad($('#pad'));$('#pad').addEventListener('pointerup',up)}up()};if(!saved)go();else{pv(saved);inkBlue(saved).then(b=>{saved=b;const g=u?.parentNode.querySelector('img');if(g)g.src=b;if(u?.checked)pv(b)})}if(u)u.onchange=()=>{$('#pb').hidden=u.checked;u.checked?pv(saved):go()};$('#pclr').onclick=()=>{p?.clear();up()};
  return ()=>{if(u?.checked)return saved;if(!p||p.empty)return null;const s=p.png();LS.set(key,s);return s}}
 
 /* ===== عرض الوثيقة ===== */
