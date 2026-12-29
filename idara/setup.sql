@@ -161,7 +161,7 @@ begin if idara.level()='circ' then perform idara.guard_item(p_item); else perfor
  'sigs',coalesce((select jsonb_object_agg(staff_id,signature) from idara.sigs where item_id=p_item and signature is not null),'{}')); end $$;
 
 create or replace function public.ida_settings(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-begin perform idara.guard(); update idara.settings set data=data||p; return '{"ok":true}'; end $$;
+begin perform idara.guard(); update idara.settings set data=data||p where id=1; return '{"ok":true}'; end $$;
 
 create or replace function public.ida_section(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare i text:=coalesce(p->>'id','x'||substr(replace(gen_random_uuid()::text,'-',''),1,10)); begin perform idara.guard();

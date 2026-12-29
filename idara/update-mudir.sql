@@ -187,6 +187,9 @@ declare i idara.items; begin perform idara.guard(); select * into i from idara.i
  update idara.items set status=case when exists(select 1 from idara.sigs where item_id=i.id) then 'out' else 'draft' end,approver=null,approve_sign=null,approved_at=null where id=i.id;
  perform idara.say('الإدارة','ألغت الاعتماد',i.id,i.title); return '{"ok":true}'; end $$;
 
+create or replace function public.ida_settings(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+begin perform idara.guard(); update idara.settings set data=data||p where id=1; return '{"ok":true}'; end $$;
+
 revoke all on all functions in schema idara from public, anon, authenticated;
 do $$ declare f regprocedure; begin
  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'ida\_%' or p.proname like 'idr\_%' or p.proname in('idara_admin','idara_viewer','idara_circ')) loop

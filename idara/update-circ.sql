@@ -136,6 +136,9 @@ create policy idara_circ_read on storage.objects for select to authenticated usi
 drop policy if exists idara_circ_add on storage.objects;
 create policy idara_circ_add on storage.objects for insert to authenticated with check(bucket_id='idara' and split_part(name,'/',2)='circulars' and public.idara_circ());
 
+create or replace function public.ida_settings(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+begin perform idara.guard(); update idara.settings set data=data||p where id=1; return '{"ok":true}'; end $$;
+
 revoke all on all functions in schema idara from public, anon, authenticated;
 do $$ declare f regprocedure; begin
  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'ida\_%' or p.proname like 'idr\_%' or p.proname in('idara_admin','idara_viewer','idara_circ')) loop
