@@ -68,6 +68,10 @@ do $$ declare u uuid; begin
   update idara.settings s set admin_uid=u where s.admin_uid is null or not exists(select 1 from auth.users x where x.id=s.admin_uid);
 end $$;
 
+-- مستوى circ: إرسال التعاميم ومتابعتها فقط
+alter table idara.managers drop constraint if exists managers_level_check;
+alter table idara.managers add constraint managers_level_check check(level in('none','circ','approve','full'));
+
 -- ---------- دوال داخلية ----------
 create or replace function idara.level() returns text language sql stable security definer set search_path='' as $$
  select case when auth.uid() is null then 'none' when exists(select 1 from idara.settings where admin_uid=auth.uid()) then 'owner'
@@ -75,11 +79,15 @@ create or replace function idara.level() returns text language sql stable securi
 create or replace function idara.guard() returns void language plpgsql stable security definer set search_path='' as $$
 begin if idara.level() not in('owner','full') then raise exception 'NOT_ADMIN'; end if; end $$;
 create or replace function idara.guard_view() returns void language plpgsql stable security definer set search_path='' as $$
-begin if idara.level()='none' then raise exception 'NOT_ADMIN'; end if; end $$;
+begin if idara.level() not in('owner','full','approve') then raise exception 'NOT_ADMIN'; end if; end $$;
+-- مسؤول التعاميم (circ) يعمل على وثائق سجل التعاميم وحده
+create or replace function idara.guard_item(i uuid) returns void language plpgsql stable security definer set search_path='' as $$
+declare l text:=idara.level(); begin if l in('owner','full') then return; end if;
+ if l='circ' and exists(select 1 from idara.items where id=i and section='circulars') then return; end if; raise exception 'NOT_ADMIN'; end $$;
 create or replace function idara.open_year(y text) returns void language plpgsql stable security definer set search_path='' as $$
 begin if exists(select 1 from idara.settings where coalesce(data->'locked','[]') ? y) then raise exception 'YEAR_LOCKED'; end if; end $$;
 create or replace function idara.say(a text, act text, i uuid, d text) returns void language sql security definer set search_path='' as $$
- insert into idara.log(actor,action,item_id,detail) values(a,act,i,left(coalesce(d,''),300)) $$;
+ insert into idara.log(actor,action,item_id,detail) values(case when a='الإدارة' and idara.level() in('circ','full') then coalesce((select name from idara.managers where uid=auth.uid()),a) else a end,act,i,left(coalesce(d,''),300)) $$;
 create or replace function idara.dig(i idara.items) returns text language sql immutable set search_path='' as $$
  select encode(sha256(convert_to(i.title||E'\n'||i.body||E'\n'||i.f::text||E'\n'||i.files::text,'UTF8')),'hex') $$;
 create or replace function idara.turn(i uuid, s int) returns boolean language sql stable security definer set search_path='' as $$
@@ -113,8 +121,21 @@ declare k int; d text; begin
  end loop; return s; end $$;
 
 -- ---------- دوال المسؤول ----------
+create or replace function idara.circ_state(p_year text) returns jsonb language sql stable security definer set search_path='' as $$
+ select jsonb_build_object('v',2,'level','circ','managers','[]'::jsonb,'usage',0,'visits','[]'::jsonb,'links','[]'::jsonb,'follow','[]'::jsonb,
+ 'settings',(select jsonb_strip_nulls(jsonb_build_object('school',data->'school','dept',data->'dept','principal',data->'principal','locked',data->'locked','calendar',data->'calendar')) from idara.settings),
+ 'years',coalesce((select jsonb_agg(y order by y desc) from (select distinct year y from idara.items where section='circulars') q),'[]'),
+ 'sections',coalesce((select jsonb_agg(data||jsonb_build_object('id',id,'ord',ord)) from idara.sections where id='circulars'),'[]'),
+ 'staff',coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'role',s.role,'phone',s.phone,'token',s.token,'active',s.active,'reminded_at',s.reminded_at) order by s.name) from idara.staff s),'[]'),
+ 'items',coalesce((select jsonb_agg(to_jsonb(i)-'approve_sign' order by i.created_at desc) from idara.items i where i.year=p_year and i.section='circulars'),'[]'),
+ 'sigs',coalesce((select jsonb_agg(to_jsonb(g)-'signature' order by g.step,g.ord) from idara.sigs g join idara.items i on i.id=g.item_id where i.year=p_year and i.section='circulars'),'[]'),
+ 'groups',coalesce((select jsonb_agg(to_jsonb(g) order by g.name) from idara.groups g where g.year=p_year),'[]'),
+ 'log',coalesce((select jsonb_agg(to_jsonb(l) order by l.id desc) from (select x.* from idara.log x join idara.items i on i.id=x.item_id where i.section='circulars' order by x.id desc limit 80) l),'[]')) $$;
+
 create or replace function public.ida_state(p_year text) returns jsonb language plpgsql stable security definer set search_path='' as $$
-declare u bigint:=0; begin perform idara.guard_view();
+declare u bigint:=0; begin
+ if idara.level()='circ' then return idara.circ_state(p_year); end if;
+ perform idara.guard_view();
  begin execute 'select coalesce(sum((metadata->>''size'')::bigint),0) from storage.objects where bucket_id=''idara''' into u; exception when others then u:=0; end;
  return jsonb_build_object('v',2,'level',idara.level(),'managers',case when idara.level()='owner' then coalesce((select jsonb_agg(to_jsonb(m) order by m.created_at) from idara.managers m),'[]') else '[]'::jsonb end,'usage',u,'settings',(select data from idara.settings),
  'years',coalesce((select jsonb_agg(y order by y desc) from (select distinct year y from idara.items union select distinct year from idara.groups) q),'[]'),
@@ -129,7 +150,7 @@ declare u bigint:=0; begin perform idara.guard_view();
  'log',coalesce((select jsonb_agg(to_jsonb(l) order by l.id desc) from (select * from idara.log order by id desc limit 80) l),'[]')); end $$;
 
 create or replace function public.ida_signatures(p_item uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
-begin perform idara.guard_view(); return jsonb_build_object('approve',(select approve_sign from idara.items where id=p_item),
+begin if idara.level()='circ' then perform idara.guard_item(p_item); else perform idara.guard_view(); end if; return jsonb_build_object('approve',(select approve_sign from idara.items where id=p_item),
  'sigs',coalesce((select jsonb_object_agg(staff_id,signature) from idara.sigs where item_id=p_item and signature is not null),'{}')); end $$;
 
 create or replace function public.ida_settings(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
@@ -160,7 +181,13 @@ declare n int; begin perform idara.guard();
  get diagnostics n=row_count; return jsonb_build_object('n',n); end $$;
 
 create or replace function public.ida_item(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare i idara.items; o idara.items; reset boolean:=false; begin perform idara.guard();
+declare i idara.items; o idara.items; reset boolean:=false; begin
+ if idara.level()='circ' then
+  if p->>'id' is null then if p->>'section' is distinct from 'circulars' then raise exception 'NOT_ADMIN'; end if; else perform idara.guard_item((p->>'id')::uuid); end if;
+  p:=p-'share'; -- إظهار الوثائق للزوار قرار الإدارة
+  -- لا يشير إلا إلى ملفات سجل التعاميم
+  if exists(select 1 from jsonb_array_elements(coalesce(p->'files','[]')) x where split_part(coalesce(x->>'p',''),'/',2)<>'circulars') then raise exception 'NOT_ADMIN'; end if;
+ else perform idara.guard(); end if;
  if p->>'id' is null then
   perform idara.open_year(p->>'year'); perform pg_advisory_xact_lock(7741);
   insert into idara.items(year,section,no,title,body,f,files,mode,due,period,places,share)
@@ -188,7 +215,7 @@ declare i idara.items; o idara.items; reset boolean:=false; begin perform idara.
  end if; return jsonb_build_object('id',i.id,'reset',reset); end $$;
 
 create or replace function public.ida_signers(p_item uuid, p_members jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare y text; begin perform idara.guard(); select year into y from idara.items where id=p_item; perform idara.open_year(y);
+declare y text; begin perform idara.guard_item(p_item); select year into y from idara.items where id=p_item; perform idara.open_year(y);
  delete from idara.sigs where item_id=p_item and state<>'signed' and staff_id::text not in(select x->>'id' from jsonb_array_elements(p_members) x);
  insert into idara.sigs(item_id,staff_id,role,step,ord) select p_item,(x->>'id')::uuid,coalesce(x->>'role',''),greatest(1,coalesce((x->>'step')::int,1)),n from jsonb_array_elements(p_members) with ordinality q(x,n)
  on conflict(item_id,staff_id) do update set role=excluded.role,ord=excluded.ord,step=excluded.step;
@@ -196,7 +223,7 @@ declare y text; begin perform idara.guard(); select year into y from idara.items
  return '{"ok":true}'; end $$;
 
 create or replace function public.ida_send(p_item uuid, p_on boolean) returns jsonb language plpgsql security definer set search_path='' as $$
-declare i idara.items; begin perform idara.guard(); select * into i from idara.items where id=p_item; perform idara.open_year(i.year);
+declare i idara.items; begin perform idara.guard_item(p_item); select * into i from idara.items where id=p_item; perform idara.open_year(i.year);
  if i.status='approved' then raise exception 'APPROVED'; end if;
  update idara.items set status=case when p_on then 'out' else 'draft' end where id=p_item;
  perform idara.say('الإدارة',case when p_on then 'أرسلت للتوقيع' else 'سحبت من التوقيع' end,p_item,i.title); return '{"ok":true}'; end $$;
@@ -208,14 +235,14 @@ declare i idara.items; begin perform idara.guard_view(); select * into i from id
  perform idara.say(p_name,'اعتمد',p_item,i.title); return '{"ok":true}'; end $$;
 
 create or replace function public.ida_resign(p_item uuid, p_staff uuid) returns jsonb language plpgsql security definer set search_path='' as $$
-declare i idara.items; begin perform idara.guard(); select * into i from idara.items where id=p_item; perform idara.open_year(i.year);
+declare i idara.items; begin perform idara.guard_item(p_item); select * into i from idara.items where id=p_item; perform idara.open_year(i.year);
  update idara.sigs set state='pending',signature=null,signed_at=null,digest=null,note=null where item_id=p_item and staff_id=p_staff;
  update idara.items set status='out',approver=null,approve_sign=null,approved_at=null where id=p_item and status='approved';
  perform idara.say('الإدارة','أعادت طلب التوقيع من '||(select name from idara.staff where id=p_staff),p_item,i.title); return '{"ok":true}'; end $$;
 
 create or replace function public.ida_remind(p_staff uuid) returns jsonb language plpgsql security definer set search_path='' as $$
-begin perform idara.guard();
- update idara.sigs g set reminded_at=now(),reminds=reminds+1 from idara.items i where i.id=g.item_id and i.status='out' and g.staff_id=p_staff and g.state='pending';
+begin if idara.level()<>'circ' then perform idara.guard(); end if;
+ update idara.sigs g set reminded_at=now(),reminds=reminds+1 from idara.items i where i.id=g.item_id and i.status='out' and g.staff_id=p_staff and g.state='pending' and idara.turn(i.id,g.step) and (idara.level()<>'circ' or i.section='circulars');
  update idara.staff set reminded_at=now() where id=p_staff; return '{"ok":true}'; end $$;
 
 create or replace function public.ida_group(p jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
@@ -234,10 +261,15 @@ begin perform idara.guard();
 
 -- من بين هذه الملفات: ما لم تعد أي وثيقة تستخدمه (الوثائق المنقولة لسنة جديدة تشترك في الملف)
 create or replace function public.ida_unused(p_files jsonb) returns jsonb language plpgsql stable security definer set search_path='' as $$
-begin perform idara.guard(); return coalesce((select jsonb_agg(x) from jsonb_array_elements(p_files) x where not exists(select 1 from idara.items i, jsonb_array_elements(i.files) y where y->>'p'=x->>'p')),'[]'); end $$;
+begin if idara.level()<>'circ' then perform idara.guard(); end if; return coalesce((select jsonb_agg(x) from jsonb_array_elements(p_files) x where not exists(select 1 from idara.items i, jsonb_array_elements(i.files) y where y->>'p'=x->>'p')),'[]'); end $$;
 
 create or replace function public.ida_delete(p_kind text, p_id text) returns jsonb language plpgsql security definer set search_path='' as $$
-declare i idara.items; begin perform idara.guard();
+declare i idara.items; begin
+ -- مسؤول التعاميم يحذف تعميمًا لم يوقّعه أحد ولم يُعتمد
+ if idara.level()='circ' then
+  if p_kind<>'item' then raise exception 'NOT_ADMIN'; end if; perform idara.guard_item(p_id::uuid);
+  if exists(select 1 from idara.items where id=p_id::uuid and status='approved') or exists(select 1 from idara.sigs where item_id=p_id::uuid and state='signed') then raise exception 'HAS_SIGNS'; end if;
+ else perform idara.guard(); end if;
  if p_kind='item' then select * into i from idara.items where id=p_id::uuid; perform idara.open_year(i.year); delete from idara.items where id=i.id; perform idara.say('الإدارة','حذفت',null,i.title); return jsonb_build_object('files',public.ida_unused(i.files));
  elsif p_kind='group' then delete from idara.groups where id=p_id::uuid;
  elsif p_kind='follow' then delete from idara.follow where id=p_id::uuid;
@@ -347,7 +379,8 @@ declare l idara.links:=idara.visitor(p_token); begin
 -- ---------- التخزين: حاوية خاصة، لا يُفتح ملف إلا للمسؤول أو بإذن مؤقت (10 دقائق) من رابط صحيح ----------
 insert into storage.buckets(id,name,public,file_size_limit) values('idara','idara',false,52428800) on conflict(id) do update set public=false,file_size_limit=52428800;
 create or replace function public.idara_admin() returns boolean language sql stable security definer set search_path='' as $$ select idara.level() in('owner','full') $$;
-create or replace function public.idara_viewer() returns boolean language sql stable security definer set search_path='' as $$ select idara.level()<>'none' $$;
+create or replace function public.idara_viewer() returns boolean language sql stable security definer set search_path='' as $$ select idara.level() in('owner','full','approve') $$;
+create or replace function public.idara_circ() returns boolean language sql stable security definer set search_path='' as $$ select idara.level()='circ' $$;
 create or replace function public.idara_open(p text) returns boolean language sql stable security definer set search_path='' as $$
  select coalesce(current_setting('storage.operation',true),'') not like '%list%' and exists(select 1 from idara.grants where path=p and until>now()) $$;
 drop policy if exists idara_admin_all on storage.objects;
@@ -357,10 +390,15 @@ create policy idara_read on storage.objects for select to anon, authenticated us
 drop policy if exists idara_view on storage.objects;
 create policy idara_view on storage.objects for select to authenticated using(bucket_id='idara' and public.idara_viewer());
 
+drop policy if exists idara_circ_read on storage.objects;
+create policy idara_circ_read on storage.objects for select to authenticated using(bucket_id='idara' and split_part(name,'/',2)='circulars' and public.idara_circ());
+drop policy if exists idara_circ_add on storage.objects;
+create policy idara_circ_add on storage.objects for insert to authenticated with check(bucket_id='idara' and split_part(name,'/',2)='circulars' and public.idara_circ());
+
 -- ---------- الصلاحيات ----------
 revoke all on all functions in schema idara from public, anon, authenticated;
 do $$ declare f regprocedure; begin
- for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'ida\_%' or p.proname like 'idr\_%' or p.proname in('idara_admin','idara_viewer')) loop
+ for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'ida\_%' or p.proname like 'idr\_%' or p.proname in('idara_admin','idara_viewer','idara_circ')) loop
   execute 'revoke all on function '||f||' from public, anon'; execute 'grant execute on function '||f||' to authenticated'; end loop;
  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'idm\_%' or p.proname like 'idv\_%' or p.proname='idara_open') loop
   execute 'revoke all on function '||f||' from public'; execute 'grant execute on function '||f||' to anon, authenticated'; end loop; end $$;
