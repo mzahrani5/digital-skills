@@ -43,7 +43,7 @@ svg.dots{position:absolute!important;inset:0 auto 0 0;height:100%;width:58%;opac
 .shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .bx{background:#fff;border-radius:var(--r);box-shadow:var(--sh);text-decoration:none;color:inherit;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:2px 13px;grid-template-rows:auto auto 1fr;align-items:center;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}.bx:hover{transform:translateY(-4px);box-shadow:0 14px 30px -14px color-mix(in srgb,var(--c) 55%,#0000)}
 .ic{display:grid;place-items:center;width:50px;height:50px;border-radius:15px;background:var(--c);color:#fff;flex:none}.ic svg{width:26px;height:26px}.bx .ic{grid-row:1/3}.bx .lb{font-weight:700;font-size:16.5px;line-height:1.4;align-self:end}.bx .ct{font-size:14px;color:var(--mut);align-self:start}.bx .bar{grid-column:1/-1;margin-top:13px;align-self:end;margin-bottom:3px;margin-inline-end:46px}.bx .pc{position:absolute;bottom:9px;inset-inline-end:16px;font-size:13.5px;font-weight:600;color:var(--mut)}.bx .bar i{background:var(--c)}
-.shelf.fo{margin-bottom:18px}@media(min-width:801px){.shelf.fo{grid-template-columns:repeat(2,1fr)}}
+.bx.addf{border:2px dashed #b4bdca;background:none;box-shadow:none;cursor:pointer;text-align:start;font:inherit}.bx.addf .ic{background:#e2e8f1;color:var(--blued)}.bx.addf:hover{background:#fff;border-color:var(--blued)}.shelf.fo{margin-bottom:18px}@media(min-width:801px){.shelf.fo{grid-template-columns:repeat(2,1fr)}}
 /* اللوحات والقوائم */
 .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:22px;align-items:start}.sec{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:18px clamp(15px,2vw,22px)}.sec>h2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px}.sec>h2 .b{font-size:15px}.sec>p.s{padding-bottom:12px}
 .li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.li:is(a):hover h3{color:var(--blued)}.li h3{overflow-wrap:anywhere}.li>svg.i:last-child{color:#98a3b5;transform:scaleX(-1)}main>.li{background:#fff;border:0;border-radius:15px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:9px;transition:transform .15s}main>a.li:hover{transform:translateY(-2px)}
@@ -89,7 +89,7 @@ dialog{margin:auto auto 0;width:100%;max-width:100%!important;border-radius:22px
 </style>
 <div id="app"><div class="log"><img src="logo.png" alt="وزارة التعليم"><p style="text-align:center" class="mut">جارٍ فتح المنصة…</p></div></div>
 <dialog id="dlg"></dialog><div id="toast" role="status"></div>
-<script src="demo.js?v=11"></script>
+<script src="demo.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body></html>
