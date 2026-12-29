@@ -121,12 +121,19 @@ declare k int; d text; begin
  end loop; return s; end $$;
 
 -- ---------- دوال المسؤول ----------
+-- المدير الذي يعتمد الوثائق من رابطه الشخصي: يحدده مسؤول المنصة في الإعدادات
+create or replace function idara.is_head(p uuid) returns boolean language sql stable security definer set search_path='' as $$
+ select exists(select 1 from idara.settings where data->>'head'=p::text) $$;
+create or replace function idara.ready(i idara.items) returns boolean language sql stable security definer set search_path='' as $$
+ select i.status='out' and i.mode<>'none' and exists(select 1 from idara.sigs where item_id=i.id) and not exists(select 1 from idara.sigs where item_id=i.id and state<>'signed')
+  and not exists(select 1 from idara.sections where id=i.section and data->>'k'='circ') and not exists(select 1 from idara.settings where coalesce(data->'locked','[]') ? i.year) $$;
+
 create or replace function idara.circ_state(p_year text) returns jsonb language sql stable security definer set search_path='' as $$
- select jsonb_build_object('v',2,'level','circ','managers','[]'::jsonb,'usage',0,'visits','[]'::jsonb,'links','[]'::jsonb,'follow','[]'::jsonb,
+ select jsonb_build_object('v',3,'level','circ','managers','[]'::jsonb,'usage',0,'visits','[]'::jsonb,'links','[]'::jsonb,'follow','[]'::jsonb,
  'settings',(select jsonb_strip_nulls(jsonb_build_object('school',data->'school','dept',data->'dept','principal',data->'principal','locked',data->'locked','calendar',data->'calendar')) from idara.settings),
  'years',coalesce((select jsonb_agg(y order by y desc) from (select distinct year y from idara.items where section='circulars') q),'[]'),
  'sections',coalesce((select jsonb_agg(data||jsonb_build_object('id',id,'ord',ord)) from idara.sections where id='circulars'),'[]'),
- 'staff',coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'role',s.role,'phone',s.phone,'token',s.token,'active',s.active,'reminded_at',s.reminded_at) order by s.name) from idara.staff s),'[]'),
+ 'staff',coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,'role',s.role,'phone',s.phone,'token',case when idara.is_head(s.id) then null else s.token end,'active',s.active,'reminded_at',s.reminded_at) order by s.name) from idara.staff s),'[]'),
  'items',coalesce((select jsonb_agg(to_jsonb(i)-'approve_sign' order by i.created_at desc) from idara.items i where i.year=p_year and i.section='circulars'),'[]'),
  'sigs',coalesce((select jsonb_agg(to_jsonb(g)-'signature' order by g.step,g.ord) from idara.sigs g join idara.items i on i.id=g.item_id where i.year=p_year and i.section='circulars'),'[]'),
  'groups',coalesce((select jsonb_agg(to_jsonb(g) order by g.name) from idara.groups g where g.year=p_year),'[]'),
@@ -137,7 +144,7 @@ declare u bigint:=0; begin
  if idara.level()='circ' then return idara.circ_state(p_year); end if;
  perform idara.guard_view();
  begin execute 'select coalesce(sum((metadata->>''size'')::bigint),0) from storage.objects where bucket_id=''idara''' into u; exception when others then u:=0; end;
- return jsonb_build_object('v',2,'level',idara.level(),'managers',case when idara.level()='owner' then coalesce((select jsonb_agg(to_jsonb(m) order by m.created_at) from idara.managers m),'[]') else '[]'::jsonb end,'usage',u,'settings',(select data from idara.settings),
+ return jsonb_build_object('v',3,'level',idara.level(),'managers',case when idara.level()='owner' then coalesce((select jsonb_agg(to_jsonb(m) order by m.created_at) from idara.managers m),'[]') else '[]'::jsonb end,'usage',u,'settings',(select data from idara.settings),
  'years',coalesce((select jsonb_agg(y order by y desc) from (select distinct year y from idara.items union select distinct year from idara.groups) q),'[]'),
  'sections',coalesce((select jsonb_agg(data||jsonb_build_object('id',id,'ord',ord) order by ord,id) from idara.sections),'[]'),
  'staff',coalesce((select jsonb_agg(to_jsonb(s)-'key'-'fails'-'fail_at' order by s.name) from idara.staff s),'[]'),
@@ -234,6 +241,13 @@ declare i idara.items; begin perform idara.guard_view(); select * into i from id
  update idara.items set status='approved',approver=left(p_name,120),approve_sign=idara.png(p_sign),approved_at=now() where id=p_item;
  perform idara.say(p_name,'اعتمد',p_item,i.title); return '{"ok":true}'; end $$;
 
+-- إلغاء اعتماد سُجّل خطأً: تبقى تواقيع الأعضاء، وتعود الوثيقة بانتظار اعتماد المدير
+create or replace function public.ida_unapprove(p_item uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare i idara.items; begin perform idara.guard(); select * into i from idara.items where id=p_item for update; if i.id is null then raise exception 'GONE'; end if; perform idara.open_year(i.year);
+ if i.status<>'approved' then return '{"ok":true}'; end if;
+ update idara.items set status=case when exists(select 1 from idara.sigs where item_id=i.id) then 'out' else 'draft' end,approver=null,approve_sign=null,approved_at=null where id=i.id;
+ perform idara.say('الإدارة','ألغت الاعتماد',i.id,i.title); return '{"ok":true}'; end $$;
+
 create or replace function public.ida_resign(p_item uuid, p_staff uuid) returns jsonb language plpgsql security definer set search_path='' as $$
 declare i idara.items; begin perform idara.guard_item(p_item); select * into i from idara.items where id=p_item; perform idara.open_year(i.year);
  update idara.sigs set state='pending',signature=null,signed_at=null,digest=null,note=null where item_id=p_item and staff_id=p_staff;
@@ -320,18 +334,36 @@ declare t idara.staff; begin
 create or replace function public.idm_state(p_token text) returns jsonb language plpgsql security definer set search_path='' as $$
 declare t idara.staff:=idara.who(p_token); begin update idara.staff set seen_at=now() where id=t.id;
  return jsonb_build_object('pub',idara.pub(),'me',jsonb_build_object('name',t.name,'role',t.role),
+ 'approve',case when idara.is_head(t.id) then coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'year',i.year,'title',i.title,'sec',s.data->>'t','k',s.data->>'k','c',s.data->'c','version',i.version,'n',(select count(*) from idara.sigs where item_id=i.id)) order by i.created_at) from idara.items i join idara.sections s on s.id=i.section where idara.ready(i)),'[]') end,
  'items',coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'year',i.year,'title',i.title,'sec',s.data->>'t','k',s.data->>'k','c',s.data->'c','mode',i.mode,'due',i.due,'f',i.f,'status',i.status,'n',jsonb_array_length(i.files),
    'state',g.state,'signed_at',g.signed_at,'note',g.note,'version',i.version) order by i.created_at desc) from idara.sigs g join idara.items i on i.id=g.item_id join idara.sections s on s.id=i.section where g.staff_id=t.id and i.status<>'draft' and (g.state='signed' or idara.turn(i.id,g.step))),'[]')); end $$;
 
 create or replace function public.idm_open(p_token text, p_item uuid) returns jsonb language plpgsql security definer set search_path='' as $$
 declare t idara.staff:=idara.who(p_token); i idara.items; g idara.sigs; begin
  select * into g from idara.sigs where item_id=p_item and staff_id=t.id; select * into i from idara.items where id=p_item and status<>'draft';
+ if i.id is not null and (g.item_id is null or g.state='signed') and idara.is_head(t.id) and idara.ready(i) then
+  perform idara.allow(i.files);
+  return (to_jsonb(i)-'approve_sign')||jsonb_build_object('ap',true,'my',coalesce(to_jsonb(g),jsonb_build_object('staff_id',t.id,'state','none')),'k',(select data->>'k' from idara.sections where id=i.section),'sec',(select data->>'t' from idara.sections where id=i.section),
+   'signs',(select jsonb_agg(jsonb_build_object('staff_id',z.staff_id,'name',q.name,'role',coalesce(nullif(z.role,''),q.role),'signature',z.signature,'signed_at',z.signed_at) order by z.step,z.ord) from idara.sigs z join idara.staff q on q.id=z.staff_id where z.item_id=i.id));
+ end if;
  if g.item_id is null or i.id is null then raise exception 'GONE'; end if;
  if g.state<>'signed' and not idara.turn(p_item,g.step) then raise exception 'NOT_YET'; end if;
  if g.seen_at is null then update idara.sigs set seen_at=now() where item_id=p_item and staff_id=t.id; end if;
  perform idara.allow(i.files);
  return (to_jsonb(i)-'approve_sign')||jsonb_build_object('my',to_jsonb(g),'k',(select data->>'k' from idara.sections where id=i.section),'sec',(select data->>'t' from idara.sections where id=i.section),
   'all',(select count(*) from idara.sigs where item_id=i.id),'done',(select count(*) from idara.sigs where item_id=i.id and state='signed')); end $$;
+
+create or replace function public.idm_approve(p_token text, p_item uuid, p_digest text, p_sign text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare t idara.staff:=idara.who(p_token); i idara.items; n text; begin
+ if not idara.is_head(t.id) then raise exception 'NOT_ADMIN'; end if;
+ select * into i from idara.items where id=p_item for update; if i.id is null or i.status='draft' then raise exception 'GONE'; end if;
+ if i.status='approved' then return '{"ok":true}'; end if; perform idara.open_year(i.year);
+ if not idara.ready(i) then raise exception 'NOT_COMPLETE'; end if;
+ if i.digest is distinct from p_digest then raise exception 'CHANGED'; end if;
+ if p_sign is null then raise exception 'BAD_SIGN'; end if;
+ select coalesce(nullif(trim(data->>'principal'),''),t.name) into n from idara.settings;
+ update idara.items set status='approved',approver=left(n,120),approve_sign=idara.png(p_sign),approved_at=now() where id=i.id;
+ perform idara.say(n,'اعتمد',i.id,i.title); return '{"ok":true}'; end $$;
 
 create or replace function public.idm_sign(p_token text, p_item uuid, p_digest text, p_ok boolean, p_sign text, p_note text) returns jsonb language plpgsql security definer set search_path='' as $$
 declare t idara.staff:=idara.who(p_token); i idara.items; g idara.sigs; begin
